@@ -114,7 +114,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (!_isPlaying) return;
+        if (!_isPlaying || Funeral.BlockInput) return;
 
         HandleLook();
         InteractRay = new Ray(_cameraPoint.position, _cameraPoint.forward);
@@ -139,6 +139,7 @@ public class PlayerMovement : MonoBehaviour
 
         bool grounded = _cc.isGrounded;
         float speed = (_sprintAction != null && _sprintAction.IsPressed()) ? _settings.sprintSpeed : _settings.walkSpeed;
+        if(Funeral.Instance) speed *= Funeral.Instance.SpeedFactor;
         Vector3 inputDir = ReadMoveInput();
 
         UpdateJumpTimers(grounded);
@@ -174,7 +175,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!canJump || !wantsJump) return;
 
-        _verticalVelocity = _settings.jumpForce;
+        _verticalVelocity = Funeral.Instance ? 7f : _settings.jumpForce;
         _coyoteTimer = 0f;
         _jumpBufferTimer = 0f;
         _slamming = false;
@@ -219,3 +220,4 @@ public class PlayerMovement : MonoBehaviour
         _verticalVelocity += Physics.gravity.y * mult * Time.deltaTime;
     }
 }
+

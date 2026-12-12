@@ -1,74 +1,25 @@
-# U6-First-Person-Multiplayer
+# THE LAST FUNERAL
 
-> **Important:** This repository is provided as a reference sample only. The maintainers **will not** and **cannot** accept pull requests, GitHub review requests, or any other GitHub-hosted issue management requests (bug reports, feature requests, discussions, etc.).
+*Four employees. Three coffins. Zero peace.*
 
-<table>
-<tr>
-<td align="center"><strong>Singleplayer</strong></td>
-<td align="center"><strong>Multiplayer</strong></td>
-</tr>
-<tr>
-<td><img src=".github/media/single.gif" alt="Singleplayer gameplay"></td>
-<td><img src=".github/media/multi.gif" alt="Multiplayer gameplay"></td>
-</tr>
-</table>
+A five-minute first-person co-op comedy set in a moonlit churchyard. Host a shift on Windows, bring up to three friends on your LAN and bury three unusually mobile customers. Hosting alone works for practice.
 
-## Overview
+## Play
 
-A first-person multiplayer sample project built with **Unity 6** demonstrating how to combine Netcode for GameObjects, Unity Relay, and Vivox proximity voice chat into a complete networked experience for up to 4 players.
+Use the Windows build when available under Releases. Extract the whole ZIP and open TheLastFuneral.exe. Click **Host a shift** and share the host's LAN IPv4 address. Friends enter it in the address box and click **Join**. Use a trusted local network with UDP 7777 available. Pick a post, then the host starts. The original sample's cloud scenes are retained separately. The Parish uses direct IP without a cloud account or voice chat.
 
-Players can walk, sprint, jump, and ground-slam through a shared environment, pick up and throw physics objects, and communicate via 3D positional voice chat — all with server-authoritative networking.
-
-## Getting Started
-
-1. Clone this repository.
-2. Open the project in Unity 6 (`6000.3.5f2`+).
-3. Link the project to a Unity Cloud project with Relay and Vivox enabled via **Edit > Project Settings > Services**.
-4. Open `Assets/Scenes/Multiplayer.unity` and enter Play mode to host a session, or open `Assets/Scenes/Singleplayer.unity` for solo play.
-
-## Features
-
-- **First-person movement** — walk, sprint, jump (with coyote time and jump buffering), air control, and ground slam
-- **Networked item interaction** — pick up, hold, rotate, and throw physics objects with server-authoritative positioning
-- **Lobby and Relay flow** — host or join sessions through Unity Relay with a clean lobby UI; supports up to 4 players
-- **Proximity voice chat** — 3D positional audio via Vivox with a visible speaking indicator
-- **Player differentiation** — unique head colours assigned per player (Blue, Pink, Green, Yellow)
-- **Singleplayer mode** — a standalone scene for exploring mechanics without networking
-- **Connection approval** — server-side player cap and designated spawn points
-
-### Key Scripts
-
-| Script | Purpose |
+| Key | Job |
 |---|---|
-| `GameManager.cs` | Singleton managing game state (Lobby/Playing) via NetworkVariable |
-| `LobbyController.cs` | Coordinates Relay, NetworkManager, and lobby UI |
-| `RelayManager.cs` | Unity Relay allocation, anonymous auth, Vivox login |
-| `PlayerMovement.cs` | FPS CharacterController — walk, sprint, jump, slam, camera look |
-| `PlayerInteraction.cs` | Raycast-based item pickup, drop, and rotation |
-| `PickupItem.cs` | Server-authoritative networked physics object |
-| `PlayerSpawnManager.cs` | Connection approval and spawn point assignment |
-| `ProximityVoice.cs` | Vivox 3D positional voice channel management |
+| WASD, mouse, Shift, Space | Move, look, sprint, jump |
+| E | Act on the nearest target. Bless then seal a coffin. Dig then bury at its matching letter. Catch a runaway or ring the church bell. |
+| F | Pick up or set down a coffin |
+| Q | Use holy water to calm guests |
+| Esc | Controls, sound and leave. The clock keeps running. |
 
-## Key Packages
+Anyone can complete every task. The priest buys more time with the bell and water. The undertaker carries faster. The gravedigger works faster at graves. The hunter has a longer reach. A seal absorbs one escape. Catch a loose skeleton before finishing its burial. Suspicion at 100% or the end of the shift means failure.
 
-| Package | Version |
-|---|---|
-| Netcode for GameObjects | 2.12.0 |
-| Unity Transport | (via NGO) |
-| Unity Relay / Multiplayer Services | 2.2.3 |
-| Vivox | 16.11.0 |
-| Input System | 1.17.0 |
-| Cinemachine | 3.1.3 |
-| Universal Render Pipeline | 17.3.0 |
+## Open in Unity
 
-### Network Architecture
+Clone this repository and open the root folder with Unity **6000.3.5f2**. Let Unity Package Manager resolve dependencies. Open `Assets/_TheLastFuneral/Parish.unity` and press Play. The scene populates at runtime. Use **Funeral → Build Windows** to build into `Builds/Windows`. The project uses URP, the Input System, Netcode for GameObjects and Unity Transport.
 
-<p align="center">
-<img src=".github/media/client-server-relay.png" alt="Client-server network architecture via Unity Relay">
-</p>
-
-
-
-## License
-
-Licensed under the [Unity Companion License](https://unity3d.com/legal/licenses/unity_companion_license) for Unity-dependent projects. See [LICENSE.md](LICENSE.md) for details.
+Read [development status](DEVELOPMENT_STATUS.md), [game spec](GAME_SPEC.md), [module contracts](INTEGRATION_CONTRACT.md), [art direction](ART_DIRECTION.md), [credits](ASSET_CREDITS.md) and [license](LICENSE.md). Only the lead integrates main. Follow [AGENTS.md](AGENTS.md) for work on branches.

@@ -9,7 +9,7 @@ public class PlayerSpawnManager : MonoBehaviour
 {
     [SerializeField] private Transform[] _spawnPoints;
 
-    private int _nextSpawnIndex;
+    private readonly System.Collections.Generic.Dictionary<ulong,int> seats = new();
 
     private void Start()
     {
@@ -17,6 +17,7 @@ public class PlayerSpawnManager : MonoBehaviour
         NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
         NetworkManager.Singleton.ConnectionApprovalCallback += OnApprove;
         NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+        NetworkManager.Singleton.OnClientDisconnectCallback += ReleaseSeat;
         NetworkManager.Singleton.OnServerStopped += OnServerStopped;
     }
 
@@ -25,13 +26,18 @@ public class PlayerSpawnManager : MonoBehaviour
         if (NetworkManager.Singleton == null) return;
         NetworkManager.Singleton.ConnectionApprovalCallback -= OnApprove;
         NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
+        NetworkManager.Singleton.OnClientDisconnectCallback -= ReleaseSeat;
         NetworkManager.Singleton.OnServerStopped -= OnServerStopped;
     }
 
     // Approve up to 4 players; tell NGO we handle spawning ourselves.
     private void OnApprove(NetworkManager.ConnectionApprovalRequest req, NetworkManager.ConnectionApprovalResponse res)
     {
-        res.Approved = _nextSpawnIndex < _spawnPoints.Length;
+        int seat=0;
+        while(seats.ContainsValue(seat)) seat++;
+        res.Approved=seat<_spawnPoints.Length;
+        if(res.Approved) seats[req.ClientNetworkId]=seat;
+        else res.Reason="All four positions are filled.";
         res.CreatePlayerObject = false;
     }
 
@@ -39,9 +45,9 @@ public class PlayerSpawnManager : MonoBehaviour
     private void OnClientConnected(ulong clientId)
     {
         if (!NetworkManager.Singleton.IsServer) return;
-        if (_nextSpawnIndex >= _spawnPoints.Length) return;
+        if (!seats.TryGetValue(clientId,out int spawnIndex)) return;
 
-        int spawnIndex = _nextSpawnIndex++;
+        
         Transform spawn = _spawnPoints[spawnIndex];
         var prefab = NetworkManager.Singleton.NetworkConfig.PlayerPrefab;
         if (prefab == null) { Debug.LogError("[SpawnManager] PlayerPrefab is null on NetworkConfig!"); return; }
@@ -57,5 +63,7 @@ public class PlayerSpawnManager : MonoBehaviour
     }
 
     // Reset the index when the session ends so the next host starts fresh.
-    private void OnServerStopped(bool _) => _nextSpawnIndex = 0;
+    private void ReleaseSeat(ulong id) => seats.Remove(id);
+    private void OnServerStopped(bool _) => seats.Clear();
 }
+

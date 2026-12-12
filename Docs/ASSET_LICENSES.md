@@ -1,0 +1,9 @@
+# Source ledger
+
+| Files | Origin | Terms | Imported |
+|---|---|---|---|
+| Original sample Assets, Packages, ProjectSettings, UIElementsSchema and media | [Unity Technologies](https://github.com/Unity-Technologies/U6-First-Person-Multiplayer/tree/a69cb8d) | Unity Companion License for Unity-dependent projects, see LICENSE.md and bundled notices | 2026-12-12 |
+| .agents/skills | [gamedev-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Apache 2.0, license included alongside skills | 2026-12-12 |
+| IvanMurzak MCP, referenced by package manifest | [Unity MCP](https://github.com/IvanMurzak/Unity-MCP) | Apache 2.0, editor only | 2026-12-12 |
+
+Unity Package Manager dependencies are referenced by version and retain their respective terms. Windows fonts are requested from the operating system at runtime. No font files are shipped here.

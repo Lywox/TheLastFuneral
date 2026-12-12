@@ -58,14 +58,14 @@ public class PickupItem : NetworkBehaviour
 
         _col.enabled = !held;
 
-        if (held)
+        if (held && !_rb.isKinematic)
         {
             // Clear velocities before making kinematic — Unity 6 blocks writes on kinematic bodies.
             _rb.linearVelocity = Vector3.zero;
             _rb.angularVelocity = Vector3.zero;
         }
 
-        _rb.isKinematic = held;
+        _rb.isKinematic = held || !IsServer;
         _rb.interpolation = held ? RigidbodyInterpolation.None
                                  : RigidbodyInterpolation.Interpolate;
     }
@@ -100,7 +100,7 @@ public class PickupItem : NetworkBehaviour
         }
 
         // Auto-drop when jammed at minimum distance — item is stuck against geometry.
-        if (rawTarget <= _minHoldDistance + 0.01f)
+        if (Funeral.Instance == null && rawTarget <= _minHoldDistance + 0.01f)
         {
             _stuckTimer += Time.deltaTime;
             if (_stuckTimer >= _stuckDropTime)
@@ -123,15 +123,28 @@ public class PickupItem : NetworkBehaviour
         _currentDist = Mathf.SmoothDamp(_currentDist, rawTarget, ref _distVelocity, smoothTime);
 
         transform.position = origin + forward * _currentDist;
+        if (Funeral.Instance != null) {
+            Vector3 flat = client.PlayerObject.transform.forward;
+            transform.position = client.PlayerObject.transform.position + flat * 1.85f + Vector3.down * 0.23f;
+        }
         transform.rotation = client.PlayerObject.transform.rotation * _heldRotation;
     }
 
     [Rpc(SendTo.Server)]
-    public void SetHeldRotationRpc(Quaternion rotation) => _heldRotation = rotation;
+    public void SetHeldRotationRpc(Quaternion rotation, RpcParams rpc=default) {
+        if (Funeral.Instance==null && rpc.Receive.SenderClientId==HeldBy.Value) _heldRotation = rotation;
+    }
 
     [Rpc(SendTo.Server)]
-    public void PickUpRpc(ulong clientId)
+    public void PickUpRpc(ulong clientId, RpcParams rpc=default)
     {
+        if (Funeral.Instance!=null || clientId!=rpc.Receive.SenderClientId) return;
+        Take(clientId);
+    }
+
+    public void Take(ulong clientId)
+    {
+        if(!IsServer) return;
         if (HeldBy.Value != ulong.MaxValue) return;
 
         if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client)
@@ -146,9 +159,14 @@ public class PickupItem : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void DropRpc()
+    public void DropRpc(RpcParams rpc=default)
     {
-        if (HeldBy.Value == ulong.MaxValue) return;
+        if(Funeral.Instance!=null || rpc.Receive.SenderClientId!=HeldBy.Value) return;
+        Release();
+    }
+    public void Release()
+    {
+        if (!IsServer || HeldBy.Value == ulong.MaxValue) return;
 
         Vector3 throwDir = _holderCamPoint != null ? _holderCamPoint.forward : Vector3.forward;
 
@@ -157,6 +175,7 @@ public class PickupItem : NetworkBehaviour
         _heldRotation = Quaternion.identity;
         _stuckTimer = 0f;
         HeldBy.Value = ulong.MaxValue;
-        _rb.AddForce(throwDir * 4f, ForceMode.Impulse);
+        if(Funeral.Instance==null) _rb.AddForce(throwDir * 4f, ForceMode.Impulse);
     }
 }
+
