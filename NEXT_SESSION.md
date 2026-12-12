@@ -1,0 +1,25 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
+# Continue The Last Funeral
+
+Start with [the player review](Docs/OYUNCU_TESTI.md), [the playtest plan](Docs/Handoff/06_ODD_JOBS.md) and [the test log](Docs/TEST_RESULTS.md). Open the public branch in a fresh checkout. Unity 6000.3.5f2 is the version used for this release.
+
+```powershell
+git clone --branch codex/odd-jobs https://github.com/Lywox/TheLastFuneral.git
+Set-Location TheLastFuneral
+```
+
+Open Assets/_TheLastFuneral/Parish.unity in Unity after package restore. The world is populated during Play. To produce a fresh shipping player, use Funeral → Build Windows. Use a GitHub account with repository write permission or a fork for new commits. Accounts and machine-specific settings are never part of the repository.
+
+## Prompt for the next working session
+
+Continue from this branch. Read AGENTS.md, README.md, Docs/FEATURE_STATUS.md, Docs/TEST_RESULTS.md and Docs/BUG_TRACKER.md. Preserve Odd Jobs 0.10.0, the 0.9.0 Soul Heist mode, skeleton attacks, first- and third-person grip and shovel poses, pact, duet, rescue, three-chapter shift, tool and gesture menus, side jobs, relay, wishes, sign calls, base loop, role selector and Blender sources. Verify incoming changes before editing. First run a blind solo and 2–4 player shift using ordinary movement on protocol 10. Check three portraits, four group poses and three goals. Record time to first catch, successful dodges, tags, handoffs, missed exits and how often players voluntarily go for the seal. Test paired carries through the crypt and the chapel, disconnects at a staged ritual and rematches on physically separate LAN PCs if available. Check each role’s grip, hat and foot contact at different FOVs. Confirm settings and coat purchases after relaunch. Extend testing to full Expedition, Chaos and Nightmare wins and losses, player collisions and a long memory profile. Improve guest avoidance and accessory-specific skeleton silhouettes, refine rain and performance settings as justified by the measurements. Keep voice and Internet play separate until service ownership and deployment settings are supplied. Publish only validated changes and document remaining issues.
+
+## Authoring
+
+- Tools/World/Midnight.blend and belfry.py with village.py contain architecture and districts.
+- Tools/Gameplay/Cast.blend, cast.py, lampkeepers.py, portrait.py and motion.py contain the cast and animation library.
+- Assets/_TheLastFuneral/Core contains the authoritative shift, crew, settings, wardrobe, camera, HUD and QA harness.
+- Tools/Media contains the music and effects generators and film cut script. Raw capture frames and diagnostic logs stay local.

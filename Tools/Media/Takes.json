@@ -1,0 +1,443 @@
+{
+ "clank1": [
+  "clank1.wav",
+  0,
+  2,
+  100,
+  "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f"
+ ],
+ "lightclunk1": [
+  "lightclunk1.wav",
+  0,
+  2,
+  100,
+  "d5a2aa8764c02924f6ed6fbaad0c650ab2d57ec57a626cee9e6645f941dbc8fa"
+ ],
+ "lightclunk2": [
+  "lightclunk2.wav",
+  0,
+  2,
+  100,
+  "987be837a5941ded9a81572c319b9bf8f57d9f89741a5781fc7104adc87d60f5"
+ ],
+ "mechanical1": [
+  "mechanical1.wav",
+  0,
+  2,
+  100,
+  "de520ad93fa9f4df357b31a8fdef7778d8df994574c861f9337d5241fee5db33"
+ ],
+ "mechanical2": [
+  "mechanical2.wav",
+  0,
+  2,
+  100,
+  "27b4b6c3517c90d635295fca48fccd747950f869d680c871662f26038c3665ef"
+ ],
+ "typewriter": [
+  "typewriter.wav",
+  0,
+  2,
+  100,
+  "f62eade0c6b597f9faa00406ff74924d61f75ff770b906e45b90388b81907bd3"
+ ],
+ "rattle1": [
+  "rattle1.wav",
+  0,
+  2,
+  100,
+  "65ae71cd800986e4e4c0c1a180221c0f240f6ffd9e306f8634c0335a5e3f039a"
+ ],
+ "squeakyclick2": [
+  "squeakyclick2.wav",
+  0,
+  2,
+  100,
+  "33adab3bd231593b4d1a7d3735b869275550e469fa6656ff7f836d8c391e5f0e"
+ ],
+ "paper_rustling": [
+  "paper_rustling.wav",
+  0,
+  2,
+  100,
+  "d4dd16dae7adecf4b9b871dfaf938d57c45579bdd0f03b0af13e874d4bd5598c"
+ ],
+ "BookFlip8": [
+  "BookFlip8.wav",
+  0,
+  2,
+  100,
+  "226a07628d8a16bed949c3ae328480ee68976cc18bb8956a557e6ebbea680cd9"
+ ],
+ "BookFlip11": [
+  "BookFlip11.wav",
+  0,
+  2,
+  100,
+  "7053d274185d7acca366379447febd02c97b4b7056dbd860b2bc8f569401a34a"
+ ],
+ "p10": [
+  "Player_dyn1_rr1_010.wav",
+  0,
+  4.8,
+  45,
+  "6bdbe8457f7b921ddfd2456aa5dd5932e60a687ca6fb255b3b80ffc6eecbd199"
+ ],
+ "p16": [
+  "Player_dyn1_rr1_016.wav",
+  0,
+  4.8,
+  45,
+  "f1a3a542cf70a13aa865ce130d50d72cd735449e605d1c5a45dc06b5a60b27fd"
+ ],
+ "p22": [
+  "Player_dyn1_rr1_022.wav",
+  0,
+  4.8,
+  45,
+  "660e57ad8fd868ed9c56fe36e4862a6aff1cb65b7838a568d4c4f2f0865ad1ab"
+ ],
+ "p28": [
+  "Player_dyn1_rr1_028.wav",
+  0,
+  4.8,
+  45,
+  "a9fbd1af0703b294d3267f8f88fca4b4366e3b772f7d780acf2de1cbf2056355"
+ ],
+ "c40": [
+  "susvib_E1_v1_1.wav",
+  0,
+  5.2,
+  45,
+  "de31a61b02d4e1d5a79b8bc432b0f35fe2e434290ad34402cc0f2dd7dc278cde"
+ ],
+ "c43": [
+  "susvib_G1_v1_1.wav",
+  0,
+  5.2,
+  45,
+  "9e5d24e8e28d6c7f650f9bb2b33d43c13e341a8bd33124c64e23881378b181ba"
+ ],
+ "c50": [
+  "susvib_D2_v1_1.wav",
+  0,
+  5.2,
+  45,
+  "e8640dec9febc6e39fcf06b19d2c95a85d5ff8c38f13c9879e69f551eaf38ab8"
+ ],
+ "c53": [
+  "susvib_F2_v1_1.wav",
+  0,
+  5.2,
+  45,
+  "162054eab4ba118924f8f8986cf1b17ccfd65211d1945743ffbae30b4953f901"
+ ],
+ "c60": [
+  "susvib_C3_v1_1.wav",
+  0,
+  5.2,
+  45,
+  "a614ee7ca821b44660236e47b89620cf914ec6ad27a99bc0d9764f47dbe512e1"
+ ],
+ "z43": [
+  "pizzT_G1_v1_RR1.wav",
+  0,
+  1.6,
+  45,
+  "4bfeddd80e7dd07d71f627d16b7458231c6b14118b8b8b3fe039ba8b73d88236"
+ ],
+ "z50": [
+  "pizzT_D2_v1_RR1.wav",
+  0,
+  1.6,
+  45,
+  "434925e6b7d154cfa7c17e89ccc8e4a126e01a970cabee22fe09a9fb0e462bb6"
+ ],
+ "z53": [
+  "pizzT_F2_v1_RR1.wav",
+  0,
+  1.6,
+  45,
+  "ff44e135372083b7c7989fc741c2ebc97bf91f11c5ba7d3c99bcf2c967f6c4e8"
+ ],
+ "h45": [
+  "KSHarp_A2_mf.wav",
+  0,
+  3.3,
+  45,
+  "1df9f4d138ca3931fcb458bcdf01304cadf2e5f4eef67bbc17b0e42c0e60fce6"
+ ],
+ "h52": [
+  "KSHarp_E3_mf.wav",
+  0,
+  3.3,
+  45,
+  "aafa9d41ec0f77da8f2891055af8b3f9557e0ba1f1df93d53ae6e1fda07afae5"
+ ],
+ "h65": [
+  "KSHarp_F4_mf.wav",
+  0,
+  3.3,
+  45,
+  "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577"
+ ],
+ "o51": [
+  "NT5_Man3Quiet_137_rr1.wav",
+  0,
+  4.2,
+  45,
+  "eb92c50999e9a117939de73e74b263730b66eadbdb868f67b9bd89681ed8f113"
+ ],
+ "o63": [
+  "NT5_Man3Quiet_149_rr1.wav",
+  0,
+  4.2,
+  45,
+  "fa2784dca7e6ef639be46a2d9f129f480755b678c9cce145d257bb59839a77a9"
+ ],
+ "bell": [
+  "fx_med_main.wav",
+  2.75,
+  3.8,
+  220,
+  "8c8f0a615b287825e855be7ebcfcf696cf01cc35cdc652e9165b1a4780bf30eb"
+ ],
+ "concrete1": [
+  "01-footstep_0.ogg",
+  0,
+  1.7,
+  92,
+  "33c9bef5e8aeb1069455699a34a0c5e1ef1787fd3f61594b0859d7e6bb9f9dec"
+ ],
+ "concrete2": [
+  "02-footstep.ogg",
+  0,
+  1.7,
+  92,
+  "f05396c807eb8eaecffb2a1ead611ec971c5a7914d1d081c91d7796e852692a2"
+ ],
+ "concrete3": [
+  "03-footstep.ogg",
+  0,
+  1.7,
+  92,
+  "9817cc93897ed1de5da87675b26be4196bfda3daa6f1de9dc4398a68d250cdb9"
+ ],
+ "concrete4": [
+  "04-footstep.ogg",
+  0,
+  1.7,
+  92,
+  "b373ff981e44d6f7ba2291225a4803078771029615ed81606136fdb9599906d5"
+ ],
+ "concrete5": [
+  "05-footstep.ogg",
+  0,
+  1.7,
+  92,
+  "f1b4893dd3cebe23438567a0dcaf047848a52b594e7eb03e5c212d99e83d2298"
+ ],
+ "concrete6": [
+  "06-footstep.ogg",
+  0,
+  1.7,
+  92,
+  "39147cc1b98abb4b5378ad07b15d50d18f2aa0f0fd2f5514f078c1e574d14773"
+ ],
+ "grass1": [
+  "Footsteps/gassy-footstep1.wav",
+  0,
+  1,
+  110,
+  "794f34a80c83c4d52531ee518918b03ba862c195d416f4c663ad1c57c665e391"
+ ],
+ "hard1": [
+  "Footsteps/hard-footstep1.wav",
+  0,
+  1,
+  80,
+  "070a981c4d334da3a4ad830b2d627cca34402859ff92594c4c0acf187e5efbea"
+ ],
+ "grass2": [
+  "Footsteps/grassy-footstep2.wav",
+  0,
+  1,
+  110,
+  "0c1cc813a5a2582e3b79510c72f561fa14fb6dad7907e80f6bbcf25d05d17d5e"
+ ],
+ "hard2": [
+  "Footsteps/hard-footstep2.wav",
+  0,
+  1,
+  80,
+  "678a613ca81bb6c527c30073b79f0ca69775864f1f508069b9a2e233b4213246"
+ ],
+ "grass3": [
+  "Footsteps/grassy-footstep3.wav",
+  0,
+  1,
+  110,
+  "0c5636c46f8cdab2fc73f9bbcd78c96e15a7692352a7f5b8dcac23255ab52b2b"
+ ],
+ "hard3": [
+  "Footsteps/hard-footstep3.wav",
+  0,
+  1,
+  80,
+  "2d875f1a17adf4c5b1ec24871e6da9a0ae960e5fa0afbb5fba6ddc60b209ce53"
+ ],
+ "grass4": [
+  "Footsteps/grassy-footstep4.wav",
+  0,
+  1,
+  110,
+  "982205d815ff74ee093da7f76301bff8f0c02f22d0d364d8ca176fd5241c6bb5"
+ ],
+ "hard4": [
+  "Footsteps/hard-footstep4.wav",
+  0,
+  1,
+  80,
+  "398474c950ae1010511b01e312896e8b3aa96f8abb6cf5199540c957cb5ae0c5"
+ ],
+ "wood01": [
+  "wood01.ogg",
+  0,
+  1,
+  90,
+  "482d97c5e1e6eb7b239be46f25d093ebebb94cefb56eedb04807b6a5dc68e972"
+ ],
+ "wood02": [
+  "wood02.ogg",
+  0,
+  1,
+  90,
+  "588bb121bd3db005b4c2a5b55c1cf39b8ec620f820c2123ac1f62748d132dac2"
+ ],
+ "wood03": [
+  "wood03.ogg",
+  0,
+  1,
+  90,
+  "9b677c284389163f132b94e1323ea713a4c7ac9d5fba849cf7cbf8b53a1627e2"
+ ],
+ "leaves01": [
+  "leaves01.ogg",
+  0,
+  1,
+  90,
+  "93b3bbcd06380eec54335d1869924db6ff2cc6c1cb103502133d78484c5ca836"
+ ],
+ "gravel": [
+  "gravel.ogg",
+  0,
+  1,
+  90,
+  "34e6057ec1581b5cb8802e4942952b00b1dac235bfcb0ed8cff0ceb15a3ebbbf"
+ ],
+ "mud02": [
+  "mud02.ogg",
+  0,
+  1,
+  90,
+  "354682c2cb340cd787d892d31beb87c45dda94ca6e8363b16828ab2f1d129b82"
+ ],
+ "crow_0": [
+  "crow_0.ogg",
+  0,
+  1,
+  90,
+  "06bbdf748798ae303ed35be76f15feae95a0fba98f3e2c802bc6ed30e978cd11"
+ ],
+ "floor": [
+  "steps_in_wood_floor.wav",
+  0,
+  3.48,
+  95,
+  "aae50329e6b702c23a2e6e21f0eb673a0bca5aa9386fb9eb4ea6e9acdcb05536"
+ ],
+ "Close03": [
+  "qubodup-DoorSet/flac/qubodup-DoorClose03.flac",
+  0,
+  1,
+  60,
+  "44a8b36d7b22b963e9332be25dc08f8d826338ace999bc7bf212c498c7e5731e"
+ ],
+ "Close08": [
+  "qubodup-DoorSet/flac/qubodup-DoorClose08.flac",
+  0,
+  1,
+  60,
+  "8ed4874eed21803a76216a22a9ef5d6feb09726ccac70b8a1e404bf75993d7d3"
+ ],
+ "Open03": [
+  "qubodup-DoorSet/flac/qubodup-DoorOpen03.flac",
+  0,
+  1,
+  60,
+  "ef7215b83b14567f9cb7180a1fb631ac73c4d0591a6d07dfb1952d46827e592c"
+ ],
+ "Open04": [
+  "qubodup-DoorSet/flac/qubodup-DoorOpen04.flac",
+  0,
+  1,
+  60,
+  "71fc3cb4b4ffadb285b5a2d847da44a3d8595fe053c04a1088a76dad213b4a8b"
+ ],
+ "Open07": [
+  "qubodup-DoorSet/flac/qubodup-DoorOpen07.flac",
+  0,
+  1,
+  60,
+  "b105d475260a8e7b3d266d470f6bf8b8edc9b72481a59e9cf642b7d53ecac10c"
+ ],
+ "Close09": [
+  "qubodup-DoorSet/flac/qubodup-DoorClose09.flac",
+  0,
+  1,
+  60,
+  "59e878b16390213cd6cf0909a70599960abf73d3c5e65f6e886efcfda0725311"
+ ],
+ "cloth": [
+  "Cloth, Rustle/320144__owlstorm__blanket-movement-6.wav",
+  0,
+  1.1,
+  94,
+  "a082018a475c403f0168521c2bb6a443766f42a6da410a2e8a22cc3047d59ffb"
+ ],
+ "clock": [
+  "Ambience/loopable-ticking-clock.wav",
+  0,
+  4,
+  90,
+  "128df8b1a18e4506f8b67b5be082e5f6e6a8d5f5fdf807f5855303f584ce30f5"
+ ],
+ "garden": [
+  "Ambience/night-crickets-ambience-on-rural-property.wav",
+  12.55,
+  13.5,
+  75,
+  "b207dcf8520b9ed202e155190e01c4b0b718c1a0de094c544d5dbcadc467e19a"
+ ],
+ "breath": [
+  "Human/breath-female.wav",
+  0.09,
+  3.4,
+  90,
+  "c6475cdda4848873657ffa0495107559305949a82fceab58694c486440682586"
+ ],
+ "laugh": [
+  "ogalaughter_2.ogg",
+  0.62,
+  3.9,
+  96,
+  "64887c49e9e60a0caf993a97c12c82f367c6337f67a20a1fc60c30526bd7cff0"
+ ],
+ "water": [
+  "splash1_0.wav",
+  0.5,
+  1.9,
+  96,
+  "e45d466f7e63e5d566f8a822a7a1a3f7d5131319d17ca0436dcc615b251e9277"
+ ]
+}

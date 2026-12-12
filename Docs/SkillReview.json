@@ -1,0 +1,89 @@
+[
+  {
+    "source": "qiuaoru-coder/game-design-agent-skills",
+    "commit": "29e8c759ca26c6bd4f337744b647dc728bf322b6",
+    "skillPath": "game-design-reality-check",
+    "files": {
+      "agents/openai.yaml": "b773b2f57f647ad995228792352d9ed63aba67d99117574348fffedf82116117",
+      "LICENSE": "c78dfe0f170f9c11e0865c3ebdda760c7536127f82efd8f5242c7f38e1c9f30f",
+      "README.md": "472ee373dfa12e6460280027bf5e0af071b159a7b45424d30576c24efa7e7dca",
+      "references/gmt-framework.md": "7ccd902a36cc968c2ff199b101a171b022d1962b81153ce76d2a2f1e933585f2",
+      "references/reality-check-framework.md": "f71ba8a7b16a0d8a04f89b03bb97e55826000f28edeb4c26a8c567c713ee971a",
+      "references/review-output.md": "48aeed67518713009d9a55d698fd8fa0d47e47e43f2439ac1c97ea607c9e8403",
+      "SKILL.md": "81ec3dc5ddaebefb872a357a4406f9149c19cd1ae843e05a514ac33ce9a18505"
+    }
+  },
+  {
+    "source": "qiuaoru-coder/game-design-agent-skills",
+    "commit": "29e8c759ca26c6bd4f337744b647dc728bf322b6",
+    "skillPath": "gameplay-mechanism-designer",
+    "files": {
+      "agents/openai.yaml": "eaa9f79791f6fe6d731e4bd9e59ce84c38a6269d7de4058fbd8027151b9123a4",
+      "LICENSE": "c78dfe0f170f9c11e0865c3ebdda760c7536127f82efd8f5242c7f38e1c9f30f",
+      "references/design-output-spec.md": "be65893a869c9c5b439c6e7519cbc75abb542cbce2009554e4a42ddb1eac3a98",
+      "references/gameplay-placements.md": "b0ca7de3d6fa8636fbdc6d85bc0fc07699d28ce4c9d376483fec79a4e3a78b1f",
+      "references/input-output-contract.md": "9ff578b3add0baea2c24055a587baa11dd2c77fdc77db9286e2c5734b40ee21b",
+      "references/loop-patterns.md": "373d9a38ff6e8de1ef1e2801ba566c8d395131c5addd9bf9ea7e43cabb8c4cc2",
+      "references/mechanism-chains.tsv": "98be12dd77413ac20fc3f0b969a0856d51a025d797ef8ba952e3ecbebc8ecc0e",
+      "references/mechanism-elements.md": "6aea2995c6e2af02ee4d90591abc114ec6ffb8c5ba81faa9591e8e6e0d9f6e3f",
+      "references/mechanism-families.md": "3d270c18eb54887d4ae156b72254e2f79e3bebe42221a44f400e5dc1059d1beb",
+      "references/state-domains.md": "7505ea426a52f811dc4cc2143a8da00392df035ff02167f3dbe8bd628c254fd2",
+      "references/system-relations.md": "c84990d3e4c3b9d835c9a2221580c62e9ae413445c09fd303b45286782748734",
+      "SKILL.md": "9e3396ab1c8192cc2c2c07629a2942c3fcfbfac8619fd615dd669254ac11ff32"
+    }
+  },
+  {
+    "source": "gamedev-skills/awesome-gamedev-agent-skills",
+    "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+    "skillPath": "skills/disciplines/audio-design",
+    "files": {
+      "references/adaptive-music.md": "009352dde03611e1b633558b5b5268d3785ca1416211376b7fda3717c137a27d",
+      "SKILL.md": "91d838af21f090f5ce505edb8fc8b838372835bf921bfaeb596c525e52a5c356"
+    }
+  },
+  {
+    "source": "gamedev-skills/awesome-gamedev-agent-skills",
+    "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+    "skillPath": "skills/disciplines/game-ai",
+    "files": {
+      "references/fsm-perception-steering.md": "61af2d796d0ee89ecc153e02c7112df0328df579a20b08f6a0325e2458730ce3",
+      "references/pathfinding.md": "e4cc932af6bbd1ccff845caff97db3371a33538ba125288a96b2216ee0a72628",
+      "SKILL.md": "5b36c3d22fbe60b3fdfd4baefaee4a8781cb1067a7ef7fa638cb04b4455491ca"
+    }
+  },
+  {
+    "source": "bindaksu/gamedev-skills",
+    "commit": "1ec60d3ba6585021c8d16a5c6db77c8c14425d9e",
+    "skillPath": "skills/gamedev-netcode-engineer",
+    "files": {
+      "agents/openai.yaml": "d625b5b5d3be282127ebd05e7a7ff355c65d374087f185093e5cd79f0589c824",
+      "LICENSE": "f6dc62aa90c5da12ab00b1d0cf5b32c0604a13076ff8dfb7e7bbf9df53b484fa",
+      "references/prediction-and-interpolation.md": "8b6c81baad70602c0c3a91ca10bcb5d95b14815b1d33c75ef9367c560c572300",
+      "references/rollback-lockstep-serialization.md": "6f81459c566dbe410dba73e7af4f2f7b9e016c588d0117344aa7f7657242e6fb",
+      "SKILL.md": "5282086c5cbaaaf9d5835a282b6de72a59d9f4affec19d111c3a9ea12ffc2247"
+    }
+  },
+  {
+    "source": "bindaksu/gamedev-skills",
+    "commit": "1ec60d3ba6585021c8d16a5c6db77c8c14425d9e",
+    "skillPath": "skills/gamedev-qa-verifier",
+    "files": {
+      "agents/openai.yaml": "27efd624798da8d3657ee7a70f80c5d290d841cfe792a205ec3511255af0be60",
+      "LICENSE": "f6dc62aa90c5da12ab00b1d0cf5b32c0604a13076ff8dfb7e7bbf9df53b484fa",
+      "references/compliance-checklists.md": "4bf392966cbb82fcd6f47008e798daa33aa8ec4bedb2d9497c8780f24eac25d6",
+      "references/device-matrix.md": "b586dfef54c8715e155161e765acccbba9ecc712a43b4bea8fefba248fc6c7fa",
+      "references/harness-integrity.md": "c75a6485b15fd63cf45681ae35d13d8675b506e43e370f32b8fe0e0b69cab72f",
+      "references/test-cases.md": "bc988b2fc0a7ab4d6b08324c61a0d04c9012bb0d348dce32a2ad7eec2eebf0f6",
+      "SKILL.md": "78bbcf34e14b4f94cffef268d06673d8ac6ff9513bb12124bfb6116725824418"
+    }
+  },
+  {
+    "source": "jammyfu/open-game-skills",
+    "commit": "cdd133e8fd71b45fb519c49cd3532b1bed3ec83c",
+    "skillPath": "skills/disciplines/balance-design",
+    "files": {
+      "LICENSE": "92d740b066b19628f9c5e48e32d52bb7d7dae0cc7e32a98b71bf02b6df1b5fd8",
+      "SKILL.md": "1ed644dce8ef0cf0365491ce5ce5c6fdefbaa2e9452b331c71cc948951239e1a"
+    }
+  }
+]
