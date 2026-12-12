@@ -1,3 +1,7 @@
+# The Long Night 0.7.0 · 12 December 2026
+
+Use **codex/lantern-relay**. This includes the three chapters, nine burials, tool belt, emote menu, three optional jobs, 0.5 Lamplighters, ritual calls, role skills, cooperative passing, last wishes and the live HUD. See [the implementation prompt](Docs/Handoff/03_LONG_NIGHT.md), [test results](Docs/TEST_RESULTS.md) and [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.7.0-night). Earlier milestones below are historical.
+
 # Midnight Parlour 0.5.0 · 12 December 2026
 
 Continue on **codex/midnight-parlour**. The game revision is **b4c018f**. It includes the four lantern-headed employees from concept 06, the parlour, wardrobe, new interface, follow camera, multiplayer gestures, ambience and score. Open the [Blender studio](Tools/Gameplay/Cast.blend), [crew preview](Tools/Gameplay/Lamplighters.png), [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.5.0-parlour), [tests](Docs/TEST_RESULTS.md) or [handover](NEXT_SESSION.md). The notes below cover older milestones.

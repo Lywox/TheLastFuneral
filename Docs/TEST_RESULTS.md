@@ -1,3 +1,23 @@
+# The Long Night · 0.7.0 · 12 December 2026
+
+Source 246e2cd. Unity 6000.3.5f2 on one Windows PC. The final player excludes QA automation. All network tests used loopback.
+
+| Test | Observation |
+|---|---|
+| Unity rules | Simulated nine burials, three successful echoes, wrong answers and retries, unique sites, abandoned flame return, duplicate pickup rejection, tower misses, six timed hits and one final toll. Three different side jobs gave $45 once. Fresh shift cleared progress. |
+| Solo tour | Escape held the clock at 720 seconds and closing the menu restored input. Keyboard travel reached all 9 stops. Both peers in the longer test also computed 19/19 routes. |
+| Short job | Training ran to victory and a fresh start for two players. Each saw three calls clear. This used the first 0.7 QA build before the final lamp, seal priority and HUD adjustments. |
+| Two-person Long Night | Two processes agreed on nine burials, three towers, the victory and reset. The remote player solved one memory, delivered one flame and tuned one bell. The host did the other six field tasks, the final toll and the burials. See the [report](Screenshots/NightReport.jpg). |
+| Controls | Keyboard opened the gear picker, selected the shovel, cancelled Emotes without pausing, then chose Laugh. The second player received the gesture. The first navigation turn went through the chapel approach at x 1.56, z 13.44. |
+
+The Long Night fixture moves actors between interaction zones, places a stunned runaway within reach and uses the keyboard to catch, carry, complete rituals and bury. Its time is unsuitable for estimating a human session. An earlier automated run stopped at the third echo while testing directly at the centre of the lantern. The later run used a 1.55 m stand-off and a different randomized order. The exact cause of that earlier missed sequence remains unconfirmed. A hardware mouse click and wheel sweep, separate LAN machines, a live disconnect, natural play duration and further tuning need playtests. The expected 10–18 minutes is a design goal. The deadline is 24 minutes.
+
+Run `Tools/Verify.ps1 -LongNight -Crew 2` for the two-process fixture, then `Tools/Verify.ps1 -ReuseBuild -Tour` for walking. Prior tests are historical.
+
+# Lantern Relay · 0.6.0 · 12 December 2026
+
+Source 3389797. On a single Windows machine two, three and four processes completed Training, sign calls and a rematch. Three sign calls reached and cleared on every seat in each run. Four processes also confirmed one use per role skill, an assisted throw, sealing and $10 credit. A cast through a chapel wall failed while a cast through the doorway succeeded. Nine tour stops and the two-player dance passed. The 1080p sample at spawn reached the 60 fps cap across seven seconds. This was a development checkpoint included in 0.7.
+
 # Midnight Parlour · 0.5.0 · 12 December 2026
 
 Source b4c018f. Tested on Windows with Blender 4.5.17 and Unity 6000.3.5f2. These are scripted player tests on one computer. All clients connected to a local host over loopback.
