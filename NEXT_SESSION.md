@@ -1,3 +1,13 @@
+## House Calls · 13 December 2026
+
+Clone with `git clone --branch codex/house-calls https://github.com/Lywox/TheLastFuneral.git`. Start in Unity 6000.3.5f2, protocol 12. Keep guided routes and roster compatibility in mind before changing the coach. The next design check is a normal-speed human shift. Do not enable retired modes.
+
+Branch `codex/house-calls` · [Current brief](Docs/Handoff/09_HOUSE_CALLS.md) · [QA record](Docs/TEST_RESULTS.md)
+
+---
+
+## Previous iterations
+
 ## Company yard · 13 December 2026
 
 Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md). The rest of this page documents earlier versions.

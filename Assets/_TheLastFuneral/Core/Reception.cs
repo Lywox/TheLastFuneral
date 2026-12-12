@@ -94,7 +94,7 @@ public partial class Funeral
             RectFill(0,top,width,screenH,Fade(Ink,.69f));
             float x=width/2-522;
             Logo(x+20,105,360);
-            Text(x+15,277,380,48,"Company yard",31,Chalk,true,true);
+            Text(x+15,277,380,48,"House calls",31,Chalk,true,true);
 
             if(KeyButton(new Rect(x+46,394,314,55),"Resume",true,"back"))Pause(false);
             if(IsServer && Button(x+46,335,314,"Return crew to lobby")){Pause(false);ReturnToLobby();return;}
@@ -112,10 +112,8 @@ public partial class Funeral
         Stamp(darkBottom,0,480,width,240-top,Fade(Ink,.77f));
         Specks();
         float x=65+left*.45f;
-        Type(x+1,31,245,24,"R I V E R H I L L    /    1 8 9 9",13,Pulp);
-        RectFill(x+205,41,150,1,Rule);
-        Glyph("star",x+369,42,18,Brass);
-        Logo(x-8,59,391);
+        x+=21;
+        Logo(x-12,60,401);
         if(connecting){
             Text(x,308,366,55,"Gathering the crew…",31,Chalk,false,true);
             if(Button(x,401,324,"Cancel"))StartCoroutine(Leave());
@@ -129,27 +127,18 @@ public partial class Funeral
         if(Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape){
             Home();NightAudio.Play("back");Event.current.Use();
         }
-        nickname=InputLine("Name",nickname,x,240,371,"Your name",14,"quill");
-        if(KeyButton(new Rect(x,299,371,65),"Create lobby",true,"accept","host"))Go(0);
-        if(MenuRow(1,x,377,371,"Join a lobby","join"))Go(1);
-        if(MenuRow(2,x,437,371,"Friends","people"))Go(2);
-        if(MenuRow(4,x,497,181,"Guide","book"))Go(4);
-        if(MenuRow(3,x+191,497,180,"Settings","gear"))Go(3);
-        if(Bare(x+5,568,112,muted?"Unmute":"Sound",muted?"mute":"speaker")){muted=!muted;NightAudio.Mute(muted);}
-        if(Bare(x+153,568,82,"Credits",null,"paper"))Go(5);
-        if(Bare(x+308,568,65,"Quit",null,"back"))Application.Quit();
-        if(noteUntil>Time.time)Text(x,611,484,33,note,15,Red);
-        RectFill(x+3,651,363,1,Rule);
-        Type(x+4,661,430,28,"1–4 PLAYERS      /      LOCAL NETWORK      /      v"+Application.version,13,Dim);
-        if(!Page){
-            float right=width-411-left*.5f;
-            Cut(right,558,355,105,Fade(Ink,.92f),false);
-            RectFill(right+4,566,3,90,Poppy);
-            Glyph("candle",right+40,606,37,Pulp);
-            Type(right+78,568,265,20,"RIVERHILL & CO.",13,Brass);
-            Text(right+76,587,267,39,"Company yard",31,Chalk,false,true);
-            Text(right+78,628,275,24,"Meet your crew. Explore the village.",15,Chalk);
-        }
+        nickname=InputLine("Name",nickname,x,259,338,"Your name",14,"quill");
+        if(MenuRow(0,x,327,340,"Create lobby","host"))Go(0);
+        if(MenuRow(1,x,380,340,"Join a lobby","join"))Go(1);
+        if(MenuRow(2,x,433,340,"Friends","people"))Go(2);
+        if(MenuRow(4,x,486,340,"Field guide","book"))Go(4);
+        if(MenuRow(3,x,539,340,"Settings","gear"))Go(3);
+        if(noteUntil>Time.time)Text(x,597,484,33,note,15,Red);
+        RectFill(x,635,339,1,Rule);
+        if(Bare(x+2,650,111,muted?"Unmute":"Sound",muted?"mute":"speaker")){muted=!muted;NightAudio.Mute(muted);}
+        if(Bare(x+140,650,89,"Credits",null,"paper"))Go(5);
+        if(Bare(x+293,650,75,"Quit",null,"back"))Application.Quit();
+        if(!Page)Type(width-245,653,225,31,"LAN    ·    1–4 players    ·    v"+Application.version,15,Chalk,true);
         if(guide)GuidePanel();
         if(policies)OptionsPanel();
         if(contacts)FriendBook();

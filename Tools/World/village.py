@@ -153,14 +153,37 @@ def workplace(x,z,name,pigment,tiles,open_hall=True):
         for j in range(3):
             for k in range(7):
                 q=z+.49*(k-3)
-                if name=="OFFICE" or name=="MORGUE":
+                if name not in ("WORKSHOP","TAVERN","MAPLE","IRIS","PIPER"):
                     block(pick(["486773","9c5045","605e43","b79e79"]),(x+3.1,.78+j*.61,q),(.51,.4,.37))
                     block("e8d7aa",(x+2.835,.78+j*.61,q),(.033,.107,.22))
                 else:
                     cone("507b68",x+3.14,.59+j*.61,q,.108,.26,.12)
                     cone("507b68",x+3.14,.85+j*.61,q,.12,.13,.046)
                     cone(gold,x+3.14,.98+j*.61,q,.047,.08,.047)
-        if name=="OFFICE":
+        if name not in ("OFFICE","MORGUE","TAVERN","WORKSHOP"):
+            stripe=("7e3642","325f5c","343550","a05334")[int(abs(x)+z+(x>0))%4]
+            block(stripe,(x,.084,z),(3.14,.015,5.78))
+            for d in (-1,1):
+                for k in (0,1):
+                    block(gold,(x+d*(1.49-k*.12),.096,z),(.044,.012,5.64))
+                    block(gold,(x,.096,z+d*(2.77-k*.12)),(2.87,.01,.044))
+                for j in range(13):
+                    block("c59e6b",(x+.23*(j-6),.088,z+d*2.944),(.09,.014,.138))
+                block("6b392d",(x-3.54,2.7,z+d*.91),(.112,1.78,1.34))
+                block(gold,(x-3.475,2.7,z+d*.91),(.044,1.59,1.17))
+                block(stripe,(x-3.44,2.7,z+d*.91),(.045,1.48,1.06))
+                block("dbb690",(x-3.41,2.83,z+d*.91),(.064,.57,.37))
+                block(wood,(x-3.39,3.127,z+d*.91),(.067,.22,.51))
+                block("282938",(x-3.40,2.27,z+d*.91),(.06,.52,.81))
+                for k in range(3):
+                    q=z+1.45*d+.19*k
+                    cone(gold,x-2.65,1.18,q,.13,.12,.055)
+                    cone("ffebc1",x-2.65,1.3,q,.057,.19+k*.1,.056)
+                    cone(glow,x-2.65,1.49+k*.1,q,.057,.16)
+            for j in range(5):
+                block("d4ab79",(x,.098,z+(j-2)*1.02),(.68,.011,.68),yaw=.785)
+                block(stripe,(x,.107,z+(j-2)*1.02),(.48,.01,.48),yaw=.785)
+        elif name=="OFFICE":
             for j in range(6):
                 block("eee1b9",(x-2.57,1.2+j*.025,z+u(-.12,.12)),(.63,.02,.42),yaw=u(-.23,.23))
             cone(iron,x-2.52,1.18,z+.8,.18,.09,.18)
@@ -196,9 +219,14 @@ green=["3c6161","426c5a","48716a","365751"]
 for pos,name,tone,tiles in [(-30,"OFFICE","dfba87",russet),(-21,"MORGUE","bdbaaa",slate),
                             (21,"WORKSHOP","b0b999",green),(30,"TAVERN","ce946d",russet)]:
     workplace(pos,-22,name,tone,tiles)
+homes=iter(("WILLOW","HAZEL","PIPER","LARCH","MAPLE","IRIS","ROSE","FOX"))
 for s in (-1,1):
     for x,z in ((41,-21),(41,17),(30,30),(21,32)):
-        workplace(x*s,z,"COTTAGE",pick(["ddad78","ccb48d","c3aa9f","b49e8d"]),pick([russet,green,slate]),False)
+        tone,tiles=pick(["ddad78","ccb48d","c3aa9f","b49e8d"]),pick([russet,green,slate])
+        saved=rnd.getstate()
+        workplace(x*s,z,next(homes),tone,tiles)
+        rnd.setstate(saved)
+        for _ in range(3):pick(stone)
 
 # Cemetery gates and paired mausoleums
 for s in (-1,1):
@@ -422,6 +450,7 @@ for j in range(4):
         if min(abs(abs(x)-22),abs(abs(x)-39))<1.6:continue
         if abs(z+22)<4.36 and (15<abs(x)<35 or abs(x)<1.9):continue
         if 11<z<20 and abs(abs(x)-30)<4:continue
+        if any(abs(abs(x)-a)<4.24 and abs(z-b)<4.08 for a,b in ((41,-21),(41,17),(30,30),(21,32))):continue
         h=u(.15,.52)
         for k in (-1,0,1):
             dx=x+k*.081

@@ -1,3 +1,13 @@
+## House Calls · 13 December 2026
+
+The owner requested a four-person company making repeat visits to homes, retrieval, a shared hearse, church service and burial, original assets first, and a simpler interface. The $490 rent, three-call night, guided steering, specific cases and visual direction are playtest choices.
+
+Branch `codex/house-calls` · [Current brief](09_HOUSE_CALLS.md) · [QA record](../TEST_RESULTS.md)
+
+---
+
+## Previous iterations
+
 ## Company yard · 13 December 2026
 
 Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](08_COMPANY_YARD.md). The rest of this page documents earlier versions.

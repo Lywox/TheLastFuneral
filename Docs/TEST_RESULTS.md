@@ -1,3 +1,21 @@
+## House Calls · 0.12.0 · 13 December 2026
+
+Tested on one Windows PC using Unity 6000.3.5f2. Automation drove these runs. The test clock is accelerated for solo, so the times do not measure a human shift. The previous checks below are historical.
+
+| Check | Outcome |
+|---|---|
+| Generator | 15,000 consecutive pairs from seed 123. 30,000 valid offers, 3,450 distinct home/occupation/condition/plot tuples. Pair checks cover different houses, jobs and plots, exclusion of the immediately previous selection, price ordering, route endpoints and difficulty caps. |
+| Blender | Blender 4.5.17 regenerated NightCrew and Midnight. NightCrew has 20 mesh groups, including 12 new groups with 11,208 triangles. The world has 221,061 triangles, 402 blockers and 112 lamp positions. Tools/World/verify.py passed entrance, lane, keepsake, plot, resource layout and sidecar checks. |
+| Solo, visible regression before adding the plot boundary | Alternating A/B offers for six calls. Cash after each call was $218, $528, $237, $531, $709 and $510. Rent charged twice. Seventh phone pair available, then host returned to lobby. Deliberate wrong service keys recovered and no repeat payment was issued. |
+| Final two-night regression | On the first accelerated repeat the harness stopped at call six because the handle released after reaching the loading area. Replaced the grip-only assertion with the real distance, visibility and delivery conditions and exercised the released-grip case deliberately. The final run confirmed delivery from rest, six payments, two rent deductions, $497 balance, call 7 and return to lobby. The QA-only correction is excluded from the shipping build. |
+| Final solo scene | Stationmaster, family letter, lure, stretcher and two straps, return with lid responses, organ, intentional miss, grave work and $218 receipt. A second call opened. Reviewed menu, lobby, order book, ledger, travel, interior, capture, service, lowering and bill screenshots from the QA player. Removed grass from homes and added a plot boundary after seeing the character inside the coffin. |
+| Four processes | Host and three loopback clients. Role swap, emotes, readiness cancellation, all four boarding twice, second worker attaching and releasing the handle, guard response, photographer poses, intentional bad key, ropes, digging and settlement. Each process reported $202 and call 2, then returned to lobby. |
+| Skills | Both local skills passed quick_validate.py. |
+
+Use the editor in batch mode with `-callsBuild -executeMethod ParishBuild.Check` to write Builds/HouseQA. The player flags are `-callsSolo` for six calls, `-callsSolo -callsQuick` for one, and `-parishHost -calls -four` plus three `-parishJoin -calls -four` processes. The fixture uses assisted positioning for boarding, keepsakes, casting and station setup. It walks the loaded routes by keyboard, drives through regular input, uses the live RPCs and never writes a completed state. Release builds exclude the fixture and use port 7777. Verified the QA flags were absent in the packaged Assembly-CSharp.dll. Its bytes match the launched player. The Windows archive contains 235 files (71,516,542 bytes), SHA-256 `ae88c3cfa697b350471b1581650a95f55fb94990269639ade3c82f2d1230e7a8`. Test screenshots and logs were reviewed locally. [Captures and source](../README.md)
+
+The editor logged a package analyzer warning (AD0001) and duplicate assembly selection warnings. No compilation failure resulted. The shipping player is a separate build. A physical network, microphones, player disconnects under load, roadside spill recovery, all combinations and unaided human balance remain untested.
+
 # Company yard · 13 December 2026
 
 Unity 6000.3.5f2 Windows QA player passed the [yard fixture](Handoff/08_COMPANY_YARD.md) with a visible host and one guest, followed in the test matrix by four headless peers on one PC. All six seat logs confirmed no jobs, no running clock, ignored quest commands and a return to the lobby. An earlier visible four-process return stalled. The first headless test sampled guest state too late. The rerun separates active-state checks from the host transition. No human, physical LAN or microphone sign-off. [Yard](Screenshots/CompanyYard.jpg) · [Lobby](Screenshots/CompanyLobby.jpg)

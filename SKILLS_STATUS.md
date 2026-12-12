@@ -1,3 +1,7 @@
+## House Calls · 0.12.0
+
+Two original project skills are tracked and validated with the local skill creator. [House calls](.agents/skills/riverhill-house-calls/SKILL.md) covers repeat work, host authority and recovery. [Props](.agents/skills/riverhill-props/SKILL.md) covers Blender sources and playable dimensions. [Work orders](Docs/Handoff/09_HOUSE_CALLS.md) record their use. No third-party package was added for this iteration.
+
 # Gameplay review • Unity 6000.3.5f2
 
 Checked the Git trees of the six requested repositories. Staged the shortlisted text and helper sources outside the skill directory. Inspected paths, file modes, licenses, agent metadata, script imports, writes, process/network operations and compatibility with a Windows Unity NGO game. No third-party code was run. Used the local installer with pinned commits. Verified downloaded files against the reviewed Git blobs. Only Markdown, YAML, TSV and license text were added. [Per-file digests and exact revisions](Docs/SkillReview.json) cover these additions separately from the baseline CLI lock. The shared Apache license covers the existing and added awesome-gamedev skills. MIT notices travel with the other skills.

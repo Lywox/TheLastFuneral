@@ -11,7 +11,7 @@ public partial class Funeral
     static readonly string[] faces={"wave","music","coffin","smile"};
     static readonly string[] moveInfo={"Mark your position for the crew","Dance with the crew","Fall to the ground","Share a laugh with the crew"};
     static readonly string[] gearInfo={"A leather-bound service book","Light the path","A long-handled spade","A handwoven net"};
-    bool HandsFull=>Local && (Held(Local.OwnerClientId)>=0 || S.Carry(Slot(Local))>=0 || S.Flame(Slot(Local))>=0);
+    bool HandsFull=>Local && (InCoach || Run.Carrying(Slot(Local)) || Held(Local.OwnerClientId)>=0 || S.Carry(Slot(Local))>=0 || S.Flame(Slot(Local))>=0);
     void SelectPanel(int value){
         picker=value;pickerAt=Time.unscaledTime;
         pointer=value!=0 && !LobbyOpen;
@@ -71,10 +71,10 @@ public partial class Funeral
             bool active=!emote && Gear(Slot(Local))==i;
             if(r.Contains(Event.current.mousePosition))hover=i;
             float x=cx-87,y=cy-59+10*(1-ease)-5*f;
-            Color col=active?Jade:Color.Lerp(Slate,Pulp,f);
+            Color col=active?PaperIvory:Color.Lerp(Slate,Pulp,f);
             Color text=active?Soot:Color.Lerp(Chalk,Soot,f);
-            Cut(x,y+5,174,118,Fade(Color.black,.66f),false);
-            Paper(x,y,174,118,col);
+            RectFill(x,y,174,118,col);
+            Outline(x+5,y+5,164,108,Fade(text,.42f));
             Type(x+13,y+10,55,20,"0"+(i+1),14,text);
             if(active)Glyph("check",x+150,y+20,17,Soot);
             Glyph(emote?faces[i]:badge[i],cx,y+44,40+5*f,text);

@@ -9,8 +9,9 @@ public partial class Funeral
 {
     partial void SmokeStart() {
         string[] args=Environment.GetCommandLineArgs();
-        if(Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
+        if(Array.IndexOf(args,"-callsSolo")>=0 || Array.IndexOf(args,"-calls")>=0 || Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        if(Array.IndexOf(args,"-callsSolo")>=0){StartCoroutine(CallsSolo());return;}
         if(Array.IndexOf(args,"-walkJobs")>=0){StartCoroutine(WalkingTrial());return;}
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
@@ -225,7 +226,7 @@ public partial class Funeral
         pad=InputSystem.AddDevice<Keyboard>();
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         string[] args=Environment.GetCommandLineArgs();
-        if(Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
+        if(Array.IndexOf(args,"-callsSolo")>=0 || Array.IndexOf(args,"-calls")>=0 || Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
         int crew=Array.IndexOf(args,"-four")>=0?4:Array.IndexOf(args,"-three")>=0?3:2;
         yield return null;
@@ -300,6 +301,7 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>S.phase==Shift.Active);
         Debug.Log("QA ALL READY START "+crew);
+        if(Array.IndexOf(args,"-calls")>=0){yield return CallsTest(seat,crew);yield break;}
         if(Array.IndexOf(args,"-yard")>=0){
             yield return new WaitForSeconds(1.2f);
             if(!S.Yard || S.Job!=0 || S.Heist || S.remaining!=0 || Intro || S.cases!=0 || S.suspicion!=0)throw new Exception("Unexpected mission");

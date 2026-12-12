@@ -89,11 +89,24 @@ public partial class Funeral
         int pose=Act(seat);
         bool front=pose!=0;
         bool down=pose==3;
-        bool third=(follow || front) && S.phase==Shift.Active && !Intro;
+        bool ride=InCoach;
+        bool graveView=OnDuty && Run.step>=Duty.Dig && Run.step<=Duty.Fill && Distance(Local.transform.position,Run.cot)<3.45f;
+        bool poseView=OnDuty && Run.step==Duty.Play && Run.offer.Wish==Dispatch.Finale.Pose && Distance(Local.transform.position,serviceDesk)<3.95f;
+        bool third=(ride || graveView || poseView || follow || front || OnDuty && Run.Carrying(seat)) && S.phase==Shift.Active && !Intro;
         Vector3 focus=Local.transform.position+Vector3.up*(down?-.57f:front?-.09f:.35f);
         Vector3 direction=down?Local.transform.forward*3.12f+Local.transform.right*1.67f+Vector3.up*1.47f:
             front?Local.transform.forward*3.55f+Vector3.up*.37f:
             -eyes.transform.forward*3.4f+Local.transform.right*.6f+Vector3.up*.72f;
+        if(graveView){
+            focus=Run.cot+Vector3.up*.5f;
+            direction=Vector3.back*2.94f+Vector3.right*1.84f+Vector3.up*3.12f;
+        }else if(poseView){
+            focus=stage+Vector3.up*1.2f;
+            direction=Vector3.forward*1.72f+Vector3.up*.64f;
+        }else if(ride){
+            focus=ridePos+Vector3.up*1.23f;
+            direction=-rideDir*5.96f+Vector3.up*3.7f;
+        }
         if(third){
             float length=direction.magnitude;
             int n=Physics.SphereCastNonAlloc(focus,.16f,direction.normalized,hits,length,~0,QueryTriggerInteraction.Ignore);
@@ -111,7 +124,7 @@ public partial class Funeral
                 cameraReach=Mathf.Min(length,Mathf.Lerp(cameraReach,length,1-Mathf.Exp(-8*Time.deltaTime)));
                 wasFront=front;
                 tr.position=focus+direction.normalized*cameraReach;
-                tr.LookAt(front?focus:focus+eyes.transform.forward*4.8f);
+                tr.LookAt(graveView || poseView?focus:ride?focus+rideDir*1.72f:front?focus:focus+eyes.transform.forward*4.8f);
                 chaseView.fieldOfView=front?43:Mathf.Clamp(settings.fov-9,54,85);
             }
         }

@@ -127,15 +127,17 @@ public partial class Funeral
         if(Application.isBatchMode)return;
         var pos=Local.transform.position;
         bool indoors=Witness(pos) || pos.y<0 || (Mathf.Abs(pos.z+22)<4 && Mathf.Abs(pos.x)>17 && Mathf.Abs(pos.x)<35);
+        indoors|=OnDuty && Distance(pos,Run.offer.House)<3.52f;
         Weather(pos,indoors);
         bool chase=S.Heist && S.pursuit!=0;
         for(int j=0;j<3;j++)if(S.Has(j,Shift.Loose) && S.Get(j).carrier==0 && Distance(pos,Bones(j))<5)chase=true;
         string mood=S.phase==Shift.Won?"win":S.phase!=Shift.Active?"lose":S.dance>0 || S.suspicion>75?"chaos":S.platform>0?"ceremony":chase?"chase":S.suspicion>40?"suspense":"waltz";
+        if(OnDuty)mood=Run.step switch{Duty.Catch=>"chase",Duty.Back=>"suspense",Duty.Play or Duty.Grave or Duty.Lower=>"ceremony",Duty.Receipt=>"win",_=>"waltz"};
         NightAudio.UpdateMix(mood,pos,indoors);
         for(int seat=0;seat<4;seat++){
             var actor=Seat(seat);if(!actor)continue;
             var p=actor.transform.position;
-            if(Time.time>=footAt[seat] && Distance(p,footLast[seat])>.95f){
+            if(!Run.Riding(seat) && Time.time>=footAt[seat] && Distance(p,footLast[seat])>.95f){
                 footAt[seat]=Time.time+.27f;
                 footLast[seat]=p;
                 NightAudio.At(Witness(p) || (p.z< -37 && Mathf.Abs(p.x)<3)?"stepWood":Mathf.Abs(p.x)<2 || Mathf.Abs(p.z)<2 || p.y<0?"stepStone":"stepMud",p);

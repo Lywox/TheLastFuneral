@@ -19,12 +19,12 @@ public partial class Funeral : NetworkBehaviour
         return code==0?Role(seat):code-1;
     }
     readonly NetworkVariable<int> roles = new(228); // two bits per seat, identity order
-    static readonly string[] jobs={"Priest","Undertaker","Gravedigger","Bone Hunter"};
+    static readonly string[] jobs={"Priest","Driver","Porter","Tracker"};
 
     const ulong Empty=ulong.MaxValue;
     readonly float[] nextAction=new float[4];
 
-    static Vector3 Dock(int i)=>new((i-1)*5,.38f,-5);
+    static Vector3 Dock(int i)=>new((i-1)*5,-15,-5);
     static readonly Vector3 bellPoint=new(3.35f,0,18.9f), altarPoint=new(0,0,19.3f), stage=new(0,0,16.5f);
     int Role(int seat) => (roles.Value>>(seat*2))&3;
     int Slot(NetworkObject who) => who ? who.GetComponent<PlayerColour>().PlayerIndex.Value : -1;
@@ -34,7 +34,7 @@ public partial class Funeral : NetworkBehaviour
     bool connecting,leaving,paused,muted;
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
-    public static bool BlockInput => Instance && (Instance.pointer || Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
+    public static bool BlockInput => Instance && (Instance.InCoach || Instance.DeskOpen || Instance.pointer || Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
     public float SpeedFactor {
         get {
             if(!Local) return .52f;
@@ -82,12 +82,14 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=11; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=12; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
         var args=Environment.GetCommandLineArgs();
         port=7782;
+        if(Array.IndexOf(args,"-callsSolo")>=0)port=(ushort)(Array.IndexOf(args,"-callsQuick")>=0?7812:7811);
+        if(Array.IndexOf(args,"-calls")>=0)port=7810;
         if(Array.IndexOf(args,"-encore")>=0)port=7789;
         if(Array.IndexOf(args,"-tour")>=0)port=7788;
         if(Array.IndexOf(args,"-parishShots")>=0)port=7787;
@@ -141,7 +143,7 @@ public partial class Funeral : NetworkBehaviour
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
-        if(now.phase==Shift.Waiting){registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
+        if(now.phase==Shift.Waiting){if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;
@@ -150,7 +152,7 @@ public partial class Funeral : NetworkBehaviour
         for(int j=0;j<4;j++)Rack(j).Value=Vector4.zero;
         Array.Clear(nextAction,0,4);Array.Clear(oddReady,0,4);
         for(int i=0;i<3;i++) ResetBox(i);
-        // No contracts, penalties, countdown, or chapter triggers in the company yard.
+        StartCalls();
         dawn.Value=0;
         state.Value=new Shift{phase=Shift.Active,round=S.round+1,level=Shift.YardMode};
         if(GameManager.Instance.CurrentState.Value==GameState.Lobby) GameManager.Instance.StartGameRpc();
@@ -170,7 +172,7 @@ public partial class Funeral : NetworkBehaviour
         var box=boxes[i]; box.Release();
         var body=box.GetComponent<Rigidbody>();
         body.isKinematic=false; body.linearVelocity=body.angularVelocity=Vector3.zero;
-        body.position=Dock(i); body.rotation=Quaternion.identity;
+        body.isKinematic=true;body.position=Dock(i); body.rotation=Quaternion.identity;
         box.transform.SetPositionAndRotation(Dock(i),Quaternion.identity);
     }
     int Held(ulong id) {
@@ -256,7 +258,7 @@ public partial class Funeral : NetworkBehaviour
         VoiceTick();ShowCast(S.phase==Shift.Waiting);
         if(S.phase==Shift.Waiting){ PerformKeys(); LobbyTick(); NightAudio.UpdateMix("foyer",foyer.transform.position,S.phase==Shift.Waiting && IsSpawned); return; }
         if(!Local || Slot(Local)<0) return;
-        UpdateView(); Ambient();
+        TickCalls(); CallView(); UpdateView(); Ambient();
         if(Intro)return;
         if(S.phase==Shift.Active){
             var p=Local.transform.position;
@@ -273,17 +275,19 @@ public partial class Funeral : NetworkBehaviour
             else if(k.enterKey.wasPressedThisFrame){if(chatInput.Trim().Length>0)ChatRpc(new Unity.Collections.FixedString128Bytes(chatInput.Trim()));typing=false;chatInput="";}
             return;
         }
-        if(!paused && !mapOpen && PickerKeys(k))return;
+        if(!DeskOpen && !paused && !mapOpen && PickerKeys(k))return;
         if(k.enterKey.wasPressedThisFrame && !paused){typing=true;return;}
         if(k.escapeKey.wasPressedThisFrame && confirmLeave){confirmLeave=false;return;}
         if(k.escapeKey.wasPressedThisFrame && mapOpen){mapOpen=false;return;}
         if(k.escapeKey.wasPressedThisFrame) Pause(!paused);
         if(paused)return;
+        HandleCallKeys(k);
+        if(DeskOpen || InCoach)return;
         PerformKeys();
         if(k.lKey.wasPressedThisFrame)lanternOn=!lanternOn;
         if(k.gKey.wasPressedThisFrame)GearRpc(-1);
         if(k.bKey.wasPressedThisFrame)GearRpc(4);
-        for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)GearRpc(j);
+        if(Run.step!=Duty.Play)for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)GearRpc(j);
         if(k.vKey.wasPressedThisFrame)UseRpc(8);
     }
     void Pause(bool value) {

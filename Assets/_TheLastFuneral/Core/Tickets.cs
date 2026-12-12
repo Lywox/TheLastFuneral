@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public partial class Funeral {
-    static readonly Color Poppy=new(.93f,.233f,.164f),Pulp=new(1,.881f,.666f),Soot=new(.094f,.06f,.079f),
-        Jade=new(.45f,.951f,.799f),Slate=new(.093f,.117f,.151f),Wine=new(.31f,.094f,.091f);
+    static readonly Color Poppy=new(.808f,.347f,.24f),Pulp=new(1,.881f,.666f),Soot=new(.094f,.06f,.079f),
+        Jade=new(.69f,.91f,.806f),Slate=new(.093f,.117f,.151f),Wine=new(.31f,.094f,.091f);
     Texture2D ticketMask,sheetMask,noise;
     Font ticketFont;
     float pickerAt;
@@ -53,50 +53,38 @@ public partial class Funeral {
         GUI.color=Color.white;
     }
     void Punched(Rect r,string label,string icon,bool main,float f,bool down){
-        float w=r.width,h=r.height;
-        float x=r.x,y=r.y+(down?2.6f:-2*f);
+        float x=r.x,y=r.y+(down?1:0),w=r.width,h=r.height;
         bool big=h>=48 && w>205;
-        bool stub=w>234 && h>=46 && main;
-        float column=icon==null?0:big?55:40;
-        Color field=main?Color.Lerp(Poppy,Pulp,f):Color.Lerp(Slate,Pulp,f);
-        Color letters=Color.Lerp(main?Color.white:Chalk,Soot,f);
-        if(!GUI.enabled)field=Fade(field,.53f);
-        Cut(x,r.y+4,w,h,main?Wine:Fade(Color.black,.6f));
-        Cut(x,y,w,h,field);
-        if(!main)RectFill(x+4,y+6,2,h-12,Color.Lerp(Brass,Wine,f));
-        if(icon!=null && w>=180)RectFill(x+column,y+8,1,h-16,Fade(letters,.2f));
-        Stamp(darkTop,x+7,y+1,w-14,h*.72f,Fade(Chalk,.096f));
-        RectFill(x+9,y+1,w-18,1,Fade(Chalk,main?.44f:.18f));
-        if(icon!=null)Glyph(icon,x+column*.59f,y+h/2,big?24:18,letters);
-        float rw=stub?46:0;
-        if(stub){
-            for(int i=0;i<7;i++)RectFill(x+w-rw,y+5+i*(h-10)/7,1.25f,3,Fade(letters,.64f));
-            Glyph("next",x+w-25+f*5,y+h*.5f,19,letters);
-        }
-        Type(x+column+2,y+1,w-column-4-rw,h,big?label.ToUpperInvariant():label,big?(label.Length>15?17:20):label.Length>12 && w<210?14:16,letters,true);
+        Color hue=main?Color.Lerp(PaperIvory,Chalk,f):Color.Lerp(Fade(Ink,.62f),Fade(Brass,.15f),f);
+        Color ink=main?Print:Color.Lerp(Chalk,Brass,f);
+        if(!GUI.enabled){hue=Fade(hue,.56f);ink=Fade(ink,.68f);}
+        RectFill(x,y,w,h,hue);
+        if(main)Outline(x+4,y+4,w-8,h-8,Fade(Sepia,.65f),1);
+        else Outline(x,y,w,h,Fade(Brass,.38f+.52f*f));
+        if(icon!=null && w>=130)Glyph(icon,x+23,y+h*.5f,18,ink);
+        float pad=icon!=null && w>=130?27:0;
+        if(big)Text(x+pad,y,w-pad,h,label,label.Length>20?18:21,ink,true,true);
+        else Type(x+pad,y,w-pad,h,label,w<145?14:16,ink,true);
     }
     void Sheet(float x,float y,float w,float h){
-        Cut(x+1,y+7,w,h,Fade(Color.black,.55f),false);
-        Paper(x,y,w,h,new Color(.057f,.076f,.101f,.992f));
-        RectFill(x+9,y,w-18,2,Fade(Brass,.67f));
-        RectFill(x+9,y,Mathf.Min(w*.21f,94),3,Poppy);
-        RectFill(x+w-23,y+1,10,2,Poppy);
+        RectFill(x+2,y+6,w,h,Fade(Color.black,.56f));
+        RectFill(x,y,w,h,new Color(.055f,.071f,.082f,.992f));
+        Outline(x+6,y+6,w-12,h-12,Fade(Brass,.39f));
     }
     void MiniKey(float x,float y,float w,string key,Color c){
         Cut(x,y+2,w,24,Fade(Color.black,.76f),false);
         Cut(x,y,w,24,c,false);Type(x,y+1,w,22,key,14,Soot,true);
     }
     bool MenuRow(int id,float x,float y,float w,string name,string icon){
-        Rect r=new(x,y,w,51);
-        float f=Focused(r);if(activeMenu==id && Page)f=1;
-        bool down=r.Contains(Event.current.mousePosition) && Mouse.current?.leftButton.isPressed==true;
-        float up=down?2:-2*f;
-        Cut(x+4,y+5,w-4,50,Fade(Color.black,.54f));
-        Cut(x,y+up,w,50,Color.Lerp(new Color(.09f,.106f,.134f,.95f),Pulp,f));
-        Color ink=Color.Lerp(Chalk,Soot,f);
-        Glyph(icon,x+29,y+25+up,21,Color.Lerp(Brass,Soot,f));
-        Type(x+57+5*f,y+up+1,w-85,50,name,18,ink);
-        Glyph("next",x+w-25+3*f,y+25+up,15,Fade(ink,.53f+.45f*f));
+        var r=new Rect(x-1,y,w,51);
+        float f=Focused(r);
+        bool active=activeMenu==id && Page || id==0 && !Page && r.x+375>Event.current.mousePosition.x && Event.current.mousePosition.y<r.yMax;
+        if(active)f=1;
+        if(f>.01f){
+            Stamp(darkL,x-12,y,335,51,Fade(Brass,.108f*f));
+            Glyph("diamond",x+6,y+26,12,Fade(Brass,f));
+        }
+        Text(x+23+8*f,y,w-41,51,name,27,Color.Lerp(Chalk,Pulp,f),false,true);
         return Press(r,"paper");
     }
 }

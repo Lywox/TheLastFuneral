@@ -19,7 +19,7 @@ public partial class Funeral
         MakeStock();
         textStyle=new GUIStyle {richText=false,clipping=TextClipping.Clip};
         face=Font.CreateDynamicFontFromOSFont(new[]{"Segoe UI","Arial"},20);
-        book=Font.CreateDynamicFontFromOSFont(new[]{"Baskerville Old Face","Palatino Linotype","Georgia"},44);
+        book=Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Palatino Linotype","Baskerville Old Face"},44);
         Texture2D Pattern(int n,int h,System.Func<float,float,float> alpha){
             var pixels=new Color32[n*h];
             for(int j=0;j<h;j++)for(int i=0;i<n;i++){
@@ -82,6 +82,13 @@ public partial class Funeral
             }
         }
         switch(key){
+            case "fare":Line(2,5,22,5,22,9,20,10,20,14,22,15,22,19,2,19,2,15,4,14,4,10,2,9,2,5);Line(8,9,13,9,13,15,8,15,8,9);Line(17,5,17,7);Line(17,11,17,13);Line(17,17,17,19);break;
+            case "ball":Ring(12,12,10);Line(12,7,17,11,15,16,9,16,7,11,12,7,12,2);Line(7,11,3,9);Line(9,16,6,20);Line(15,16,18,20);Line(17,11,21,9);break;
+            case "lens":Line(2,7,7,7,9,4,15,4,17,7,22,7,22,20,2,20,2,7);Ring(12,13,4.6f);Ring(19,10,.65f);break;
+            case "watch":Ring(12,13,8.8f);Ring(12,13,1);Line(12,8,12,13,16,15);Line(10,2,14,2);Line(12,2,12,4);break;
+            case "latch":Ring(7,7,4.8f);Ring(7,7,1);Line(10.5f,10.5f,21,21);Line(15,15,18,12);Line(18,18,21,15);break;
+            case "hat":Line(4,17,3,21,21,21,20,17,4,17);Line(7,17,4,4,20,4,17,17);Line(6,13,18,13);break;
+            case "fiddle":Line(4,20,3,16,5,13,8,13,11,8,16,13,11,16,11,19,8,22,4,20);Line(6,18,21,3);Line(17,3,21,7);Line(5,4,20,19);break;
             case "host":Line(4,21,4,10,12,3,20,10,20,21,4,21);Line(9,21,9,15,12,12,15,15,15,21);Line(12,1,12,6);Line(10,3,14,3);break;
             case "join":Line(11,4,20,4,20,20,11,20);Line(2,12,15,12);Line(10,7,15,12,10,17);break;
             case "people":Ring(9,7,3.6f);Line(2,20,3,16,6,14,12,14,15,16,16,20);Line(16,4,19,5,20,8,18,11,16,11);Line(18,14,21,16,22,20);break;
@@ -162,7 +169,7 @@ public partial class Funeral
     }
     string InputLine(string key,string value,float x,float y,float w,string placeholder,int limit,string icon){
         bool here=GUI.GetNameOfFocusedControl()==key;
-        Cut(x,y,w,42,Fade(Ink,.88f),false); RectFill(x+6,y+41,w-12,1,here?Jade:Rule);
+        RectFill(x,y+41,w,1,here?Chalk:Rule);
         Glyph(icon,x+21,y+21,19,here?Brass:Dim);
         GUI.SetNextControlName(key);
         textStyle.font=face;textStyle.fontStyle=FontStyle.Normal;textStyle.fontSize=17;

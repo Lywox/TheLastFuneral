@@ -1,16 +1,22 @@
 # THE LAST FUNERAL
 
-*Four employees. Three coffins. Zero peace.*
+*The family wants a quiet service. The deceased has other plans.*
 
-A first-person co-op comedy set in a moonlit village. Host a shift on Windows, bring up to three friends on your LAN and bring the restless dead home. You can also play solo.
+## House Calls · 0.12.0
 
-## Company yard · design review
+Run Riverhill’s night shift alone or with up to three friends. Pick a family, retrieve their restless relative, transport the coffin to church, perform the farewell and bury the client. Each case has one keepsake and a different tune. Rent is $490 every third funeral. Continue into another night with the same session balance, even in debt.
 
-This branch has no playable jobs, chapters, quest timers or payouts. Choose a role in **Create lobby**, then select **Explore solo** or wait for everyone to select **Ready**. Move around Riverhill, switch tools with I, use Y for emotes and press T to change the camera. The host can bring the group back to the lobby via Esc. All PCs must use the same build (protocol 11). Nearby voice is opt-in in the lobby. Hold P to transmit on a trusted LAN. No microphone recording is saved.
+[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.12.0-calls) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
 
-Open `Assets/_TheLastFuneral/Parish.unity` with Unity 6000.3.5f2. Use **Funeral → Build Windows** for a local player. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md)
+Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 12 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
 
-[Proposed first house call, in Azerbaijani](Docs/SIFARIS_IDEYASI.md) · [Yard checks](Docs/TEST_RESULTS.md)
+For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -callsBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+
+The generator reuses authored parts. Eight homes, eight occupations, six conditions and nine plots combine with equipment, route events, risk and tune variations. You cannot run out of assigned nights. Individual elements and full cases can recur.
+
+![Two burial orders](Docs/Screenshots/CallDispatch.jpg)
+
+[Main menu](Docs/Screenshots/CallHouseMenu.jpg) · [Lobby](Docs/Screenshots/CallHouseLobby.jpg) · [Hearse](Docs/Screenshots/CallOutbound.jpg) · [Inside](Docs/Screenshots/CallLure.jpg) · [Case notes](Docs/Screenshots/CallLedger.jpg) · [Organ](Docs/Screenshots/CallOrgan.jpg) · [Burial](Docs/Screenshots/CallLower.jpg) · [Receipt](Docs/Screenshots/CallReceipt.jpg)
 
 ## Historical releases
 

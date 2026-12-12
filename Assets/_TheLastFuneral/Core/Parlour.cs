@@ -14,7 +14,7 @@ public partial class Funeral
     int lookAt=-1,inspect=-1,oldReady=-1;
     float enterAt;
     bool starting;
-    static readonly string[] duties={"Book","Lantern","Shovel","Net"};
+    static readonly string[] duties={"Pumps the bellows longer","Protects cargo on turns","Steadies the stretcher","Reaches further with the net"};
     static readonly string[] badge={"book","candle","spade","net"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
@@ -216,12 +216,9 @@ public partial class Funeral
         Stamp(darkBottom,0,422,width,207,Ink);
         RectFill(0,629,width,94-top,Ink);
         float a=left;
-        Cut(a+40,22,114,23,Poppy,false);
-        Type(a+40,22,114,23,"CREW   /   "+count+" OF 4",13,Color.white,true);
-        Text(a+39,46,323,43,"Riverhill & Co.",34,Chalk,false,true);
-        Type(a+403,12,474,28,"CHOOSE YOUR ROLE",15,Pulp,true);
-        if(Bare(a+560,33,160,"Y    Emotes","smile"))SelectPanel(Emotes);
-        Divider(a+484,74,312,Rule);
+        Text(a+45,21,361,55,"The night shift",36,Chalk,false,true);
+        Type(a+305,39,165,29,count+" of 4 here",16,Pulp);
+        if(Bare(a+620,34,136,"Emotes","smile"))SelectPanel(Emotes);
         if(Bare(a+767,34,143,voiceAllowed?"Voice on":"Voice off","speaker","paper"))SetVoice(!voiceAllowed);
         if(Bare(a+918,34,135,"Wardrobe","coat","paper")){
             if(Ready(mine))Say("Cancel ready to change your coat.");
@@ -237,44 +234,32 @@ public partial class Funeral
             var region=new Rect(cx-136,98,272,509);
             float focus=Focused(region);
             if(region.Contains(Event.current.mousePosition))lookAt=i;
-            Color c=ok?Teal:self?Brass:here?Chalk:new Color(.87f,.85f,.8f);
-            string employee=here?Worker(i)+(self?"  ·  You":i==0?"  ·  Host":""):"Open seat";
-            if(!here)Stamp(bloom,cx-186,83,372,502,Fade(Ink,.52f*(1-focus)));
-            Stamp(bloom,cx-155,58,310,109,Fade(Ink,.91f));
-            Cut(cx-103,87,206,30,ok?Jade:self?Pulp:Fade(Ink,.88f));
-            Type(cx-99,88,198,30,employee,16,ok || self?Soot:Chalk,true);
-            if(here && ok)Glyph("check",cx,126,19,Teal);
-            else Glyph(self?"star":here?"diamond":"plus",cx,125,15,c);
-            Color paper=Color.Lerp(self?Brass:Chalk,Brass,focus);
-            Cut(cx-132,491,264,115,Fade(Ink,.79f),false);
-            RectFill(cx-113,490,226,2,ok?Jade:self?Poppy:Fade(Brass,.33f+focus*.6f));
-            Stamp(bloom,cx-152,453,304,166,Fade(Ink,.77f));
-            Text(cx-140,494,280,38,jobs[role],31,Color.black,true,true);
-            Text(cx-140,492,280,38,jobs[role],31,paper,true,true);
-            Text(cx-142,530,284,26,duties[role],16,Chalk,true);
-            string action=self?(ok?"READY":"YOUR ROLE"):!here?"Choose role":ok?"READY":Request(i)==mine?"Accept swap":Request(mine)==i?"Cancel request":"Request swap";
-            if(self || ok){
-                Cut(cx-83,565,166,32,ok?Jade:Pulp);
-                Glyph(ok?"check":"diamond",cx-57,581,16,Soot);
-                Type(cx-58,565,136,32,action,14,Soot,true);
-            }else{
-                Cut(cx-98,564-focus*2,196,34,Color.Lerp(Slate,Pulp,focus));
-                Type(cx-98,565-focus*2,196,34,action,16,Color.Lerp(Pulp,Soot,focus),true);
-                if(Press(region,"paper"))JobRpc(role);
+            Color c=ok?Jade:self?Pulp:Chalk;
+            if(!here)Stamp(bloom,cx-183,79,366,434,Fade(Ink,.36f*(1-focus)));
+            if(here){
+                Stamp(bloom,cx-161,46,322,115,Ink);
+                string name=Worker(i)+(self?"   ·   You":i==0?"   ·   Host":"");
+                Type(cx-138,87,276,33,name,17,c,true);
+                if(ok)Glyph("check",cx,130,18,Jade);
             }
+            if(i>0)RectFill(cx-154,501,1,83,Rule);
+            Stamp(bloom,cx-188,434,376,222,Fade(Ink,.82f));
+            Text(cx-141,481-4*focus,282,46,jobs[role],31,Color.Lerp(c,Brass,focus),true,true);
+            Text(cx-146,527,292,26,duties[role],17,Chalk,true);
+            string action=self?(ok?"Ready":"Your role"):!here?"Choose role":ok?"Ready":Request(i)==mine?"Accept swap":Request(mine)==i?"Cancel request":"Request swap";
+            Type(cx-120,565,240,33,action,16,ok?Jade:self?Pulp:Color.Lerp(Chalk,Pulp,focus),true);
+            if(!self && !ok && Press(region,"paper"))JobRpc(role);
+            if(self || ok || focus>0)RectFill(cx-68,603,136,1.5f,ok?Jade:self?Brass:Fade(Pulp,focus));
         }
-        RectFill(0,625,width,1,Rule);
-        if(Bare(a+36,654,113,"Leave","back","back"))confirmLeave=true;
-        RectFill(a+164,645,1,59,Rule);
-        Type(a+188,642,367,31,"COMPANY YARD",18,Pulp,true);
-        Text(a+188,670,367,28,"Free exploration    /    No assignments",15,Dim,true);
-        RectFill(a+571,645,1,59,Rule);
-        string status=count==1?"Waiting for friends":ready+" of "+count+" ready";
+        RectFill(a+48,623,1184,1,Rule);
+        if(Bare(a+46,653,116,"Leave","back","back"))confirmLeave=true;
+        Text(a+194,642,377,53,"House calls",26,Chalk,false,true);
+        string status=count==1?"Invite friends or start alone":ready+" of "+count+" ready";
         if(departure.Value>0)status="Starting in "+Mathf.Max(1,Mathf.CeilToInt((float)(departure.Value-net.ServerTime.Time)))+"…";
         if(noteUntil>Time.time)status=note;
         Text(a+588,644,364,54,status,status.Length>28?15:20,departure.Value>0?Teal:Chalk,true);
         bool solo=IsServer && count==1;
-        string start=solo?"Explore solo":Ready(mine)?"Cancel ready":"Ready";
+        string start=solo?"Start solo":Ready(mine)?"Cancel ready":"Ready";
         if(KeyButton(new Rect(a+970,642,268,56),start,!Ready(mine),solo?"depart":"",Ready(mine)?"close":"check")){
             if(solo){if(net.ConnectedClients.Count==1)Begin();}
             else ReadyRpc(!Ready(mine));

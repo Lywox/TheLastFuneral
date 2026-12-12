@@ -1,20 +1,167 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public partial class Funeral {
+    static readonly string[] Kits={"Soft wheels","Wide ratchet","Long lure"};
+    static readonly string[] Benefits={"Less sway and a steadier ride","More time to fasten and react","A longer opening for the net"};
+    static readonly string[] NextCall={"Dispatch","Drive to the house","Find the keepsake","Catch the client","Load the hearse",
+        "Fasten both straps","Return to church","Enter the chapel","Play the farewell","Take the coffin out","Prepare the grave","Lower together","Cover the grave","Account settled"};
+    string ShiftLine(CallSheet c)=>$"NIGHT   {(c.serial-1)/3+1:00}      /      CALL   {(c.serial-1)%3+1} OF 3";
+    static readonly string[] WishTitle={"Play the farewell","Keep the beat","Remember the keys","Pose for the portrait"};
+    static readonly string[] PoseTitle={"Wave","Dance","Fall"};
     void YardHud(){
         if(!Local || picker!=0)return;
-        int mine=Slot(Local);
-        if(mine<0)return;
+        int mine=Slot(Local);if(mine<0)return;
+        var c=Run;
+        if(c.step==Duty.Phone){PhonePanel(c);return;}
+        if(c.step==Duty.Receipt){StubPanel(c);return;}
+        var p=Local.transform.position;
+        var a=c.offer;var s=c.step;
+        float mid=width*.5f;
+        bool riding=c.Riding(mine);
         labels.Clear();
-        for(int i=0;i<4;i++)if(i!=mine && Seat(i)){
-            var p=Seat(i).transform.position;
-            if(Clear(Local.transform.position,p))Mark(p+Vector3.up*1.35f,Worker(i),Jade);
+        for(int i=0;i<4;i++)if(i!=mine && Seat(i) && !c.Riding(i)){
+            var other=Seat(i).transform.position;
+            if(Clear(p,other))Mark(other+Vector3.up*1.23f,Worker(i),Jade);
         }
         if(pingUntil>Time.time)Mark(ping,"Crew mark",Brass);
-        Stamp(darkBottom,0,577,width,156-top,Fade(Ink,.69f));
-        Type(33,636,300,29,jobs[Role(mine)].ToUpperInvariant(),17,Pulp);
-        Type(33,665,300,29,"T   Camera     V   Mark     Y   Gestures",15,Chalk);
-        Belt(width*.5f,mine,true);
-        if(noteUntil>Time.time)Text(width*.5f-262,524,524,38,note,17,Chalk,true);
+        Stamp(darkTop,0,top,width,168-top,Fade(Ink,.78f));
+        Stamp(bloom,-341,-149,1165,403,Fade(Ink,.73f));
+        Type(39,28,430,26,"Call "+c.serial+"     ·     "+Dispatch.Client[a.kind],16,Pulp);
+        Text(37,53,492,49,s==Duty.Play?WishTitle[(int)a.Wish]:NextCall[(int)s],29,Chalk,false,true);
+        if(CanCollect(c)){
+            if(Within(p,LetterAt(c),7))Mark(LetterAt(c)+Vector3.up*1.6f,"R   Letter   +$30",Pulp);
+            Type(width-278,37,240,31,"R     Family letter    +$30",16,Pulp,true);
+        }
+        Vector3 goal=c.Car;string dest="Hearse",action="",help="",gauge="";
+        Color tint=Jade;
+        float ratio=-1;
+        if(c.Trip){
+            if(!riding){
+                action="E    Board the hearse";
+                help=c.driver<0?"First aboard drives. Let your crew climb in.":"Driver    /    "+Worker(c.driver);
+            }else{
+                dest="";
+                bool pilot=mine==c.driver;
+                action=pilot?"W   Drive     A / D   Steer     Space   Brake":s==Duty.Out?"Riding with "+(c.driver<0?"the crew":Worker(c.driver)):"Press Q when the lid rattles.";
+                help=(s==Duty.Out?a.Address:"Chapel square")+"     /     "+Mathf.CeilToInt(s==Duty.Out?a.Miles-c.miles:c.miles)+" m     /     "+Mathf.RoundToInt(c.speed*3.6f)+" km/h"+(c.speed<.25f?"       E   Step out":"");
+                if(s==Duty.Back){
+                    gauge="LID";ratio=c.noise*.01f;
+                    if(BendAhead(c) && c.speed>4.8f)action="Space    Slow down for the bend";
+                    if(c.timeLeft>0){action=Dispatch.Trouble[a.kind]+"!    "+(c.Signal<0?"A   Left":"D   Right")+"    or    Q   Hold lid";tint=Poppy;}
+                }
+            }
+        }else if(s==Duty.Find){
+            goal=Souvenir(c);dest=Dispatch.Object[a.kind];
+            action="E    Collect the "+dest.ToLowerInvariant();help=Dispatch.Request[a.kind];
+        }else if(s==Duty.Catch){
+            goal=c.patient;dest=CanCatch(c)?"Cast now":"Client";
+            action=CanCatch(c)?"Aim and click    /    E   Throw net":c.lure>0?"Wait for the pause…":c.guard>0?"Follow until the lure recharges":"Q    Offer the "+Dispatch.Object[a.kind].ToLowerInvariant();
+            help=a.kind==6?"The real one wears a hat":a.kind==4?"Catch on the still tick":a.kind==7?"Wait for the bow":a.kind==1?"Stay in front of the dive":"Close in while they pause";
+            if(a.risk>=3 || a.rule==4)help+="    /    "+(c.work>0?"One more cast":"Two hits needed");
+            ratio=c.lure>0?c.lure/4.5f:1-c.guard/5.9f;gauge="LURE";
+            RectFill(mid-2,358,4,4,Chalk);
+        }else if(c.Haul){
+            bool free=c.lead<0;
+            bool deliver=Within(c.cot,DropSpot(c),3.55f);
+            goal=free?c.cot:DropSpot(c);
+            dest=free?"Stretcher":s==Duty.Lift?"Rear hatch":s==Duty.Chapel?"Organ":"Plot "+(a.plot+1);
+            if(!free && !c.Carrying(mine))Mark(c.cot+Vector3.up*1.45f,"F   Assist",Jade);
+            action=deliver?(s==Duty.Lift?"E    Slide into the coffin":s==Duty.Chapel?"E    Set down by the organ":"E    Set down at the grave"):free?"F    Take a handle":c.Carrying(mine)?"Walk to the marker    /    F   Let go":"F    Help carry    /    Q   Steady";
+            help=free?"One person can wheel it. Two keep it steady.":(c.mate>=0?"Hold opposite ends":"Take wide turns")+"    /    Q   Balance";
+            if(!free){ratio=c.lean*.01f;gauge="SWAY";}
+        }else if(s==Duty.Strap){
+            goal=c.Tail;dest="Ratchet";action="E    Tighten on green    /    "+c.beat+" of 2";help=c.Green?"Now!":"Wait for the needle";
+            float q=c.kit==1?.28f:.185f;
+            Cut(mid-194,471,388,39,Ink,false);
+            RectFill(mid-173,484,346,12,Slate);
+            RectFill(mid-346*q,484,692*q,12,Jade);
+            RectFill(mid-175+c.Needle*346,476,4,28,Chalk);
+        }else if(s==Duty.Play){
+            goal=serviceDesk;dest="Organ";action=WaitHand(c,mine)?"Pass the phrase    /    Q   Pump bellows":"Play the numbered keys from left to right";
+            help=Dispatch.Song[a.kind]+"    /    Q   Pump for a solo phrase";
+            bool passing=WaitHand(c,mine);
+            bool recall=a.Wish==Dispatch.Finale.Recall;
+            if(a.Wish==Dispatch.Finale.Pulse){
+                if(!passing)action=c.OnBeat?"Now!   Hit the highlighted number":"Play when the marker crosses green";
+                Cut(mid-162,403,324,32,Ink,false);
+                RectFill(mid-152,416,304,6,Slate);
+                RectFill(mid-77,416,154,6,Jade);
+                RectFill(mid-154+c.Needle*304,409,4,20,Chalk);
+                help="Q   Slow the beat     /     "+Dispatch.Song[a.kind];
+            }else if(recall){
+                if(!passing)action="Repeat the hidden keys. Q reveals the pattern.";
+                help="Read the pipes from left to right    /    1     2     3";
+            }else if(a.Wish==Dispatch.Finale.Pose){
+                if(!passing)action=PoseTitle[a.Note(c.beat)]+" for the lens    /    Press "+(1+a.Note(c.beat));
+                help="1    Wave          2    Dance          3    Play dead";
+            }
+            for(int j=0;j<a.Beats;j++){
+                float x=mid+(j-a.Beats*.5f)*52;
+                bool active=j==c.beat;
+                Cut(x,458,46,58,j<c.beat?Jade:active?Pulp:Ink,false);
+                Type(x,456,46,62,recall && c.hold<=0 && c.clock>3.5f && j>=c.beat?"?":(a.Note(j)+1).ToString(),23,j<=c.beat?Soot:Dim,true);
+                if(active)RectFill(x+4,522,38,3,Poppy);
+            }
+        }else{
+            goal=c.cot;dest="Plot "+(a.plot+1);
+            if(s==Duty.Lower){
+                action="Q    Head   "+c.head+"/5          E    Foot   "+c.foot+"/5";help="Alternate ends. Keep the coffin level.";
+                ratio=(c.head+c.foot)*.1f;gauge="DEPTH";
+            }else{
+                action=s==Duty.Dig?"Hold E    Dig together":"Hold E    Fill the grave";
+                help="Every pair of hands helps";ratio=c.work*.01f;gauge="SOIL";
+            }
+        }
+        float distance=Distance(p,goal);
+        if(dest.Length>0 && distance>2.95f){
+            var dir=Local.transform.InverseTransformDirection(TurnToward(p,goal)-p);
+            float angle=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
+            var before=GUI.matrix;
+            GUIUtility.RotateAroundPivot(angle-90,new Vector2(mid,42));
+            Glyph("next",mid,42,24,Pulp);
+            GUI.matrix=before;
+            Type(mid-131,61,262,30,dest+"    "+Mathf.CeilToInt(distance)+" m",17,Chalk,true);
+            if(MainView){
+                var mark=MainView.WorldToViewportPoint(goal+Vector3.up*(s==Duty.Catch?1.99f:1.59f));
+                if(mark.z>0 && mark.y>.24f && mark.y<.81f){
+                    var x=mark.x*width;var y=top+(1-mark.y)*screenH;
+                    Glyph("diamond",x,y,22,Ink);Glyph("diamond",x,y,14,Pulp);
+                }
+            }
+        }
+        if(distance>4.2f && !riding && (c.Trip || s==Duty.Find || c.Haul && c.lead<0)){
+            action=(c.Trip?"Walk to the hearse":s==Duty.Find?(Distance(p,a.House)<3.5f?"Walk up to the "+dest.ToLowerInvariant():"Enter "+a.Address):"Return to the stretcher");
+            help="W A S D    Move      •      Shift    Run";
+        }
+        if(s==Duty.Play && !Within(p,serviceDesk,3.85f)){
+            action="Walk up to the organ";help="Use the centre aisle";
+        }
+        if(s==Duty.Strap && !Within(p,c.Tail,3.8f))action="Walk to the back of the hearse";
+        if(CanCollect(c) && Within(p,LetterAt(c),1.96f))help="R    Take the family letter for a $30 tip";
+        Stamp(darkBottom,0,479,width,250-top,Ink);
+        Stamp(bloom,mid-478,498,956,263,Fade(Ink,.76f));
+        if(ratio>=0 && (s!=Duty.Catch || c.guard>0)){
+            var col=ratio>.72f && (c.Haul || c.Trip)?Red:Pulp;
+            Type(mid-144,546,74,24,gauge,14,Chalk);
+            RectFill(mid-73,556,215,5,Fade(Ink,.93f));
+            RectFill(mid-73,556,215*Mathf.Clamp01(ratio),5,col);
+        }
+        Type(mid-371,585,742,36,action,22,Color.black,true);
+        Type(mid-371,583,742,36,action,22,tint==Poppy?Red:Chalk,true);
+        Text(mid-348,621,696,34,noteUntil>Time.time?note:help,17,Pulp,true);
+        Glyph("book",46,674,21,Brass);
+        Type(66,659,276,31,"Tab    Case notes",16,Chalk);
+        if(!riding && !c.Carrying(mine) && s!=Duty.Play && !HandsFull){
+            if(pointer)Belt(mid,mine,true);
+            else{
+                Glyph("smile",width-235,674,19,Pulp);
+                Type(width-214,659,98,31,"Y   Emotes",16,Chalk);
+                Glyph(badge[Gear(mine)],width-109,674,20,Brass);
+                Type(width-89,659,87,31,"I   Tools",16,Chalk);
+            }
+        }
+        if(Time.time-flashAt<.33f)RectFill(0,top,width,screenH,Fade(Chalk,.39f*(1-(Time.time-flashAt)/.33f)));
+        if(Keyboard.current!=null && Keyboard.current.tabKey.isPressed)FoldedRoute(c);
     }
 }

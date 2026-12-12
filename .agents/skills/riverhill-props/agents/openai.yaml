@@ -1,0 +1,4 @@
+interface:
+  display_name: "Riverhill Props"
+  short_description: "Model and check Blender props and interiors for Riverhill"
+  default_prompt: "Use $riverhill-props to build and test a Riverhill feature."

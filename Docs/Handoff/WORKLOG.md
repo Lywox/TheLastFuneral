@@ -1,3 +1,13 @@
+## House Calls · 13 December 2026
+
+Opened eight homes. Added a server-owned call sheet, equipment and fees, assisted driving, a moving client, two grips, moving straps, a recovery path, four service variations, three burial tasks and continuous dispatch. Reworked the menu, lobby, paperwork and HUD.
+
+Branch `codex/house-calls` · [Current brief](09_HOUSE_CALLS.md) · [QA record](../TEST_RESULTS.md)
+
+---
+
+## Previous iterations
+
 ## Company yard · 13 December 2026
 
 Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](08_COMPANY_YARD.md). The rest of this page documents earlier versions.

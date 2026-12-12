@@ -151,7 +151,7 @@ public partial class Funeral
             }
             if(armShade!=Look(mineSlot))Wear(arms,roleKey,armShade=Look(mineSlot));
             arms.SetActive(working && !showFull && S.Job==0);
-            bool occupied=Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
+            bool occupied=Run.Carrying(mineSlot) || Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
             bool digging=stroke;
             bool cast=Time.time<swingUntil;
             string action=digging?"dig":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
@@ -171,7 +171,7 @@ public partial class Funeral
         if(disguise.activeSelf && S.Get(2).kind!=4)disguise.SetActive(false);
         for(int i=0;i<3;i++) {
             var done=S.Has(i,Shift.Buried);
-            lids[i].SetActive(!done);
+            lids[i].SetActive(!S.Yard && !done);
             halos[i].SetActive(S.Has(i,Shift.Blessed) && !S.Has(i,Shift.Loose));
             graves[i].SetActive(false); filled[i].SetActive(false);
             var v=S.Get(i);
@@ -281,7 +281,8 @@ public partial class Funeral
             if(shades[seat]!=Look(seat))Wear(actor,role,shades[seat]=Look(seat));
             var tr=actor.transform;
             int held=Held(obj.OwnerClientId);
-            bool carrying=held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
+            bool seated=Run.Riding(seat);
+            bool carrying=seated || Run.Carrying(seat) || held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
             float step=Distance(obj.transform.position,lastPosition[seat]);
             if(step>.003f){
                 walkingUntil[seat]=Time.time+.11f;
@@ -290,7 +291,7 @@ public partial class Funeral
             bool moving=Time.time<walkingUntil[seat];
             bool airborne=obj.transform.position.y-Churchyard.FloorHeight(obj.transform.position)>1.43f;
             int act=Act(seat);
-            string action=S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
+            string action=seated?"sit":S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);
@@ -303,7 +304,13 @@ public partial class Funeral
                 staffTools[seat].transform.localRotation=Quaternion.Euler(key==0?-58:0,0,-16);
             }
             staffTools[seat].SetActive(S.Job==0 && (!carrying || scooping) && act==0);
-            if(scooping)WorkStroke(actor,staffTools[seat],seat,false);
+            if(scooping){
+                if(OnDuty && (Run.step==Duty.Dig || Run.step==Duty.Fill)){
+                    var toward=Run.cot-tr.position;toward.y=0;
+                    if(toward.sqrMagnitude>.01f)tr.rotation=Quaternion.LookRotation(toward);
+                }
+                WorkStroke(actor,staffTools[seat],seat,false);
+            }
             else if(key==2){
                 staffTools[seat].transform.localPosition=Vector3.zero;
                 staffTools[seat].transform.localRotation=Quaternion.Euler(0,0,-16);
@@ -319,6 +326,15 @@ public partial class Funeral
                 Vector3 grip=box.position+box.forward*(Vector3.Dot(tr.position-box.position,box.forward)>0?.87f:-.87f);
                 Undertaking.Reach(actor,true,grip+tr.right*.4f);
                 Undertaking.Reach(actor,false,grip-tr.right*.4f);
+            }
+            if(seated){
+                tr.localRotation=Quaternion.identity;tr.localPosition=Vector3.down*1.07f;
+            }else if(Run.Carrying(seat) && stretcher){
+                var rack=stretcher.transform;
+                var handle=rack.TransformPoint(0,.844f,Run.lead==seat?1.24f:-1.24f);
+                tr.rotation=Quaternion.LookRotation(Run.lead==seat?-rack.forward:rack.forward);
+                Undertaking.Reach(actor,true,handle+tr.right*.366f);
+                Undertaking.Reach(actor,false,handle-tr.right*.366f);
             }
             lastPosition[seat]=obj.transform.position;
         }

@@ -1,60 +1,23 @@
-# Şirkətin həyəti · Dizayn sınağı
+# The Last Funeral · Ev sifarişləri
 
-Bu qolda aktiv missiya yoxdur. Lobbi yarat, rolu seç, **Explore solo** bas və ya komandada hamının **Ready** basmasını gözlə. **T** kameranı, **I** alətləri, **Y** jestləri açır. Ev sahibi **Esc** ilə bütün komandanı lobbiyə qaytara bilər. Səsli söhbəti yalnız etibarlı yerli şəbəkədə özün aktivləşdir. Danışmaq üçün **P** düyməsini saxla. Aşağıdakı missiyalar əvvəlki versiyalara aiddir.
+[Windows paketini aç](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.12.0-calls), ZIP arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını işə sal. **Create lobby → Start solo** tək oyun üçündür. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur, rolunu seçir və hamı **Ready** basır. Hamıda eyni 0.12.0 versiyası olmalıdır. Oyun interfeysi ingiliscədir.
 
-# Odd Jobs · Yeddi fəsillik növbə
+## Bu gecə nə qazanmalıyıq?
 
-**Create lobby → Odd Jobs → Play solo** ilə başla. Dostlarınla oynayanda eyni yerli şəbəkədə hamıda 0.10.0 olmalıdır. Hər kəs rolunu seçib **Ready** basır. Vaxt həddi 22 dəqiqədir. Hər işi bitirən kimi növbəti açılır. **Tab** bütün fəsilləri, **M** xəritəni göstərir.
+Üç dəfnin gəlirindən 490 dollar icarə çıxılır. Gecəni müsbət balansla bağlamağa çalış. Zərərsiz işə 35 dollar, uğurlu müdaxiləyə 5 dollar əlavə gəlir verilir. Borcla da davam etmək olur. Hər ödənişdən sonra host E basanda yeni iki təklif gəlir. Sessiyadan çıxanda aktiv sifariş və balans sıfırlanır.
 
-| Fəsil | Nə etməli |
+| Mərhələ | İdarə |
 |---|---|
-| 1 · Qaçaqlar | Sol kliklə tut, eyni hərfli tabutda E bas. Qırmızı işıq görəndə C ilə özünü ölülüyə vur və ya Q ilə su at. |
-| 2 · Son portretlər | Xəritədə üç ruhu tap. 2–9 metr aralıdan üzünü ruha çevir. Çərçivə yaşıl olanda sol klik və ya E bas. Dostun ruhun yanında Y ilə poza versə, əlavə 10 dollar qazanırsınız. Foto yalnız oyun daxilində müvəqqəti görünür. |
-| 3 · Oğurluq | Fənərləri tabutlara çatdır. Q ilə sürətlən, R ilə Kollektoru çaşdır. Dostuna sağ kliklə ötür. |
-| 4 · Matəm məşqi | Həyətdə işıqlı dairəyə gir. Öz ekranındakı jesti təkrarla. Z ilə əl elə, X ilə rəqs et, C ilə yerə yıxıl. Qrupda iki ayrı oyunçu altı saniyə ərzində öz jestini etməlidir. Geciksəniz, yalnız cari hərəkəti təkrarlayın. Tək oynayanda bir nəfər kifayətdir. Dörd hərəkəti tamamla. |
-| 5 · Dəfn | Tabutu F ilə qaldır, uyğun qəbrə apar. Kürəyi 3 ilə seçib E-ni basılı saxla. |
-| 6 · Balqabaq kuboku | Topun yanına gəl, yaşıl qapıya tərəf dönüb sol kliklə vur. Sağ klik qısa ötürmədir. Qapıçıya fikir ver. Top dayansa, yaxınlıqda R ilə mərkəzə qaytar. Üç fərqli qapıya qol vur. |
-| 7 · Qaçış | Kilsədən ürəyi götür. Cənub körpüsündə E bas. İstəsən, əvvəlcə əlavə möhürü götürüb daha sürətli təqib riskinə görə 120 dollar qazan. |
+| Zənglər | Host Q və ya kliklə yumşaq təkər, kəmər üçün əlavə vaxt və ya uzunmüddətli yayındırma seçir. 1 və 2 ailələrin təklifləridir. Riskli iş daha çox ödəyir. |
+| Yol | Maşına yaxınlaş və E bas. W marşrut üzrə aparır, A və D yana keçir. Space əyləcdir. Maşın dayandıqda E ilə düşmək olur. Döngələr və park avtomatikdir. |
+| Ev | İşarələnmiş əşyanı E ilə götür. Mərhuma yaxınlaş, Q ilə əşyanı göstər. Tutma anı gələndə ona baxıb sol klik və ya E bas. Çətin müştərilərə iki uğurlu atış lazımdır. İstəsən, evdən çıxmazdan əvvəl ailə məktubunu R ilə götür və əlavə 30 dollar qazan. |
+| Xərək | F ilə tut və burax. Tək oynayanda arxa ucu təkər daşıyır. İkinci oyunçu F ilə digər ucu götürə bilər. Q yellənməni azaldır. Yükü maşının arxasına apar, E ilə yerləşdir. Göstərici yaşıl hissədə olanda E ilə iki kəməri bağla. |
+| Qayıdış | Döngədən əvvəl yavaşı. Səs gələndə göstərilən istiqamətə çəkil, əyləci bas və ya sərnişin Q ilə qapağı saxlasın. Mərhum qaçsa, yol kənarında yenidən tut və yüklə. |
+| Kilsə | Tabutu F ilə orqana apar, E ilə yerləşdir. Peşədən asılı olaraq 1, 2, 3 ilə melodiyanı çal, yaşıl sahədə ritmi tut, gizlənən rəqəmləri yadda saxla və ya foto üçün poza ver. Növbələşin və ya Q ilə körüyü işlədin. Q düyməsi gizli notları da açır. Səhv etsən, yalnız cari musiqi hissəsinə qayıdırsan. |
+| Qəbir | Xərəyi göstərilən yerə apar və E bas. Qazmaq üçün E saxla. Q və E ilə iki ucu növbə ilə endir. Torpağı doldurmaq üçün E saxla. Hesabda E növbəti zəngləri açır. |
 
-Hər yeni iş 30 dollar verir. Birgə poza üçün 5, ötürmədən sonra qol üçün 10 dollar əlavə hesablanır. Əvvəlki qısa variantı oynamaq üçün lobbinin aşağısındakı oxlarla **Soul Heist** seç.
+**Tab** sifarişin addımlarını, **Esc** bələdçini açır. **T** kamera, **V** nişan, **Y** jest, **I** alətlər, **Alt** sürətli seçim, **Enter** yazışma üçündür. Səsli danışığı lobbidə aktiv et və etibar etdiyin LAN şəbəkəsində **P** saxla. Host **Esc → Return crew to lobby** ilə növbəni bitirə bilər.
 
-# The Last Funeral • Soul Heist
-## İdarəetmə və oynamaq üçün qısa bələdçi
+Hər oyunçu ödənişin dörddə biri qədər geyim krediti alır. Geyim krediti kompüterdə saxlanır.
 
-Windows paketini tam çıxart. TheLastFuneral.exe faylını aç. **Create lobby** düyməsinə bas. Tək oynayacaqsansa **Play solo** seç. Yerli şəbəkədə dostlarınla oynayanda hamı eyni 0.9 versiyasından istifadə etməlidir. **Invite friends** bölməsindən kompüterinin yerli ünvanını paylaş. Dostların **Join a lobby** vasitəsilə qoşulduqdan sonra hər kəs rolunu seçib **Ready** düyməsinə basır.
-
-### Başlanğıc
-
-**Soul Heist** rejimini seç. Üç müştəri dəfn evindən qaçıb. Yuxarıdakı istiqaməti izlə. Yaxınlaşanda skeletə baxıb sol kliklə tut. Tabutun hərfi ilə müştərinin hərfi eyni olmalıdır. Tabutun yanında **E** bas. Tutduğun skeleti yoldaşına və ya uyğun tabuta atmaq üçün sağ kliklə nişan al. Skelet qırmızı işıqla parıldayanda qışqırmağa hazırlaşır. Hücum səni qısa müddətə yavaşıdır və şübhəni 5 xal artırır. Xəbərdarlıq çıxanda aralan, skeleti tut, su at və ya **C** basıb özünü ölülüyə vur.
-
-### Üç işıq
-
-İkinci mərhələdə **M** xəritəsini aç. A, B və C fənərlərini tap. Fənərin yanında **E** bas, sonra öz tabutunda yenidən **E** bas. Eyni anda bir neçə işçi ayrı-ayrı fənərləri daşıya bilər. Kollektorun kimə baxdığı sağda görünür. İşıq daşıyanda sürətin bir qədər azalır.
-
-Kollektor yaxınlaşanda **R** ilə olduğun yerdə səs çıxarıb oradan uzaqlaş. **Q** qısa sürətlənmə verir. Boş əlli yoldaşına tərəf baxıb sağ düymə ilə fənəri ötür. **F** ilə yerə qoymaq mümkündür. Kollektor səni tutanda əşyan yerə düşür. Dostun yanında **E** basıb səni azad edə bilər. Tək oynayanda beş saniyəyə özünə gəlirsən. Sonra fənəri götürüb davam et.
-
-### Dəfn və qaçış
-
-Üç ruh qayıdanda tabutlar işıqlanır. **F** ilə qaldır, uyğun qəbrə qədər apar. Tabutu qəbrin üzərində saxlayıb qazmaq və basdırmaq üçün **E** düyməsini basılı tut. **3** ilə kürəyi seçsən, iş daha tez gedər. Tabutu daşıyanda yoldaşın da **F** ilə kömək edə bilər.
-
-Kilsədə ürəyi götür və cənub körpüsünə çatdır. Çıxış üçün ürəklə birlikdə **E** bas. Xəritədə **$** işarəsi olan əlavə dayanacağa getsən, möhür götürə bilərsən. Kollektor sürətlənəcək. Möhürlə qaçsan, əlavə 120 oyun dolları qazanırsan.
-
-### Yadda saxla
-
-| Düymə | Əməl |
-|---|---|
-| WASD, Shift, Space | Hərəkət, sprint, tullanma |
-| Sol klik | Toru at |
-| E, F | Qarşılıqlı əlaqə, daşıma və buraxma |
-| Sağ klik və ya H | Əşyanı ötür, boş əllə peşə bacarığını işlət |
-| Q | Əvvəl su, ikinci mərhələdən etibarən sürətlənmə |
-| R | Təqib zamanı saxta zəng, digər mərhələlərdə qonaqları yayındırma |
-| T | Kameranı dəyiş |
-| I, Y | Alətlər və emosiyalar |
-| 1–4, siçan çarxı | Aləti seç |
-| Sol Alt | Kəmərdə düymələri siçanla seç |
-| M, Tab | Xəritə, iş vərəqi |
-| Enter | Komanda çatı |
-| Esc | Seçimi bağla və ya təlimatı aç |
-
-Yuxarıdakı düymələr standart seçim üçündür. Parametrlərdə E və F yerlərini dəyişə bilər. Təlim rejimində skelet hücumu yoxdur. Köhnə mərasimlər üçün Long Night və ya digər klassik rejimi seç.
+Sürücü döngələrdə yükü, daşıyıcı xərəyi daha sabit saxlayır. İzçi uzaqdan tuta bilir. Mərasimçi körüyü daha uzun işlək saxlayır. Tək oynayanda bütün mərhələləri bir rolla keçmək olur.

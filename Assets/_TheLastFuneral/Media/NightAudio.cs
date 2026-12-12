@@ -135,7 +135,8 @@ public static class NightAudio
     public static void Play(string cue)=>Emit(cue,false,Vector3.zero);
     public static void At(string cue,Vector3 point)=>Emit(cue,true,point);
 
-    static void Emit(string cue,bool spatial,Vector3 point)
+    public static void Pipe(int note)=>Emit("organ",false,Vector3.zero,note);
+    static void Emit(string cue,bool spatial,Vector3 point,int pipe=-1)
     {
         if(muted || master<=0 || effects<=0 || string.IsNullOrEmpty(cue))return;
         Begin();
@@ -180,7 +181,7 @@ public static class NightAudio
         source.clip=clip;
         source.maxDistance=step?12:cue is "bell" or "crow" or "organ"?40:21;
         source.priority=transient?200:cue is "win" or "lose" or "bell" or "depart"?64:128;
-        source.pitch=bank==null?1:.948f+.104f*(float)random.NextDouble();
+        source.pitch=pipe>=0?(pipe==0?.83f:pipe==1?1:1.25f):bank==null?1:.948f+.104f*(float)random.NextDouble();
         voiceGains[slot]=step?.28f:cue switch
         {
             "hover" => .22f,

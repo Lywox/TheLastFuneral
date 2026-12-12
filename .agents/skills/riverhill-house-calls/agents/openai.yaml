@@ -1,0 +1,4 @@
+interface:
+  display_name: "Riverhill House Calls"
+  short_description: "Build and test procedural funeral shifts in Riverhill"
+  default_prompt: "Use $riverhill-house-calls to build and test a Riverhill feature."

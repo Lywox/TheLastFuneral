@@ -128,13 +128,13 @@ public partial class Funeral
         Panel(x,42,470,636);
         Text(x+23,60,350,44,"Company guide",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
-        string[] headings={"Your crew","Explore","Equipment","Gestures","Chat","Nearby voice"};
-        string[] hints={"Choose one of four roles. Everyone selects Ready.",
-            "WASD moves. Shift runs. T changes the camera.",
-            "I opens the equipment tray. Use 1–4 or the wheel. L toggles your lamp.",
-            "Y opens gestures. Z waves, X dances and C plays dead.",
-            "Enter opens text chat. V marks a place for your friends.",
-            "Enable voice in the lobby. Hold P in the yard. Trusted LAN only."};
+        string[] headings={"Your company","The hearse","House call","Carry together","Church and grave","Nearby voice"};
+        string[] hints={"Everyone readies up. The host packs with Q and chooses a call with 1 or 2.",
+            "E boards. W drives the route. A / D dodge. Space brakes. Passengers guard with Q.",
+            "Take the keepsake with E. Q draws them in. Aim and click when they pause.",
+            "F takes or drops a handle. Q steadies it. E delivers. Time both straps on green.",
+            "Follow 1–3 for the last wish. Hold E to dig and fill. Alternate Q and E on the ropes.",
+            "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);
             Text(x+23,144+j*82,426,52,hints[j],15,Chalk);

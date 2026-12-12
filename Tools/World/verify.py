@@ -49,6 +49,22 @@ for j in range(108,192):
 for x in (-30,-21,21,30):
     for j in range(-100,-62):
         assert not obstacles(x,j/4,.89),(x,j/4,obstacles(x,j/4,.89))
+# All eight houses have a clear centre corridor, even at the two door frames.
+for side in (-1,1):
+    for x,z,lane in ((41,-21,-10.5),(41,17,10.5),(30,30,23.6),(21,32,23.6)):
+        x*=side
+        for j in range(81):
+            for y in (z-4+8*j/80,lane+(z-lane)*j/80):
+                assert not obstacles(x,y,.88),(x,y,obstacles(x,y,.88))
+        for dx in (-1.65,1.91):
+            for dz in (-1.64,1.65):
+                assert not obstacles(x+dx,z+dz,.37)
+    for j in range(-42,96):
+        assert not obstacles(side*22,j/4,1.12)
+    for j in range(84,121):
+        assert not obstacles(side*j/4,23.6,1.12)
+for j in range(68):
+    assert not obstacles(0,j/4,.72)
 for item in [assets,*assets.rglob('*')]:
     if item.suffix!='.meta': assert Path(str(item)+'.meta').exists()
-print("OK:",n//3,"triangles,",len(trunks),"obstacles,",len(lights),"lamps, 9 plots, 9 district stops, lane clearances, Unity sidecars")
+print("OK:",n//3,"triangles,",len(trunks),"obstacles,",len(lights),"lamps, 9 plots, 9 district stops, 8 house calls, lane clearances, Unity sidecars")
