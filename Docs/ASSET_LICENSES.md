@@ -11,3 +11,7 @@ Unity Package Manager dependencies are referenced by version and retain their re
 ## Riverhill additions
 
 The village architecture, character meshes, skeletons, actions and generated music and effects were made for this project. See Tools/World, Tools/Gameplay and Tools/Media for authoring scripts, source files and checks. Village signs use the Blender built-in typeface. The transparent title in Core/Resources derives from Docs/TheLastFuneral-Logo.png. No paid downloads are needed to rebuild the player.
+
+## Midnight Parlour
+
+See [the audio source ledger](../Tools/Media/CC0.md) for the CC0 recording collections used in the chamber score and sound effects. The sample manifest and reproducible mix are in Tools/Media. The new Blender waiting room and character meshes live in [SeasonRoom.blend](../Tools/World/SeasonRoom.blend) and [Cast.blend](../Tools/Gameplay/Cast.blend). Button artwork uses procedurally drawn letterpress marks. Fonts are resolved at runtime from Windows installations.

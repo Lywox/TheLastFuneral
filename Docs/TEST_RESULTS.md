@@ -1,3 +1,19 @@
+# Midnight Parlour · 0.5.0 · 12 December 2026
+
+Source b4c018f. Tested on Windows with Blender 4.5.17 and Unity 6000.3.5f2. These are scripted player tests on one computer. All clients connected to a local host over loopback.
+
+| Check | Observed |
+|---|---|
+| Model source | Reopened Cast.blend. Four visible armatures each have 15 joints and correct wrist and head parenting. 32 animation actions. [Render](../Tools/Gameplay/Lamplighters.png) |
+| Export | 18 skins and 32 clips verified. All amber pane vertices bind rigidly to Head. The four playable meshes use 17,180, 16,638, 14,664 and 13,140 triangles respectively. |
+| Presentation | Inspected the [title](Screenshots/Menu.jpg), [solo lobby](Screenshots/Lamplighters.png), [four seats](Screenshots/CrewLobby.png), wardrobe, saved LAN contact, [gestures](Screenshots/Antics.jpg) and [report](Screenshots/Victory.jpg). 90 WAV files including 10 loops passed verification. |
+| Shift | Rule tests and 19 paths passed. Training crews of 2, 3 and 4 completed three burials, returned to the lobby and started round two. All clients observed the win and reset. The host played the route and second player tested carrying and dropping. QA clients used the role exchange and ready gate. |
+| Gestures | Four clients observed lobby antics. The two-client Encore run credited both dancers with distraction. The test now permits different arrival times within one dance. Play dead, dance, first-person recovery and follow view passed in the visible player. |
+| Expedition | Outfit, spare equipment, chat, map and 9 walking stops passed. Seven-second stationary sample at 1920 × 1080 Medium averaged 60.0 fps with a 60 fps cap. |
+| Distribution | Windows player built, opened and responded. QA flags for tour, dance test, screenshots and film were absent in the shipping assembly. ZIP integrity passed on 235 files. The [39-second video](Riverhill.mp4) uses a 1280 × 720 host capture, H.264 and AAC. |
+
+Reproduce the multiplayer and tour tests with the PowerShell commands below and add `./Tools/Verify.ps1 -Crew 2 -Encore -ReuseBuild` after building the QA player. The Unity editor emitted pre-existing package and sample warnings. Full matches across separate machines, all mode permutations, extreme FOVs and long sessions remain untested. Long hems can intersect legs during exaggerated movement. The older report below is historical. Screenshots with shared filenames now show the 0.5 player.
+
 # Windows playtest · 0.4.0 · 12 December 2026
 
 Game commit 3fb42b5. Built with Unity 6000.3.5f2, using the Windows 64-bit player. Tests used separate processes on the same computer. QA starts a real Unity Transport host and joins clients over loopback. No accounts, IP addresses from the host network or local logs are included in the evidence.

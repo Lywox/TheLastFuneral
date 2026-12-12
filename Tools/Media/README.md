@@ -24,6 +24,6 @@ The verifier checks unique GUIDs and audio hashes, exact loop durations, seam co
 
 Run the QA player in a visible window with -parishHost -four -film and three other QA players with -parishJoin -four on this computer. Wait for the host to finish its menu recording before joining. The host writes numbered JPEGs to Frames in its working directory. Use EvidenceLocal as working directory. The cut uses FFmpeg and the Windows Georgia Bold font. Frame indices depend on hardware. For the included four-player recording the command from the repo root was
 
-    python Tools/Media/cut.py 10-118 208-300 301-409 1010-1179 480-624 630-753 2220-2392 1185-1310
+    python Tools/Media/cut.py 191-311 495-639 706-820 821-929 930-1048 1049-1155 1221-1345 2848-2950
 
 The edit combines different burials and remixes the game's music and cues. No desktop recording is used.

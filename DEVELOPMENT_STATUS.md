@@ -1,3 +1,7 @@
+# Midnight Parlour 0.5.0 · 12 December 2026
+
+Continue on **codex/midnight-parlour**. The game revision is **b4c018f**. It includes the four lantern-headed employees from concept 06, the parlour, wardrobe, new interface, follow camera, multiplayer gestures, ambience and score. Open the [Blender studio](Tools/Gameplay/Cast.blend), [crew preview](Tools/Gameplay/Lamplighters.png), [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.5.0-parlour), [tests](Docs/TEST_RESULTS.md) or [handover](NEXT_SESSION.md). The notes below cover older milestones.
+
 # Riverhill 0.4.0 · 12 December 2026
 
 Continue on **codex/riverhill-complete-overhaul**. Game commit **3fb42b5** includes the new village, Blender cast, music, modes, settings and multiplayer updates. See [handover](NEXT_SESSION.md), [test results](Docs/TEST_RESULTS.md), [feature status](Docs/FEATURE_STATUS.md) and [open issues](Docs/BUG_TRACKER.md). Use [Windows 0.4.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.4.0-riverhill) for testing. The older instructions below are retained as history.
