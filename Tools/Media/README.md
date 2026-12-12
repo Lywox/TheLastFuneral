@@ -1,10 +1,21 @@
-# The graveyard waltz
+# The Riverhill score and effects
 
-The score and effects are original for this game. No external samples, voices or music were used. Run `python Tools/Media/render.py` with Python 3 and NumPy (tested with 2.5.5) to reproduce the WAVs and Levels.md. The 16-bar loop at 90 BPM wraps note tails and reflections into the start. The renderer verifies headroom, sample continuity and finite levels.
+All 81 mono 24 kHz PCM files are original synthesis for this game. The character sounds use pitched oscillators and noise shaped by vowel resonances. No external samples, recordings or voice models are required. Python 3 and NumPy 2.5.5 reproduce the clips and Levels.md.
 
-Call `NightAudio.Begin()` once the menu camera has an AudioListener. Call `NightAudio.Play(cue)` for a local event and `NightAudio.Mute(true)` to mute both layers. The beds and effects are 2D. Batch mode skips playback. Sound starts again on the next Begin call after scene unloading. Names are case-sensitive and listed in Levels.md. Reserve waltz for the loop.
+    python -B Tools/Media/render.py
+    python -B Tools/Media/verify.py
 
-Tested offline with a Unity 6000.3.5f2 Roslyn compilation against its CoreModule, AudioModule and netstandard 2.1. In the Windows player verify the music loops, other players' interactions play once, and mute affects both layers.
+The original waltz and four alternate arrangements use the same 16 bars at 90 BPM. Heartbeats and sustained strings build suspense, plucked strings accompany the chase, a dancing reed line plays during chaos and organ chords carry the ceremony. Victory and defeat have dedicated eight-second loops. The first downbeat of all tracks is scheduled on one DSP sample. Each track stays in time through crossfades. An exterior loop carries wind and trees. A separate fire and draft loop takes over indoors.
+
+## Unity integration
+
+- Call `NightAudio.Begin()` when the menu camera has a listener. Batch mode skips playback.
+- Call `NightAudio.UpdateMix(mood, listenerPosition, indoors)` each frame. Modes are waltz, suspense, chase, chaos, ceremony, win and lose. The exterior schedules a crow at a changing position every 13 to 25 seconds.
+- Use `NightAudio.Levels(master,music,sfx)` with gains from 0 to 1. SFX includes ambience. `NightAudio.Mute(bool)` changes all channels immediately. Preserve settings in the caller.
+- Use `NightAudio.Play(cue)` for local UI and results. Use `NightAudio.At(cue,point)` for positional interactions. Both use the 16-source pool. Four voices are reserved for local sounds. Footsteps cannot interrupt another playing sound.
+- Request a bank by its base name, such as `stepMud`, `stepStone`, `stepWood`, `boneStep`, `rattle`, `creak`, `door`, `laugh`, `guest`, `panic` or `crow`. Variations never repeat immediately. Single effects in Levels.md use the exact name.
+
+The verifier checks unique GUIDs and audio hashes, exact loop durations, seam continuity and levels. NightAudio.cs also compiles offline against Unity 6000.3.5f2 CoreModule, AudioModule and netstandard 2.1. Verify spatial orientation, transitions and volume sliders in a standalone Windows session.
 
 ## Riverhill gameplay capture
 
