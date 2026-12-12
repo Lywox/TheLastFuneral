@@ -1,4 +1,5 @@
 Shader "Funeral/ParishStone" {
+    Properties { _Pools ("District light", 2D) = "black" {} }
     SubShader {
         Tags {"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
         Pass {
@@ -12,8 +13,11 @@ Shader "Funeral/ParishStone" {
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_Pools);
+            SAMPLER(sampler_Pools);
             float4 _Lamps[24];
             float _LampCount;
+            float _ParishMist;
 
             struct Interpolators {
                 float4 clipPos: SV_POSITION;
@@ -23,6 +27,10 @@ Shader "Funeral/ParishStone" {
             };
             Interpolators Vert(float3 pos: POSITION, float3 normal: NORMAL, float4 color: COLOR) {
                 Interpolators v;
+                if (color.a>.25 && color.a<.75) {
+                    float wind=sin(_Time.y*1.33+pos.z*.74+pos.x*.41);
+                    pos.x+=wind*min(.125,max(0,pos.y)*.062);
+                }
                 v.clipPos = TransformObjectToHClip(pos);
                 v.world = TransformObjectToWorld(pos);
                 v.normal = TransformObjectToWorldNormal(normal);
@@ -37,7 +45,7 @@ Shader "Funeral/ParishStone" {
             half4 Frag(Interpolators i) : SV_TARGET {
                 float3 p=i.world, n=normalize(i.normal);
                 float3 delta = _WorldSpaceCameraPos - p;
-                float dist = length(delta);
+                float dist = length(delta)*(1-unity_OrthoParams.w);
                 float3 albedo = pow(i.color.rgb,2.2);
                 Light key = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = saturate(dot(n,key.direction)*.8+.2)*key.shadowAttenuation;
@@ -46,6 +54,7 @@ Shader "Funeral/ParishStone" {
                 float amber = 0;
                 float halo = 0;
                 // Analytic pools avoid per-object additional light limits on a combined mesh.
+                if(abs(p.x)<15 && abs(p.z)<26) {
                 [loop] for (int k=0;k<min((int)_LampCount,24);k++) {
                     float4 lamp = _Lamps[k];
                     float3 d = lamp.xyz-p;
@@ -56,13 +65,24 @@ Shader "Funeral/ParishStone" {
                     amber += lamp.w*fade*fade*(.3+nl)*13/(.76+d2);
                     halo += lamp.w*fade*fade/(.4+7*d2);
                 }
+                }
+                float lampField=SAMPLE_TEXTURE2D(_Pools,sampler_Pools,p.xz/128+.5).r;
+                amber+=1.75*lampField*saturate(1.1-abs(p.y-1.5)*.125);
                 float flicker = .97+.03*sin(_Time.y*4.8+p.x*.9+sin(_Time.y*9.6));
                 light += float3(1,.41,.082)*amber*flicker;
-                float surface = .926+.084*Grain(p*6)+.069*Grain(p*24);
+                float surface=.915+.08*Grain(p*5)+.07*Grain(p*24);
+                float wood=smoothstep(.07,.23,i.color.r-i.color.b);
+                float grain=sin(dot(p,float3(3,78,5))+sin(p.x*4+p.z*3)*1.5);
+                surface+=wood*.062*grain;
+                // Damp weathering and moss collect near the foot of cool masonry.
+                float moss=saturate(.9-p.y+.24*Grain(p*3))*(1-wood)*saturate(1-abs(n.y));
+                albedo=lerp(albedo,albedo*float3(.53,.86,.46),moss*.48);
+                light+=saturate(-p.y*.4)*float3(.08,.17,.16);
                 float3 lit = surface*albedo*light;
                 lit += float3(1,.32,.064)*halo*.73;
-                lit += i.color.a * float3(2.5,1.6,.87)*albedo*flicker;
-                float fog = 1-exp2(-.00061*dist*dist);
+                lit += step(.9,i.color.a) * float3(2.5,1.6,.87)*albedo*flicker;
+                float mist=saturate(1-p.y*.81)*(.5+.5*sin(p.x*.42+p.z*.67+_Time.y*.48));
+                float fog = 1-exp2(-(.00043+.0045*_ParishMist)*dist*dist-.006*dist*mist);
                 float3 dusk = lerp(float3(.041,.100,.192),float3(.073,.154,.242),saturate(1-p.y*.36));
                 return half4(lerp(lit,dusk,fog),1);
             }
