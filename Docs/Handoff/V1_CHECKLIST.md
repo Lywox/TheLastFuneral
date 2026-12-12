@@ -1,3 +1,10 @@
+## Soul Heist human checks
+
+- [ ] Play a full shift without travel assists. Try a shriek hit, a catch during windup, playing dead, a wall and a splash.
+- [ ] Compare the grip and digging arc for four roles, first person and follow view, on wide and narrow displays.
+- [ ] Split into couriers and rescuers on separate machines. Drop a light, pick it up, hand off and disconnect while carrying.
+- [ ] Compare direct escapes against sealed escapes. Record chosen route, elapsed time and failures.
+
 # Before a full release
 
 - Run the [pact checklist](04_PACT.md) across physical LAN computers. Record offers, completed pact burials, recoveries and unprompted reactions.

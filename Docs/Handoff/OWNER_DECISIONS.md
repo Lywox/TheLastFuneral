@@ -1,3 +1,7 @@
+## Soul Heist 0.9.0
+
+The owner asked for a fresh design, working gameplay, more engaging controls, attacking skeletons, a carry fix and digging animations. The choice of a new default, four stages, non-lethal shriek, timings and optional seal is a design proposal implemented for playtesting. Keep the previous modes selectable. Balance awaits players.
+
 # Direction
 
 The developer selected the optional pact, one answer per ceremony, a $30 payment, a six-second rescue and decreasing chapter timers for the 0.8.0 playtest. The owner asked for a cooperative gameplay overhaul. Validate these initial tuning choices with real crews before locking them.

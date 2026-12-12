@@ -1,3 +1,38 @@
+# Soul Heist 0.9.0 · 13 December 2026
+
+Player tests ran on 149fa5e. Shipping revision 8886e80 renames the private ticket font field to clear a compiler warning. Unity 6000.3.5f2 on Windows x64. [Log excerpts](HeistChecks.md) · [Player guide](OYNA.md) · [Design and human playtest](Handoff/05_SOUL_HEIST.md).
+
+| Run | Result |
+|---|---|
+| Editor checks | Both endings, unique pickup, stale owner rejection, snare, rescue, cooldown, restart, splash interruption, exposure and older shift rules passed. Shift size was 1088 bytes. |
+| Solo | Shriek landed. C avoided a hit. Catching during windup interrupted it. Three lids, light drop and recovery, chase, decoy, dash, three burials, direct escape and restart passed. |
+| Two and four players | Ready cancellation, unanimous start, light transfer to a guest, Collector tag, rescue, guest recovery and delivery, three burials, bonus exit and restart on each client passed. Four-player lobby also exercised shared emotes. |
+| Training pair | Ordinary keyboard movement through the classic shift, three burials, win and restart. |
+| Pact pair | Lantern, reply, rescue, timeout, exposure after reset, paired lift and disconnect recovery passed. |
+| Distribution | The QA and shipping builds succeeded. The release Assembly-CSharp.dll lacks the tested QA switches and marker strings. ZIP CRC checked across 235 files. |
+
+The tests used separate processes over loopback on a single PC. The heist script moves actors to interaction ranges, pins some skeletons, fixes the vault pattern and repositions the Collector before pursuit. The host performs most objectives, one guest handles the relay and the others check replication. A visible 1600×900 solo run averaged 59.7 FPS over 44.82 s of scripted actions and a four-player host averaged 59.9 over 46.73 s. Those intervals cannot establish human round length or hardware requirements. The tests have not measured blind play, difficulty, clipping in all character outfits or latency between physical PCs.
+
+During iteration a well blocked a scripted pass. The handoff fixture now uses an open lane after the market pickup. A black ticket mask was replaced and the shovel was turned toward the camera so the blade clears the glove. One overlapping co-op test joined a lobby on the same port during restart. Its results were discarded. The final two- and four-player tests ran separately. Run only one Soul Heist crew at once on UDP 7796. QA solo uses 7797. The regular game uses 7777.
+
+## Reproduce
+
+Close the Unity editor for the checkout. From the root use PowerShell. The first command builds the QA player. Rebuild after changing source.
+
+```powershell
+./Tools/Verify.ps1 -HeistSolo
+./Tools/Verify.ps1 -Heist -Crew 2 -ReuseBuild
+./Tools/Verify.ps1 -Heist -Crew 4 -ReuseBuild
+./Tools/Verify.ps1 -Crew 2 -ReuseBuild
+./Tools/Verify.ps1 -Pact -ReuseBuild
+```
+
+These results used the same player flags with ParishBuild.Check and the optional -heistBuild output folder. Captures came from visible QA hosts. Shipping uses ParishBuild.Build, which excludes the QA entry points.
+
+[Menu](Screenshots/HeistMenu.jpg) · [Solo lobby](Screenshots/HeistCrew.jpg) · [Four workers](Screenshots/HeistParty.jpg) · [HUD](Screenshots/HeistHUD.jpg) · [Tools](Screenshots/HeistTools.jpg) · [Emotes](Screenshots/HeistEmotes.jpg) · [Shriek](Screenshots/Shriek.jpg) · [Grip](Screenshots/Cradle.jpg) · [Thrust](Screenshots/DigDown.jpg) · [Cast](Screenshots/DigUp.jpg) · [Follow view](Screenshots/CrewDig.jpg) · [Pursuit](Screenshots/Pursuit.jpg) · [Handoff](Screenshots/Handoff.jpg) · [Collector](Screenshots/Collector.jpg) · [Heart](Screenshots/Heart.jpg) · [Report](Screenshots/HeistReport.jpg)
+
+Archive SHA-256 `60927e2fa39d802a0bfc9240168f6a6d03db596aae4ebe4c4a2ad210608e7ba6`.
+
 # The Pallbearers’ Pact · 0.8.0 · 12–13 December 2026
 
 Gameplay source **18e43cc** on codex/pallbearers. One Windows PC, Unity 6000.3.5f2, separate player processes over loopback. [Recorded markers](PactChecks.md) · [Analysis](../GAMEPLAY_AUDIT.md) · [Human checklist and rerun commands](Handoff/04_PACT.md).

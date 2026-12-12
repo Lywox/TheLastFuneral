@@ -1,3 +1,7 @@
+# Soul Heist · 0.9.0
+
+Added a default four-part shift with visible courier pursuit, feints, deliveries, timed recovery, co-op rescue and an optional high-risk bonus. Revised the button shapes, tool and gesture pickers, prompts, map and status. Runners can interrupt a close chase with a telegraphed shriek. Catch, lower and shovel poses run against existing character rigs. See the [plan and prompt](05_SOUL_HEIST.md), [player instructions](../OYNA.md) and [verification](../TEST_RESULTS.md).
+
 # The Pallbearers’ Pact · 0.8.0
 
 Audited a03872c and compared three routes in the [design report](../../GAMEPLAY_AUDIT.md). Added the optional lantern shortcut, guard, recoverable stowaway, answers and per-seat credit. Adjusted movement, camera recovery, carry clearance, action feedback and mistaken signs. Follow the [test results](../TEST_RESULTS.md) and [human plan](04_PACT.md). Start on codex/pallbearers with protocol 8.

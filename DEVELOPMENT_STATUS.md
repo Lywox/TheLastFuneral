@@ -1,3 +1,7 @@
+# Soul Heist 0.9.0 · December 2026
+
+Open **codex/soul-heist**, Unity 6000.3.5f2, scene Assets/_TheLastFuneral/Parish.unity. Match protocol 9 on every client. The [Windows build](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.9.0-heist), [controls](Docs/OYNA.md), [design and playtest plan](Docs/Handoff/05_SOUL_HEIST.md) and [evidence](Docs/TEST_RESULTS.md) cover the active milestone. Earlier notes are history.
+
 # The Pallbearers’ Pact 0.8.0 · 13 December 2026
 
 Use **codex/pallbearers** with Unity 6000.3.5f2. The [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.8.0-pact) requires protocol 8 across the crew. See the [audit](GAMEPLAY_AUDIT.md), [tests](Docs/TEST_RESULTS.md) and [human playtest](Docs/Handoff/04_PACT.md). Earlier entries are historical.
