@@ -128,7 +128,7 @@ def person(key):
         ring((0,0,1.443),[(0,.324,.32),(.039,.358,.335),(.096,.274,.247),(.188,.164,.145),(.208,.052,.052)],sage,16,tilt=.125)
         badge(.045,-.277,1.535,.86)
 
-def bones():
+def bones(dancer):
     for i in [-1,1]:
         foot=(.132*i,i*.141,.112); knee=(.173*i,-.13,.353)
         hip=(.129*i,0,.635); arm=(i*.222,0,.965)
@@ -155,7 +155,7 @@ def bones():
         ball((i*.113,-.183,1.303),(.089,.049,.099),ink)
         ball((i*.109,-.231,1.306),(.025,.012,.036),mint)
     ball((0,-.211,1.218),(.032,.021,.042),ink)
-    hat(1.459,.687,-.26)
+    if dancer: hat(1.459,.687,-.26)
 
 def casket():
     # Tapered shoulders, panelled lid, brass along the mouldings
@@ -233,7 +233,7 @@ def save(key,index):
     # Author floor origins at zero and normalize to the gameplay footprint.
     low=min(v.co.z for v in mesh.vertices)
     height=max(v.co.z for v in mesh.vertices)-low
-    scale=1 if key in ('Plot','Filled','Casket') else (1.6 if key=='Bones' else 1.8)/height
+    scale=1 if key in ('Plot','Filled','Casket') else (1.6 if key in ('Bones','Runner') else 1.8)/height
     for v in mesh.vertices:
         v.co.z-=low
         v.co*=scale
@@ -266,10 +266,10 @@ def save(key,index):
     print(key,tally[key])
 
 tally={}
-for i,key in enumerate(('Priest','Undertaker','Gravedigger','Hunter','Mourner','Bones','Casket','Plot','Filled')):
+for i,key in enumerate(('Priest','Undertaker','Gravedigger','Hunter','Mourner','Bones','Casket','Plot','Filled','Runner')):
     verts=[];polys=[];colors=[];smooth=[]
     if i<5:person(key)
-    elif i==5:bones()
+    elif i in (5,9):bones(i==5)
     elif i==6:casket()
     else:grave(i==8)
     save(key,i)

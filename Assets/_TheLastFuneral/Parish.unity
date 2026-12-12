@@ -442,12 +442,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Funeral
   ShowTopMostFoldoutHeaderGroup: 1
+  collector:
+    chaseSpeed: 5.7
+    escapeSpeed: 7.4
+    reach: 1.94
+    warning: 0.78
+    throwRange: 10
   foyer: {fileID: 333398416}
   boxes:
   - {fileID: 1651217490}
   - {fileID: 2043262147}
   - {fileID: 590738255}
   net: {fileID: 214327377}
+  procession:
+    crewSeconds: 9
+    soloGrace: 4
+    tighterPerChapter: 1
+    rescueSeconds: 6
+    burialBonus: 30
+    reach: 2.4
+    blockRadius: 1.7
+    hauntedSpeed: 0.64
+    lureSpeed: 3.2
+    hearing: 14
+  coffinArt: {fileID: 100000, guid: ce6d4c2abe9425381ba7d212a72e2e9b, type: 3}
+  roleTools:
+  - {fileID: 100000, guid: f4a0e97ec4f5b53f66ede9252ae6efbc, type: 3}
+  - {fileID: 100000, guid: ba175cb69f2a7a27d45833fc5024ccd7, type: 3}
+  - {fileID: 100000, guid: 58709a33b6ef5cb587e78b66c3bb98f3, type: 3}
+  - {fileID: 100000, guid: 4a2bbf22c9749e4bbc54cbcfe1dcfdd8, type: 3}
+  altarArt: {fileID: 100000, guid: a90ad606eaea89ba266ae375225f170f, type: 3}
+  bookArt: {fileID: 100000, guid: f4a0e97ec4f5b53f66ede9252ae6efbc, type: 3}
+  candleArt: {fileID: 100000, guid: b2e69a1912bdce9ab6d1001ae835a3f2, type: 3}
+  waterArt: {fileID: 100000, guid: 44399720c3be74b6963557846b704fab, type: 3}
+  moundArt: {fileID: 100000, guid: e32698ea89b0e897e23bd0c7995d1a76, type: 3}
+  skeletons:
+    shoutReach: 3.05
+    windup: 1.05
+    rest: 8
+    alarm: 5
 --- !u!114 &528252591
 MonoBehaviour:
   m_ObjectHideFlags: 0

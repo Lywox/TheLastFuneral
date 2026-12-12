@@ -35,6 +35,9 @@ public class PlayerSpawnManager : MonoBehaviour
     {
         int seat=0;
         while(seats.ContainsValue(seat)) seat++;
+        if(Funeral.Instance && GameManager.Instance && GameManager.Instance.CurrentState.Value==GameState.Playing && !Funeral.Instance.LobbyOpen){
+            res.Approved=false; res.CreatePlayerObject=false; res.Reason="Shift underway. Wait for the lobby."; return;
+        }
         res.Approved=seat<_spawnPoints.Length;
         if(res.Approved) seats[req.ClientNetworkId]=seat;
         else res.Reason="All four positions are filled.";

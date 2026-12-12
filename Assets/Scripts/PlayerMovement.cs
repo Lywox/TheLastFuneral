@@ -28,6 +28,13 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 _horizontalVelocity;
     private float _verticalVelocity;
     private float _cameraPitch;
+    private float _stride;
+    public void ResetPosture()
+    {
+        _stride = _cameraPitch = _verticalVelocity = _jumpBufferTimer = _coyoteTimer = 0f;
+        _horizontalVelocity = Vector3.zero;
+        _cameraPoint.localRotation = Quaternion.identity;
+    }
     private bool _isPlaying;
     private float _coyoteTimer;
     private float _jumpBufferTimer;
@@ -114,7 +121,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (!_isPlaying || Funeral.BlockInput) return;
+        if (!_isPlaying) return;
+        if (Funeral.BlockInput)
+        {
+            _horizontalVelocity = Vector3.zero;
+            _jumpBufferTimer = 0f;
+            return;
+        }
 
         HandleLook();
         InteractRay = new Ray(_cameraPoint.position, _cameraPoint.forward);
@@ -128,6 +141,10 @@ public class PlayerMovement : MonoBehaviour
 
         var delta = _lookAction.ReadValue<Vector2>() * _settings.lookSensitivity;
 
+        if(Funeral.Instance){
+            delta*=Funeral.Instance.sensitivity;
+            if(Funeral.Instance.inverted)delta.y=-delta.y;
+        }
         transform.Rotate(0f, delta.x, 0f);
         _cameraPitch = Mathf.Clamp(_cameraPitch - delta.y, -80f, 80f);
         _cameraPoint.localEulerAngles = new Vector3(_cameraPitch, 0f, 0f);
@@ -139,7 +156,16 @@ public class PlayerMovement : MonoBehaviour
 
         bool grounded = _cc.isGrounded;
         float speed = (_sprintAction != null && _sprintAction.IsPressed()) ? _settings.sprintSpeed : _settings.walkSpeed;
-        if(Funeral.Instance) speed *= Funeral.Instance.SpeedFactor;
+        if(Funeral.Instance){
+            speed *= Funeral.Instance.SpeedFactor;
+            if(Keyboard.current?.leftCtrlKey.isPressed==true)speed*=.48f;
+            float eye=Keyboard.current?.leftCtrlKey.isPressed==true?.27f:.8f;
+            float pace = Mathf.Clamp01(_horizontalVelocity.magnitude / 5.2f);
+            if (grounded) _stride += Time.deltaTime * Mathf.Lerp(7f, 12f, pace);
+            float bob = grounded ? Mathf.Sin(_stride) * .023f * pace * Funeral.Instance.bob : 0f;
+            _cameraPoint.localPosition=Vector3.Lerp(_cameraPoint.localPosition,new Vector3(0,eye+bob,0),1f-Mathf.Exp(-16f*Time.deltaTime));
+            _playerCamera.fieldOfView=Funeral.Instance.fov;
+        }
         Vector3 inputDir = ReadMoveInput();
 
         UpdateJumpTimers(grounded);
@@ -196,15 +222,19 @@ public class PlayerMovement : MonoBehaviour
     {
         if (grounded)
         {
-            if (!wantsJump)
-                _horizontalVelocity = Vector3.Lerp(_horizontalVelocity, inputDir * speed, Time.deltaTime * 14f);
+            // The last few centimetres matter when lining up a coffin with the plot.
+            bool brake = inputDir == Vector3.zero || Vector3.Dot(inputDir, _horizontalVelocity) < 0;
+            float response = brake ? 29f : 18f;
+            _horizontalVelocity = Vector3.Lerp(_horizontalVelocity, inputDir * speed,
+                1f - Mathf.Exp(-response * Time.deltaTime));
         }
         else
         {
             if (inputDir != Vector3.zero)
-                _horizontalVelocity += inputDir * (speed * 3.6f * Time.deltaTime);
+                _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, inputDir * speed, speed * 2.6f * Time.deltaTime);
 
-            _horizontalVelocity = Vector3.ClampMagnitude(_horizontalVelocity, _settings.airSpeedMax);
+            float cap = Funeral.Instance ? _settings.sprintSpeed * Funeral.Instance.SpeedFactor : _settings.airSpeedMax;
+            _horizontalVelocity = Vector3.ClampMagnitude(_horizontalVelocity, cap);
         }
     }
 
