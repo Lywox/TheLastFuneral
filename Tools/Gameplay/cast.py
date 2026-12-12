@@ -16,6 +16,8 @@ d9c6a1 f4e4c5 fff9eb 96705f d2ad86 b46758 927155 694334
 39352b 685746 86774e b59f64 41302c 724533 925e3c b48959
 202c3d 344650 304856 65938c 675f56 9e967e c2bda9 e1d9c2
 ac7845 e4bc73 ffdb95 74848e bec9ca fffff0 ffc863 8ef9d6""".split()
+for index,colour in {24:"4c3c62",48:"283752",29:"92592c",35:"993e24",50:"303a4a",45:"644328",25:"2b2a31",
+                     56:"996637",57:"cc9d58",62:"ffac41",37:"6f528c",38:"a690ba"}.items():palette[index]=colour
 materials=[]
 for i,col in enumerate(palette):
     m=bpy.data.materials.new(col)
@@ -27,7 +29,7 @@ for i,col in enumerate(palette):
         bsdf=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         bsdf.inputs['Base Color'].default_value=(*rgb,1)
         bsdf.inputs['Emission Color'].default_value=(*rgb,1)
-        bsdf.inputs['Emission Strength'].default_value=1.8
+        bsdf.inputs['Emission Strength'].default_value=3.8 if i==62 else 1.8
     materials.append(m)
 def blender(p):return (p[0],-p[2],p[1])
 def xyz(p):return (p.x,p.z,-p.y)
@@ -192,42 +194,6 @@ def medallion(p,r,c=34):
     pipe(q,q+V((0,0,.007)),r*.9,57,r*.85,12)
     pipe(q+V((0,0,.007)),q+V((0,0,.011)),r*.74,c,r*.74,12)
     flare(q+V((0,0,.014)),r*.51,r*.65,58)
-def mitre():
-    # A dented ivory funerary mask beneath a two-panel embroidered mitre.
-    contour([(0,1.467,.055,.034,.038),(0,1.49,.041,.077,.074),
-             (0,1.558,.036,.111,.108),(0,1.599,.007,.137,.133),
-             (0,1.67,.002,.141,.14),(0,1.735,-.005,.126,.121)],9,14,True)
-    leaf([(-.017,1.627,.141),(.017,1.627,.141),(.027,1.564,.147),(0,1.553,.179),(-.027,1.564,.147)],8)
-    leaf([(-.035,1.519,.122),(0,1.525,.128),(.035,1.519,.122),(0,1.514,.13)],3,.003,.001)
-    for s in (-1,1):
-        eye(s,.059,1.621,.142,.047)
-        poly=[(s*.014,1.643,.146),(s*.079,1.655,.131),(s*.133,1.677,.065),
-              (s*.109,1.648,.092),(s*.055,1.645,.142)]
-        leaf(poly,57)
-        leaf([(s*.104,1.605,.116),(s*.052,1.586,.139),(s*.08,1.526,.101)],54)
-        wire([(s*.055,1.595,.143),(s*.059,1.565,.144),(s*.055,1.536,.131)],.0035,56)
-        for q in range(3):tile((s*.127,1.58-q*.058,.05),.018,.042,.024,57,.06*s)
-        gem(s*.126,1.411,.063,.039)
-        wire([(s*.106,1.693,.089),(s*.143,1.595,.031),(s*.126,1.435,.052)],.004,57)
-    flare((0,1.678,.147),.022,.038,57)
-    contour([(0,1.685,0,.149,.147),(0,1.739,0,.162,.159),(0,1.857,-.009,.203,.124),
-             (0,2.046,-.021,.036,.055),(0,2.079,-.02,.012,.019)],1,16,True)
-    for s in (-1,1):
-        path=[(s*.144,1.712,.057),(s*.198,1.856,.012),(0,2.086,.039)]
-        wire(path,.011,57)
-        leaf([(s*.144,1.712,.058),(s*.198,1.856,.015),(0,2.087,.043),(0,1.733,.159)],24,.053,.026)
-        wire([(s*.102,1.744,.125),(s*.149,1.844,.105),(0,2.037,.074)],.005,57)
-        leaf([(s*.043,1.796,.165),(s*.08,1.86,.143),(s*.059,1.912,.139),(s*.034,1.868,.169)],57)
-        for j in range(4):
-            gem(s*(.135-.026*j),1.857+.036*j,.123-.008*j,.013)
-        leaf([(s*.084,1.72,-.124),(s*.145,1.737,-.089),(s*.166,1.207,-.207),
-              (s*.114,1.275,-.218)],32)
-    wire([(0,1.721,.163),(0,1.884,.155),(0,2.058,.068)],.012,57)
-    oval((0,1.714,0),.165,.04,.153,56)
-    oval((0,1.717,0),.167,.021,.155,57)
-    medallion((0,1.737,.17),.031)
-    gem(0,1.852,.177,.063)
-    flare((0,2.076,.039),.033,.05,58)
 def top_hat(y,base,band,tilt=0):
     def twist(i,a,p):return (p[0]+tilt*(p[1]-y),p[1]+tilt*p[0]+.037*cos(a)**4*(p[1]-y<.011),p[2])
     contour([(0,y-.014,0,.216,.213),(0,y,.001,.227,.227),(0,y+.009,0,.221,.221),
@@ -238,90 +204,6 @@ def top_hat(y,base,band,tilt=0):
     medallion((-.051,y+.058,.169),.031,0)
     for j in range(3):
         feather((-.09,y+.034,.15),(-.226+.044*j,y+.178+.053*j,.119),.032,25+j%2,57,-1)
-def doctor():
-    contour([(0,1.454,.011,.085,.09),(0,1.538,.013,.137,.132),
-             (0,1.629,0,.15,.151),(0,1.719,-.015,.135,.149)],3,16,True)
-    # Continuous ivory bill. The sides draw down sharply to a brass ferrule.
-    for s in (-1,1):
-        leaf([(0,1.651,.154),(s*.111,1.651,.133),(s*.134,1.576,.085),(s*.094,1.504,.124),
-              (s*.043,1.487,.249),(0,1.609,.228)],8,.017,.017)
-    contour([(0,1.36,.373,.007,.012),(0,1.414,.343,.021,.024),
-             (0,1.49,.257,.055,.068),(0,1.534,.205,.086,.095),(0,1.581,.152,.082,.093),
-             (0,1.627,.138,.036,.053)],9,10,True)
-    wire([(0,1.622,.199),(0,1.584,.249),(0,1.537,.304),(0,1.494,.327),
-          (0,1.411,.374),(0,1.362,.386)],.007,57)
-    for s in (-1,1):
-        wire([(s*.136,1.602,.061),(s*.085,1.515,.153),(s*.052,1.491,.265),
-              (s*.022,1.42,.343),(s*.007,1.358,.373)],.006,56)
-        for j in range(5):
-            orb((s*(.076-.008*j),1.535-j*.011,.251+j*.017),(.005,.006,.009),3,n=6)
-        pipe((0,1.598,.19),(s*.137,1.611,.079),.012,56)
-        for k in (0,1,2):
-            x=s*.071
-            pipe((x,1.615,.117+k*.021),(x,1.615,.148+k*.021),
-                 [.065,.063,.052][k],[56,57,0][k])
-        loop((x,1.615,.193),.05,.005,58)
-        eye(s,.072,1.615,.199,.038,.24,62)
-        leaf([(s*.014,1.659,.19),(s*.134,1.7,.114),(s*.129,1.667,.135),(s*.071,1.653,.195)],56)
-        oval((s*.135,1.558,-.013),.031,.112,.058,16)
-        for h in range(4):orb((s*.142,1.595-h*.024,.077),.005,57,n=6)
-    top_hat(1.719,48,32,-.08)
-def miner():
-    # A segmented brass jaw plate and heavy hammered iron cap.
-    contour([(0,1.459,.032,.083,.086),(0,1.526,.018,.142,.148),(0,1.644,-.003,.161,.154),
-              (0,1.709,-.012,.147,.142)],44,12,True)
-    for s in [-1,1]:
-        leaf([(s*.014,1.646,.173),(s*.132,1.645,.116),(s*.148,1.601,.076),
-              (s*.106,1.531,.144),(s*.067,1.552,.178),(s*.018,1.54,.174)],53)
-        eye(s,.069,1.606,.173,.051,.32,62)
-        leaf([(s*.014,1.626,.19),(s*.128,1.668,.113),(s*.144,1.635,.115),
-              (s*.09,1.634,.17)],56)
-        leaf([(s*.135,1.58,.121),(s*.064,1.557,.175),(s*.085,1.526,.177),(s*.136,1.506,.121)],59)
-        for j in range(3):
-            pipe((s*.14,1.639-j*.047,.038),(s*.16,1.612-j*.047,.05),.018,56,.016)
-        pipe((s*.147,1.571,0),(s*.174,1.57,0),.061,26)
-    leaf([(0,1.66,.172),(.034,1.547,.201),(0,1.527,.224),(-.034,1.547,.201)],56)
-    contour([(0,1.383,.088,.043,.035),(0,1.43,.08,.092,.089),(0,1.486,.08,.131,.113),
-             (0,1.528,.077,.113,.115)],26,12,True)
-    for k in range(-4,5):
-        x=.024*k;z=.198-.0021*k*k
-        leaf([(x-.011,1.512,z),(x+.011,1.515,z),(x+.009,1.447+.01*abs(k),z-.014),
-              (x-.008,1.439+.01*abs(k),z-.015)],0)
-        tile((x,1.511,z+.006),.015,.015,.014,57)
-    for h in (1.52,1.439):
-        wire([(k*.024,h+.009*abs(k)*(h<1.5),.204-.002*k*k-.018*(h<1.5)) for k in range(-5,6)],.008,56)
-    loft((0,1.642,0),[(0,.185,.182),(.048,.186,.181),(.129,.132,.141),(.165,.065,.059)],28,14,smooth=False)
-    oval((0,1.657,.031),.204,.024,.213,26)
-    oval((0,1.681,0),.196,.038,.202,46)
-    for s in [-1,1]:
-        wire([(s*.117,1.681,.166),(s*.091,1.761,.119),(s*.023,1.814,0),(s*.108,1.693,-.146)],.011,56)
-    for i,shade in enumerate([3,56,57,62]):
-        pipe((0,1.726,.139+i*.03),(0,1.726,.171+i*.03),[.085,.078,.072,.056][i],shade,n=16)
-    for j in [-1,1]:pipe((j*.018,1.673,.265),(j*.018,1.777,.265),.004,56)
-def owl():
-    contour([(0,1.37,-.037,.205,.162),(0,1.478,-.027,.158,.139),(0,1.612,-.022,.173,.164),
-            (0,1.73,-.039,.153,.138),(0,1.804,-.081,.091,.095),
-            (0,1.825,-.172,.03,.052)],33,18,True,5,.043)
-    leaf([(0,1.767,.109),(.136,1.704,.097),(.156,1.557,.063),
-          (0,1.456,.121),(-.156,1.557,.063),(-.136,1.704,.097)],0,.033)
-    for s in (-1,1):
-        path=[(0,1.766,.144),(s*.137,1.7,.111),(s*.17,1.627,.065),
-              (s*.161,1.529,.09),(s*.111,1.461,.147),(s*.056,1.443,.158)]
-        wire(path,.014,35);wire([V(p)+V((0,0,.013)) for p in path],.004,57)
-        leaf([(s*.075,1.696,.14),(s*.193,1.797,.01),(s*.159,1.602,.08)],35,.026,.023)
-        for k in range(3):
-            feather((s*(.037+k*.023),1.574,.131),(s*(.051+k*.043),1.464+.02*k,.142),.025,25+k,56,s)
-        for j,c in enumerate((44,56,57,49)):
-            x=s*.072;r=[.081,.074,.069,.057][j]
-            pipe((x,1.624,.106+j*.021),(x,1.624,.132+j*.021),r,c,n=14)
-        eye(s,.072,1.627,.209,.053,.34,63)
-        loop((x,1.624,.198),.055,.004,58)
-        leaf([(s*.012,1.649,.211),(s*.056,1.693,.199),(s*.187,1.751,.101),
-              (s*.111,1.679,.178)],56)
-        wire([(s*.014,1.648,.219),(s*.081,1.692,.194),(s*.184,1.751,.108)],.005,58)
-    leaf([(0,1.647,.214),(.041,1.581,.206),(0,1.495,.204),(-.041,1.581,.206)],57,.047,.048)
-    flare((0,1.706,.177),.023,.045,58)
-
 def mourner(guest):
     hair=[12,53,3,46,52,3,17,54][guest]
     hat=[36,25,48,32,28,26,37,29][guest]
@@ -447,15 +329,15 @@ def sash(s,w,c):
         t=j/8
         x=s*(.162-.31*t);y=1.384-.404*t;z=.151+.047*sin(pi*t)
         tile((x,y,z),.085,.094,.023,c,-s*.64)
-        if j in (2,3,4,5,6):
+        if j in (2,5):
             tile((x,y,z+.024),.063,.03,.022,56,-s*.64)
             tile((x+s*.018,y-.013,z+.038),.014,.027,.014,57,-s*.64)
         if j==1:gem(x,y,z+.028,.059)
 def coat(role,w,cloth,lining,guest):
     priest,worker,digger,hunter=[guest<0 and role==k for k in range(4)]
     if priest:
-        mantle(.324,24,57,1.317,.45)
-        mantle(.31,1,56,1.356)
+        mantle(.309,24,56,1.297,.35)
+        mantle(.30,1,56,1.341)
         for s in [-1,1]:
             # Long asymmetric velvet panels with embroidered sun symbols and tassels
             path=[(s*.113,1.439,.117),(s*.133,1.318,.186),(s*.117,1.172,.164),
@@ -466,7 +348,7 @@ def coat(role,w,cloth,lining,guest):
                     u=V(a)+V((.049*sign,0,0));v=V(b)+V((.049*sign,0,0))
                     border.extend((u,v))
                     pipe(u,v,.005,57)
-                leaf([border[i] for i in [0,1,3,2]],32,.015,.003)
+                leaf([border[i] for i in [0,1,3,2]],24,.015,.003)
             for j in range(7):
                 t=j/6
                 x=s*(.097+.064*t);y=.919-.539*t;z=.19+.063*t
@@ -499,10 +381,14 @@ def coat(role,w,cloth,lining,guest):
         medallion((-.165,1.006,.146),.029,9)
         if worker:
             for s in [-1,1]:
-                leaf([(s*.091,1.348,.012),(s*.186,1.537,-.024),(s*.213,1.388,.022)],24,.105)
-                wire([(s*.123,1.366,.097),(s*.188,1.535,-.023),(s*.213,1.392,.027)],.006,56)
-            for i in range(3): feather((-.174,1.302,.121),(-.26-.035*i,1.425-.052*i,.045),.022,25+i,57)
-            flower((-.179,1.304,.142),34)
+                leaf([(s*.091,1.348,.012),(s*.166,1.48,.037),(s*.213,1.388,.022)],48,.105)
+                wire([(s*.123,1.366,.097),(s*.166,1.48,.038),(s*.213,1.392,.027)],.006,56)
+            for sign in (-1,1):
+                # Victorian shoulder cape, opening at the lapels.
+                leaf([(sign*.113,1.412,.113),(sign*.249,1.408,.057),(sign*.344,1.3,.091),
+                      (sign*.229,1.266,.143),(sign*.164,1.288,.173)],48,.112,.012)
+                wire([(sign*.33,1.303,.101),(sign*.229,1.274,.149),(sign*.17,1.29,.176)],.004,25)
+            watch()
     if digger:
         for s in (-1,1):
             leaf([(s*.151,1.419,.095),(s*.083,1.318,.166),(s*.18,1.283,.146)],28,.02,.019)
@@ -510,52 +396,32 @@ def coat(role,w,cloth,lining,guest):
             pipe(p,q,.034,44,n=6)
             tile((s*.139,1.265,.194),.061,.05,.017,56,s*-.33)
             tile((s*.139,1.265,.209),.037,.03,.011,3,s*-.33)
-        leaf([(-.142,1.244,.191),(.142,1.244,.191),(.221,.894,.145),(.191,.503,.221),
-              (.089,.483,.235),(.037,.52,.222),(-.146,.471,.227),(-.213,.513,.221),
-              (-.239,.904,.139)],45,.016,.052)
-        wire([(-.138,1.237,.194),(.138,1.237,.194),(.202,.899,.176),(.173,.521,.228)],.008,47)
-        wire([(-.143,1.237,.194),(-.2,.903,.175),(-.189,.532,.228)],.007,47)
+        leaf([(-.142,1.244,.191),(.142,1.244,.191),(.221,.894,.145),(.204,.415,.208),
+              (.089,.398,.22),(.037,.403,.222),(-.146,.393,.227),(-.213,.414,.212),
+              (-.239,.904,.139)],29,.016,.052)
+        wire([(-.138,1.237,.194),(.138,1.237,.194),(.202,.899,.176),(.183,.426,.218)],.008,47)
+        wire([(-.143,1.237,.194),(-.2,.903,.175),(-.19,.421,.219)],.007,47)
         tile((.021,1.095,.23),.172,.112,.019,44,.062)
         for k in range(3):pipe((k*.032-.036,1.14,.223),(k*.032-.026,1.199,.22),.011,59 if k==0 else 46)
         for j in range(9):
-            x=.13*sin(j*2.72);y=.535+j*.022
+            x=.13*sin(j*2.72);y=.436+j*.022
             leaf([(x-.021,y,.255),(x+.059,y+.027,.258),(x+.016,y+.012,.263)],46)
         tile((0,.931,.226),.422,.081,.027,3)
         gem(.012,.93,.258,.073)
         for j in range(-3,4):orb((j*.051,.927,.247),.01,56,n=5)
-    if hunter:
-        mantle(.287,33,47,1.302,1)
-        for k in range(11):
-            t=k/10
-            feather((-t*.246,1.426,.144-.027*t),(-.122-.312*t,1.252-.179*t+.046*cos(k*1.51),.173-.061*t),
-                    .044, [48,28,25,33][k%4],56,-1)
-        for s in [-1,1]:
-            leaf([(s*.074,1.472,.113),(s*.199,1.495,.011),(s*.149,1.393,.124),
-                  (s*.039,1.32,.196)],35)
-        sash(1,w,44)
-        medallion((-.131,1.337,.211),.041)
-        tile((0,1.224,-.188),.348,.389,.161,44)
-        tile((0,1.302,-.267),.364,.131,.073,45)
-        for s in (-1,1):
-            tile((s*.108,1.232,-.297),.038,.377,.025,3)
-            tile((s*.108,1.206,-.319),.041,.06,.014,57)
-        pipe((-.234,1.381,-.261),(.218,1.381,-.261),.061,28)
+    if hunter:scout_coat(w)
     if guest>=0 and guest not in (1,2,4):
         mantle(w*1.25,cloth,lining,1.278)
         strand((-.164,1.317,.169),(.164,1.317,.169),.165,8,15,.006)
         medallion((0,1.163,.192),.026)
         flower((.127,1.326,.203),34)
-    if hunter or digger or worker:
+    if digger:
         for side in [-1,1]:
             x=side*(w*.88)
             tile((x,.877,.156),.137,.149,.077,44,side*.23)
             tile((x,.914,.192),.141,.063,.035,46,side*.23)
             tile((x,.873,.213),.033,.036,.013,57,side*.23)
-        if hunter:
-            loop((.202,.818,.168),.047,.007,57)
-            for j in [-1,1]:
-                wire([(.202,.794,.168),(.203+j*.032,.7,.194),(.218+j*.032,.705,.19)],.007,57)
-    if hunter or digger or guest>=0:
+    if guest>=0:
         for s in (-1,1):
             for j in range(3):
                 pipe((s*(.05+.025*j),1.223-j*.047,.166),(s*.155,1.25-j*.047,.127),.005,lining)
@@ -563,14 +429,14 @@ def limb(a,b,w,shade,variant=0):
     # Shape the elbow, knee and gathered fabric, tapering into cuffs and boots.
     v=V(b)-V(a);d=v.length
     def at(t):return V(a)+v*t
-    levels=[(-.06,.77),(.061,1.04),(.161,1.09),(.51,.95),(.675,.81),(.74,.92),(.794,.78),(.86,.89),(1.065,.72)]
+    levels=[(-.06,.77),(.061,1.04),(.161,1.11),(.51,1.01),(.675,.81),(.74,.92),(.794,.78),(.86,.89),(1.065,.72)]
     if variant==1:levels=[(-.12,.7),(.08,.93),(.27,1),(.75,.69),(1.07,.63)]
     if variant==2:levels=[(-.04,.86),(.26,.77),(.37,.88),(.92,.64),(1.04,.58)]
     loft(a,[(d*t,w*k,w*k*.95) for t,k in levels],shade,12,rotation=V((0,1,0)).rotation_difference(v))
 def boot(s,label,x,big,tint,worker):
     knee=(x,.486,.019);ankle=(x+s*.014,.121,0)
     shin=joint("Shin"+label,knee,len(joints)-1)
-    limb(knee,ankle,.1 if big else .082,24,1)
+    limb(knee,ankle,.1 if big else .082,25,1)
     w=.1 if big else .082
     contour([(x,.064,0,w*.8,.09),(x,.17,0,w*.71,.079),(x,.237,0,w*.91,.088),
              (x,.295,-.016,w*.88,.101),(x,.359,-.008,w*1.04,.114),(x,.402,0,w,.112)],tint)
@@ -581,7 +447,7 @@ def boot(s,label,x,big,tint,worker):
               (x+.079,.508,.092),(x+.084,.426,.081),(x,.373,.139)],26,.021,.026)
         gem(x,.457,.151,.044)
     for j in range(4):
-        tile((x,.226+j*.033,.091),.067,.007,.012,56,.25*(-1)**j)
+        tile((x,.226+j*.033,.091),.076,.007,.024,56,.25*(-1)**j)
     tile((x+s*w*.67,.356,.087),.036,.044,.024,57)
     joint("Foot"+label,ankle,shin)
     contour([(x,0,.059,w*.88,.149),(x,.031,.058,w*1.03,.168),
@@ -593,15 +459,15 @@ def boot(s,label,x,big,tint,worker):
         contour([(x,.036,.171,w*.91,.077),(x,.074,.164,w*.9,.069),(x,.091,.134,w*.81,.056)],26 if big else 16)
 def dress(role,guest=-1):
     priest,worker,digger,hunter=[guest<0 and role==k for k in range(4)]
-    cloth=[24,48,29,35][role] if guest<0 else [36,24,48,32,28,25,37,50][guest]
+    cloth=[24,48,8,33][role] if guest<0 else [36,24,48,32,28,25,37,50][guest]
     vest=[1,50,45,33][role] if guest<0 else cloth
     lining=[57,56,28,46][role] if guest<0 else [26,37,51,35,42,27,39,57][guest]
-    w=[.197,.256,.274,.186][role] if guest<0 else [.179,.206,.225,.206,.236,.183,.205,.176][guest]
+    w=[.184,.241,.235,.18][role] if guest<0 else [.179,.206,.225,.206,.236,.183,.205,.176][guest]
     hip=joint("Pelvis",(0,.84,0))
-    loft((0,.793,0),[(-.069,w*.71,.096),(.008,w,.146),(.163,w*.77,.121)],24,14)
-    if priest:cutaway(w,1,57,.064,.064,10)
-    if worker:cutaway(w,48,26,.174,.763,6)
-    if hunter:cutaway(w,33,47,.432,.734,8,True)
+    loft((0,.793,0),[(-.069,w*.71,.096),(.008,w,.146),(.163,w*.77,.121)],25,14)
+    if priest:cutaway(w,1,56,.089,.052,10)
+    if worker:cutaway(w,48,25,.221,.56,6)
+    if hunter:cutaway(w,44,44,.35,.54,8,False)
     if guest in (0,3,5,6,7):cutaway(w,cloth,lining,.051,.029,12)
     if guest in (1,2,4):cutaway(w,cloth,lining,.427,.481,8)
     torso=joint("Spine",(0,.927,0),hip)
@@ -638,38 +504,39 @@ def dress(role,guest=-1):
         strand((-.183,1.334,.194),(.183,1.334,.194),.157,9,15,.009)
         medallion((0,1.154,.219),.034)
     head=joint("Head",(0,1.487,0),torso)
-    contour([(0,1.43,-.021,.074,.068),(0,1.56,-.029,.139,.134),
-             (0,1.653,-.017,.136,.143),(0,1.712,-.011,.113,.105)],0)
-    if guest<0:[mitre,doctor,miner,owl][role]()
-    else:mourner(guest)
+    if guest<0:lantern(role)
+    else:
+        contour([(0,1.43,-.021,.074,.068),(0,1.56,-.029,.139,.134),
+                 (0,1.653,-.017,.136,.143),(0,1.712,-.011,.113,.105)],0)
+        mourner(guest)
     for s,label in ((-1,"L"),(1,"R")):
         x=s*(w+.032)
         shoulder=(x,1.335,0);elbow=(s*(w+.104),1.056,.006)
         wrist=(s*(w+.135),.819,.096)
         ua=joint("Arm"+label,shoulder,torso)
-        size=.099 if worker or digger else .079
+        size=.097 if worker or digger else .082
         limb(shoulder,elbow,size,cloth)
         # Tailored top sleeve and layered folded seam.
         contour([(x,1.24,0,size*1.09,size*.971),(x,1.312,0,size*1.161,size*1.107),
                  (x,1.373,0,size*.877,size*.925),(x-s*.024,1.396,0,size*.514,size*.589)],cloth,12,True)
-        if digger or worker:
+        if digger:
             for j in range(2):
-                oval((x+s*.014,1.288-.046*j,0),size*1.155,.04,.118,26 if digger else 24,s*-.16)
-        if guest<0:
-            oval((x+s*.042,1.198,0),size,.025,size,56 if not digger else 44,s*.23)
+                oval((x+s*.014,1.288-.046*j,0),size*1.155,.04,.114,8,s*-.16)
+        if digger:
+            oval((x+s*.042,1.198,0),size,.018,size,8,s*.23)
         fore=joint("Forearm"+label,elbow,ua)
-        limb(elbow,wrist,size*.87,44 if digger or hunter else cloth,2)
+        limb(elbow,wrist,size*.96,44 if digger else cloth,2)
         for j in range(3):
             t=.492+j*.115;v=V(elbow).lerp(V(wrist),t)
             pipe(v,v+V((0,-.018,.005)),size*(.9-j*.04),56 if j==1 else 3,n=10)
         pipe(V(wrist)+V((0,.05,-.015)),wrist,.058,3,.051)
         joint("Hand"+label,wrist,fore)
-        glove(wrist,s,16 if worker or digger else 3,False)
-        x=s*(.141 if worker or digger else .107)
+        glove(wrist,s,44 if worker or digger else 3,False)
+        x=s*(.127 if worker or digger else .115)
         thigh=(x,.822,0);knee=(x,.486,.019)
         leg=joint("Thigh"+label,thigh,hip)
         limb(thigh,knee,.107 if worker or digger else .091,25)
-        boot(s,label,x,digger,44 if digger or hunter else 3,worker)
+        boot(s,label,x,False,44 if digger or hunter else 3,worker)
 
 def bones(dancer):
     hip=joint("Pelvis",(0,.674,0))
@@ -779,7 +646,7 @@ def arms(role):
         b=(side*.316,-.286,.444)
         d=(side*.29,-.21,.62) if side>0 else (side*.23,-.274,.558)
         fore=joint("Forearm"+label,a,0)
-        sleeve(a,b,.102,[24,48,29,35][role])
+        sleeve(a,b,.102,[24,48,8,33][role])
         pipe(b,d,.078,3 if role==0 else 17,.063)
         pipe(b,V(b).lerp(V(d),.19),.085,57,.084)
         for i in range(3):
@@ -868,10 +735,11 @@ def make_meta(p):
     if not sidecar.exists():
         guid=hashlib.sha256(("Riverhill/Gameplay/"+p.name).encode()).hexdigest()[:32]
         sidecar.write_text("fileFormatVersion: 2\nguid: "+guid+"\n",encoding='utf-8')
+exec(compile((home/"lampkeepers.py").read_text(encoding="utf-8"),"lampkeepers.py","exec"))
 manifest={}; rigs=[]
 for index,key in enumerate(["Priest","Undertaker","Gravedigger","Hunter","Bones","Runner"]+["Guest"+str(i) for i in range(8)]+["Arms"+str(i) for i in range(4)]):
     points=[];faces=[];tones=[];rounded=[];weights=[];joints=[]
-    if index<4:dress(index);height=[2.12,2.07,1.90,1.97][index]
+    if index<4:dress(index);height=[1.99,1.96,1.69,1.88][index]
     elif index<6:bones(index==4);height=1.7 if index==4 else 1.51
     elif index<14:dress((index-6)%4,index-6);height=round(1.71+.036*(index%5),3)
     else:arms(index-14);height=0
@@ -912,8 +780,15 @@ for asset in dest.glob('Cast*.bytes'):make_meta(asset)
 (home/'cast.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 scene=bpy.context.scene
 scene.render.fps=30
+exec(compile((home/"portrait.py").read_text(encoding="utf-8"),"portrait.py","exec"))
 bpy.ops.wm.save_as_mainfile(filepath=str(home/'Cast.blend'),compress=True)
 if '--review' in sys.argv:
+    bpy.ops.render.render(write_still=True)
+    for r in rigs:
+        for bone in r.pose.bones:bone.rotation_quaternion=(1,0,0,0)
+        for child in r.children:
+            if child.type=='MESH':child.hide_render=r in rigs[14:]
+    for thing in studio:thing.hide_render=True
     scene.render.engine='CYCLES'
     scene.cycles.samples=4
     scene.render.resolution_x=1450;scene.render.resolution_y=1050;scene.render.resolution_percentage=100
@@ -927,7 +802,7 @@ if '--review' in sys.argv:
         l=bpy.context.object; l.data.color=c;l.data.energy=v;l.data.size=4
         l.rotation_euler=(V((3,3,-1) if p==(3,0,1) else (3,0,1))-l.location).to_track_quat('-Z','Y').to_euler()
     for i,r in enumerate(rigs):
-        if i<6:r.location=(i*1.19,0,0);r.rotation_euler.z=([-.22,-.56,.1,.31,.17,.1][i])
+        if i<6:r.location=(i*1.19,0,0);r.rotation_euler.z=([-.22,-.21,.1,.25,.17,.1][i])
         elif i<14:r.location=((i-6)*.95-.31,3,-2.47)
     cam.location.z-=1.06
     scene.render.filepath=str(home/'Cast.png')

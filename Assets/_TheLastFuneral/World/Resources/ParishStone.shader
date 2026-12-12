@@ -45,7 +45,7 @@ Shader "Funeral/ParishStone" {
             half4 Frag(Interpolators i) : SV_TARGET {
                 float3 p=i.world, n=normalize(i.normal);
                 float3 delta = _WorldSpaceCameraPos - p;
-                float dist = length(delta);
+                float dist = length(delta)*(1-unity_OrthoParams.w);
                 float3 albedo = pow(i.color.rgb,2.2);
                 Light key = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = saturate(dot(n,key.direction)*.8+.2)*key.shadowAttenuation;

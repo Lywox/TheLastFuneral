@@ -89,7 +89,7 @@ public partial class Funeral
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void HearRpc(int seat,FixedString128Bytes msg){
         previous=Time.time<chatUntil?line:"";line=Worker(seat)+"   "+msg; chatUntil=Time.time+7;
-        NightAudio.Play("click");
+        NightAudio.Play("paper");
     }
     void ChatBox(){
         if(typing || Time.time<chatUntil){
@@ -126,6 +126,7 @@ public partial class Funeral
         if(Application.isBatchMode)return;
         var pos=Local.transform.position;
         bool indoors=Witness(pos) || pos.y<0 || (Mathf.Abs(pos.z+22)<4 && Mathf.Abs(pos.x)>17 && Mathf.Abs(pos.x)<35);
+        Weather(pos,indoors);
         bool chase=false;
         for(int j=0;j<3;j++)if(S.Has(j,Shift.Loose) && S.Get(j).carrier==0 && Distance(pos,Bones(j))<5)chase=true;
         string mood=S.phase==Shift.Won?"win":S.phase!=Shift.Active?"lose":S.dance>0 || S.suspicion>75?"chaos":S.platform>0?"ceremony":chase?"chase":S.suspicion>40?"suspense":"waltz";
@@ -153,9 +154,8 @@ public partial class Funeral
 #endif
     }
     void Awards(){
-        float x=width-541;
-        RectFill(x,85,505,534,Ink);
-        RectFill(x,85,505,3,Brass);
+        float x=width/2+5;
+        Panel(x,85,528,534);
         Text(x+26,107,440,48,"The payroll",31,Chalk,false,true);
         Text(x+26,162,456,30,$"Company funds  {savings}     •     Reputation  {reputation}     •     Wins  {wins}",16,Teal);
         int y=206;

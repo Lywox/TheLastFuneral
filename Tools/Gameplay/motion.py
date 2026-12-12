@@ -14,7 +14,11 @@ def sample(name,f):
     yaw=5*swing
     nod=2*cross
     jaw=1+2*swing
-    if dash:upper=14
+    if step:
+        tilt=8*swing
+        nod=7*kick
+        yaw=11*cross
+    if dash:upper=19+6*cross
     if name in ('crouch','hide','kneel'):upper=31
     if name in ('dig','lower','seal','pickup','drop'):upper=26-19*cross
     if name=='dance':tilt=14*swing;yaw=21*cross;upper=-8+6*kick;jaw=9+8*swing
@@ -32,8 +36,8 @@ def sample(name,f):
         arm=-3-2*cross;fore=-12;side=0
         if step:
             hip=-front*(36 if dash else 24)
-            arm=front*(42 if dash else 28)
-            fore=-47 if dash else -21
+            arm=front*(62 if dash else 43);side=12+8*kick
+            fore=-39+22*cross if dash else -18+12*cross
             knee=max(0,s*cross)*(58 if dash else 32)
             ankle=-.65*(knee+hip)
         if name=='jump':hip=-26+18*s;knee=47;arm=-58;side=15
@@ -45,8 +49,8 @@ def sample(name,f):
         if name in ('dig','seal','pickup','drop'):arm=-46-34*cross;fore=-45-24*swing
         if name in ('book','laugh'):arm=-13;fore=-94+4*swing;side=-9
         if name=='dance':
-            hip=-27-29*front;knee=34+32*front;ankle=-7;arm=-36+39*front
-            fore=-45-35*front;side=62+41*s*cross
+            hip=-31-44*front;knee=39+34*front;ankle=-13;arm=-45+63*front
+            fore=-64-46*front;side=72+61*s*cross
         if name=='stun':arm=8;fore=5;side=3
         if name=='captured':arm=-71;fore=-42;side=-15;hip=-48;knee=43+10*front
         if name in ('panic','victory','escape'):arm=-94+18*front;side=84+23*s*cross;fore=-31

@@ -71,5 +71,11 @@ for name,row in inventory.items():
             for idx, in struct.iter_unpack("<H",f.read(size*2)):
                 c=verts[idx][6]
                 assert (2 if c>=61 else 1 if c>=56 else 0)==g
+        if name in ("Priest","Undertaker","Gravedigger","Hunter"):
+            panes=[p for p in verts if p[6]==62]
+            assert len(panes)>=24 and all(bones[p[7]]=="Head" and p[9]==0 for p in panes)
+            assert len(bones)==15 and 1.34<min(p[1] for p in panes)<1.6
+            assert .16 < max(p[1] for p in panes)-min(p[1] for p in panes)<.29
+            print(name,len(panes),"amber glass vertices weighted to Head")
         assert tris==row['triangles'] and not f.read(1)
 print("Verified",len(inventory),"skins, joint indices, first person grip, model pivots, triangle groups, GUIDs.")

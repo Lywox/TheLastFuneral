@@ -22,7 +22,8 @@ public sealed class RiverhillRig : MonoBehaviour
     static readonly Dictionary<string,Skin> skins=new();
     static readonly Dictionary<string,Clip> clips=new();
     static readonly Dictionary<string,int> channels=new();
-    static Material[] finishes;
+    static Material[] finishes,keeperFinishes;
+    static bool Keeper(string name)=>name is "Priest" or "Undertaker" or "Gravedigger" or "Hunter";
     static int frames;
     Transform[] joints;
     Skin skin;
@@ -99,6 +100,22 @@ public sealed class RiverhillRig : MonoBehaviour
             for(int j=0;j<indices.Length;j++)indices[j]=reader.ReadUInt16();
             mesh.SetTriangles(indices,i,false);
         }
+        if(Keeper(name)){
+            // Measure the actual pane span on this scaled skin. Store a rest-space
+            // wick coordinate so illumination moves with the head when the actor falls.
+            float bottom=float.MaxValue,top=float.MinValue;
+            for(int i=0;i<size;i++){
+                if((int)(uv[i].x*64)!=62)continue;
+                bottom=Mathf.Min(bottom,positions[i].y);top=Mathf.Max(top,positions[i].y);
+            }
+            if(top<=bottom)throw new InvalidDataException("No lantern glass on "+name);
+            for(int i=0;i<size;i++)positions[i].y=(positions[i].y-bottom)*2f/(top-bottom)-1f;
+            mesh.SetUVs(1,positions);
+            if(keeperFinishes==null || !keeperFinishes[2]){
+                var glass=new Material(Resources.Load<Shader>("LanternGlass")){name="Amber glass"};
+                keeperFinishes=new[]{finishes[0],finishes[1],glass};
+            }
+        }
         mesh.RecalculateBounds();
         mesh.UploadMeshData(true);
         model.mesh=mesh;
@@ -127,7 +144,18 @@ public sealed class RiverhillRig : MonoBehaviour
         var renderer=root.AddComponent<SkinnedMeshRenderer>();
         renderer.sharedMesh=model.mesh;
         renderer.bones=rig.joints;
-        renderer.sharedMaterials=finishes;
+        renderer.sharedMaterials=Keeper(name)?keeperFinishes:finishes;
+        if(Keeper(name) && !Application.isBatchMode){
+            // Local, unshadowed bounce on the coat. Disabled along with the first-person body.
+            var lamp=new GameObject("Wick").AddComponent<Light>();
+            lamp.transform.SetParent(rig.joints[System.Array.IndexOf(model.names,"Head")],false);
+            lamp.transform.localPosition=new Vector3(0,.113f,.174f);
+            lamp.type=LightType.Point;
+            lamp.shadows=LightShadows.None;
+            lamp.color=new Color(1,.59f,.24f);
+            lamp.range=.69f;
+            lamp.intensity=.20f;
+        }
         renderer.localBounds=rig.firstPerson?new Bounds(Vector3.zero,Vector3.one*3):
             new Bounds(Vector3.up*.93f,Vector3.one*3.1f);
         if(rig.firstPerson)renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;

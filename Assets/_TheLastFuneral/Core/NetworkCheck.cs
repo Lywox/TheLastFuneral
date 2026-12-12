@@ -80,9 +80,24 @@ public partial class Funeral
         ScreenCapture.CaptureScreenshot("Guide.png");
         yield return new WaitForSeconds(.6f);
         guide=false;
+        policies=true;yield return new WaitForSeconds(.35f);
+        ScreenCapture.CaptureScreenshot("Settings.png");
+        yield return new WaitForSeconds(.52f);
+        policies=false;
         Connect(true);
         yield return new WaitUntil(()=>Local && Slot(Local)>=0);
         yield return new WaitForSeconds(.8f);
+        ScreenCapture.CaptureScreenshot("Solo.png");
+        yield return new WaitForSeconds(.58f);
+        invite=true;
+        yield return new WaitForSeconds(.42f);
+        ScreenCapture.CaptureScreenshot("Invite.png");
+        yield return new WaitForSeconds(.51f);
+        invite=false;inspect=2;wardrobe=true;
+        yield return new WaitForSeconds(.45f);
+        ScreenCapture.CaptureScreenshot("Coat.png");
+        yield return new WaitForSeconds(.52f);
+        wardrobe=false;inspect=-1;
         difficulty.Value=4; Begin();
         yield return new WaitForSeconds(1.4f);
         ScreenCapture.CaptureScreenshot("Overlook.png");
@@ -92,8 +107,25 @@ public partial class Funeral
         yield return new WaitForSeconds(.8f);
         yield return Tap(Key.M);
         ScreenCapture.CaptureScreenshot("Chart.png");
+        if(!mapOpen || !mapTexture)throw new Exception("Map did not open");
+        Debug.Log("QA MAP PASS");
         yield return new WaitForSeconds(.8f);
         yield return Tap(Key.M);
+        yield return Tap(Key.T,.8f);
+        if(!follow || !showFull)throw new Exception("Missing follow camera");
+        ScreenCapture.CaptureScreenshot("Follow.png");
+        yield return new WaitForSeconds(.72f);
+        yield return Tap(Key.T);
+        yield return Tap(Key.X,.65f);
+        if(Act(Slot(Local))!=2)throw new Exception("Dance input lost");
+        ScreenCapture.CaptureScreenshot("Dance.png");
+        yield return new WaitForSeconds(1.2f);
+        yield return Tap(Key.C,1.08f);
+        if(Act(Slot(Local))!=3)throw new Exception("Play dead input lost");
+        ScreenCapture.CaptureScreenshot("Pratfall.png");
+        yield return new WaitForSeconds(2.36f);
+        if(showFull)throw new Exception("First person did not resume");
+        Debug.Log("QA CAMERA / DANCE / PRATFALL PASS");
         int frame=Time.frameCount;
         float start=Time.realtimeSinceStartup;
         yield return new WaitForSecondsRealtime(7);
@@ -146,8 +178,11 @@ public partial class Funeral
             friends.entries.Clear(); LoadFriends();
             if(friends.entries.Count!=1 || friends.entries[0].alias!="Mira")throw new Exception("Friend missing");
             Debug.Log("QA FRIEND BOOK PASS");
+            contacts=true;
+            yield return new WaitForSeconds(.28f);
             ScreenCapture.CaptureScreenshot("FriendsMenu.png");
             yield return new WaitForSeconds(.7f);
+            contacts=false;
         }
         Connect(host);
         yield return new WaitUntil(()=>IsSpawned && Local && Slot(Local)>=0);
@@ -172,6 +207,16 @@ public partial class Funeral
             JobRpc(1);
         }
         yield return new WaitUntil(()=>Role(0)==0 && Role(1)==1);
+        bool encore=Array.IndexOf(args,"-encore")>=0;
+        if(encore || Array.IndexOf(args,"-four")>=0){
+            yield return new WaitForSeconds(.25f);
+            AnticRpc(seat==0?1:seat==2?3:2);
+            yield return new WaitForSeconds(.86f);
+            if(Act(0)!=1 || Act(1)!=2)throw new Exception("Missing lobby emote on seat "+seat);
+            if(host && !Application.isBatchMode)ScreenCapture.CaptureScreenshot("Antics.png");
+            Debug.Log("QA LOBBY EMOTES PASS");
+            yield return new WaitForSeconds(3.4f);
+        }
         if(!host)ReadyRpc(true);
         else{
             yield return new WaitUntil(()=>readyMask.Value==(1<<crew)-2);
@@ -195,6 +240,17 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
+        if(encore){
+            yield return Walk(new Vector3(seat==0?-1:1,1,.8f),.38f,true);
+            // Unequal walking times are normal. Allow the other dancer to arrive during this clip.
+            yield return Tap(Key.X,.28f);
+            double limit=net.ServerTime.Time+3.8;
+            while(S.distraction==0 && net.ServerTime.Time<limit)yield return null;
+            if(S.distraction<1 || S.dance<1 || S.Stats(0).distracted==0 || S.Stats(1).distracted==0)
+                throw new Exception($"Dance missing on {seat}, acts {Act(0)}/{Act(1)}, D {S.dance}/{S.distraction}, B {Bones(1)}");
+            Debug.Log("QA DANCE DUO PASS");
+            yield return new WaitForSeconds(host?2:1);Application.Quit();yield break;
+        }
         if(seat==1){
             yield return Walk(new Vector3(0,1,-7.2f));
             yield return Tap(Key.F);
@@ -260,7 +316,12 @@ public partial class Funeral
         if(host && S.phase!=Shift.Won) {Debug.LogError("QA INCOMPLETE"); Application.Quit(2);yield break;}
         yield return new WaitUntil(()=>S.phase==Shift.Won);
         Debug.Log("QA WIN "+S.Count);
-        if(host) {yield return new WaitForSeconds(5); ReturnToLobby();}
+        if(host) {
+            yield return new WaitForSeconds(4.3f);
+            if(!Application.isBatchMode)ScreenCapture.CaptureScreenshot("Report.png");
+            yield return new WaitForSeconds(.85f);
+            ReturnToLobby();
+        }
         yield return new WaitUntil(()=>S.phase==Shift.Waiting);
         yield return new WaitForSeconds(.5f);
         ReadyRpc(true);

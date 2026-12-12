@@ -1,5 +1,5 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $report=Join-Path $root "EvidenceLocal"
@@ -21,6 +21,10 @@ try {
         return
     }
     $size=@("","","","-three","-four")[$Crew]
+    if($Encore){
+        if($Crew -ne 2 -or $LobbyOnly){throw "Use Encore with two players and a full start"}
+        $size+=" -encore"
+    }
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
         $mode=if($i -eq 0){"Host"}else{"Join"}
@@ -36,12 +40,17 @@ try {
         if($log -notmatch "QA SWAP PASS" -or $log -notmatch "QA ALL READY START $Crew" -or $log -match "Exception"){throw "$mode lobby failed"}
         if($i -eq 0 -and $log -notmatch "QA READY CANCEL PASS"){throw "Ready cancellation failed"}
         if($i -eq 0 -and $log -notmatch "PARISH ROUTES 19/19"){throw "Unreachable district"}
+        if(($Crew -eq 4 -or $Encore) -and $log -notmatch "QA LOBBY EMOTES PASS"){throw "Missing shared lobby emote"}
+        if($Encore){
+            if($log -notmatch "QA DANCE DUO PASS"){throw "Missing dance bonus"}
+            continue
+        }
         if($LobbyOnly){continue}
         if($log -match 'Exception|\[Error\]' -or $log -notmatch 'QA WIN 3' -or $log -notmatch 'QA RESTART PASS'){throw "$mode simulation failed"}
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}
         if($mode -eq "Host" -and ($log -notmatch 'HOST SAW CLIENT PICKUP' -or $log -notmatch 'HOST SAW CLIENT DROP')){throw "Host did not see both item transitions"}
     }
-    if($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
+    if($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
 } finally {
     foreach($player in $players){if(!$player.HasExited){$player.Kill()}}
 }

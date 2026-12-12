@@ -42,6 +42,7 @@ public partial class Funeral
     void FreeOptions(){
         if(pipeline){pipeline.shadowDistance=originalShadow;pipeline.renderScale=originalScale;}
         foreach(var p in palettes)if(p)Destroy(p);
+        ReleasePrint();
         if(face)Destroy(face);
         if(book)Destroy(book);
     }
@@ -68,7 +69,7 @@ public partial class Funeral
     }
     void OptionsPanel(){
         float x=width-500;
-        RectFill(x,42,462,636,Ink); RectFill(x,42,462,3,Brass);
+        Panel(x,42,462,636);
         x+=23;
         Text(x,59,300,48,"Settings",32,Chalk,false,true);
         if(Button(x+308,64,107,"Close"))policies=false;
@@ -77,7 +78,20 @@ public partial class Funeral
             float y=191+line*62;
             Text(x,y,207,36,label,16,Dim);
             Text(x+332,y,82,36,value.ToString("0.##"),16,Teal,true);
-            return GUI.HorizontalSlider(new Rect(x+172,y+11,156,22),value,min,max);
+            var track=new Rect(x+172,y+6,156,24);
+            var e=Event.current;
+            int id=GUIUtility.GetControlID(27100+line,FocusType.Passive,track);
+            bool over=track.Contains(e.mousePosition);
+            if(e.type==EventType.MouseDown && over){GUIUtility.hotControl=id;NightAudio.Play("select");e.Use();}
+            if(GUIUtility.hotControl==id){
+                value=Mathf.Lerp(min,max,Mathf.Clamp01((e.mousePosition.x-track.x)/track.width));
+                if(e.type==EventType.MouseUp){GUIUtility.hotControl=0;e.Use();}
+            }
+            float f=Mathf.InverseLerp(min,max,value);
+            RectFill(track.x,track.center.y,track.width,2,Fade(Dim,.36f));
+            RectFill(track.x,track.center.y,track.width*f,2,Brass);
+            Glyph("diamond",track.x+track.width*f,track.center.y,over?19:16,Chalk);
+            return value;
         }
         bool Option(int row,string label,string value){
             float y=187+row*62;
@@ -111,7 +125,7 @@ public partial class Funeral
     }
     void GuidePanel(){
         float x=width-508;
-        RectFill(x,42,470,636,Ink);RectFill(x,42,470,3,Brass);
+        Panel(x,42,470,636);
         Text(x+23,60,350,44,"Your first night",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close"))guide=false;
         string[] headings={"Find the missing clients","Bring them home","Read the signs","Lay them to rest","Work together"};
@@ -119,50 +133,81 @@ public partial class Funeral
             "Aim and click to cast. Q stuns a runaway. L shows\ntracks. Press M for your village map and Tab for orders.",
             $"Match the letter on the coffin. Press {Interact} to place and\nagain to lock. Use {CarryKey} to lift, help another carrier or drop.",
             $"Stage the coffin with {Interact}. The reader calls the order. Aim\nat the altar or bell and use {Interact}, or press the sign numbers.",
-            $"Take the blessed coffin to its matching plot. Hold {Interact}\nto dig, lower it and fill the grave. Repeat three times.",
-            "Enter opens chat. V pings. R distracts the guests.\nUse 1–4 to switch gear, G to leave a spare, B to collect."
+            $"Take the blessed coffin to its matching plot. Hold {Interact}\nto dig, lower and cover. R distracts the guests.",
+            "T changes view. Z waves. C plays dead. Two players\ncan dance with X near B to distract the guests."
         };
         for(int j=0;j<5;j++){
             Text(x+23,127+j*101,426,30,(j+1)+"   "+headings[j],18,Brass);
             Text(x+23,160+j*101,426,52,hints[j],15,Chalk);
         }
     }
-    void VillageMap(){
-        float x=width/2-270;
-        RectFill(x-10,55,560,608,Ink);
-        Text(x,65,535,40,"RIVERHILL     /     NORTH ↑     /     M to close",16,Brass,true);
-        float X(float a)=>x+270+a*5.07f;
-        float Y(float a)=>377-a*5.07f;
-        for(int i=-4;i<5;i++){
-            RectFill(X(10*i),Y(49),1,495,Glass);
-            RectFill(X(-49),Y(10*i),495,1,Glass);
+    RenderTexture mapTexture;
+    Camera planner;
+    int mapStart;
+    void MapCamera(){
+        if(Application.isBatchMode)return;
+        if(!mapOpen){if(planner)planner.enabled=false;return;}
+        if(!planner){
+            planner=new GameObject("Village survey").AddComponent<Camera>();
+            planner.orthographic=true;planner.aspect=1;planner.orthographicSize=49;
+            planner.transform.SetPositionAndRotation(Vector3.up*30,Quaternion.Euler(90,0,0));
+            planner.nearClipPlane=1;planner.farClipPlane=38;
+            planner.backgroundColor=new Color(.053f,.086f,.106f);planner.clearFlags=CameraClearFlags.SolidColor;
+            mapTexture=new RenderTexture(1024,1024,24);
+            planner.targetTexture=mapTexture;
         }
-        foreach(float z in new[]{-10.5f,0,10.5f})RectFill(X(-43),Y(z),436,3,Dim);
-        foreach(float a in new[]{-12,12})RectFill(X(a),Y(41),3,158,Dim);
-        RectFill(X(0),Y(10),3,285,Dim);
-        void Dot(Vector3 point,string label,Color color,float offset=0){
-            float a=X(point.x),b=Y(point.z);
-            RectFill(a-4,b-4,8,8,color);
-            if(label.Length>0){
-                float y=b-24+offset;
-                float w=label.Length*7+9;
-                var r=new Rect(a-w/2,y,w,19);
-                for(int j=0;j<6 && labels.Any(o=>r.Overlaps(o));j++)
-                    r.y+=offset>0?19:-19;
-                labels.Add(r); RectFill(r.x,r.y,r.width,r.height,Ink);
-                Text(r.x-5,r.y,r.width+10,19,label,13,color,true);
-            }
+        planner.enabled=Time.frameCount-mapStart<3;
+    }
+    void VillageMap(){
+        float x=width/2-477;
+        RectFill(0,top,width,screenH,Fade(Ink,.845f));
+        Panel(x,46,954,628);
+        float u=x+25;
+        Stamp(mapTexture,u,71,578,578,Color.white);
+        RectFill(u,71,578,578,Fade(Ink,.23f));
+        Outline(u-1,70,580,580,Rule);
+        void Dot(Vector3 point,string label,Color col,int offset=0){
+            float a=u+289+point.x*5.898f,b=360-point.z*5.898f;
+            var r=new Rect(a-11,b-11+offset,22,22);
+            for(int k=0;k<6 && labels.Any(o=>r.Overlaps(o));k++)r.y+=offset>0?23:-23;
+            labels.Add(r);
+            RectFill(r.x,r.y,r.width,r.height,Ink);Outline(r.x,r.y,r.width,r.height,Fade(col,.77f));
+            Text(r.x,r.y-1,r.width,23,label,14,col,true);
         }
         labels.Clear();
-        for(int j=0;j<stops.Length;j++)Dot(stops[j],places[j],j==S.errand?Teal:Dim,j==1 || j==3?28:0);
-        Dot(stage,"Chapel",Brass);
         for(int i=0;i<3;i++){
             if(S.Has(i,Shift.Buried))continue;
-            Dot(Plot(i),((char)('A'+i)).ToString(),Teal);
-            Dot(boxes[i].transform.position,((char)('A'+i)).ToString(),Brass,28);
-            if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)Dot(Bones(i),((char)('A'+i)).ToString(),Red);
+            string letter=((char)('A'+i)).ToString();
+            Dot(Plot(i),letter,Teal);
+            Dot(boxes[i].transform.position,letter,Brass,0);
+            if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)Dot(Bones(i),letter,Red);
         }
-        for(int i=0;i<4;i++)if(Seat(i))Dot(Seat(i).transform.position,Seat(i)==Local?"YOU":Worker(i),Chalk);
-        Text(x,626,540,26,"Mint   Graves & supplies     /     Gold   Coffins     /     Red   Runaways",14,Chalk,true);
+        for(int j=0;j<stops.Length;j++)Dot(stops[j],(j+1).ToString(),j==S.errand?Teal:Chalk);
+        for(int i=0;i<4;i++){
+            var player=Seat(i);if(!player)continue;
+            Vector3 p=player.transform.position;
+            float a=u+289+p.x*5.898f,b=360-p.z*5.898f;
+            Color ink=player==Local?Chalk:new Color(.46f,.78f,1f);
+            Stamp(bloom,a-23,b-23,46,46,Fade(ink,.58f));
+            Glyph("pin",a,b-11,25,ink);
+            if(player==Local)Text(a-27,b+3,54,23,"YOU",13,Chalk,true);
+        }
+        float d=x+638;
+        Text(d,84,280,57,"Riverhill",43,Chalk,false,true);
+        Text(d,142,280,28,"N O R T H    ↑     /     1 0 0    M",13,Brass);
+        Divider(d,187,281,Rule);
+        for(int j=0;j<stops.Length;j++){
+            var colour=j==S.errand?Teal:Chalk;
+            float y=202+31*j;
+            Text(d,y,28,29,(j+1).ToString(),15,Brass);
+            Text(d+32,y,178,29,places[j],16,colour);
+            if(j==S.errand)Text(d+196,y,94,29,"Supply",15,Teal);
+        }
+        RectFill(d,495,280,1,Rule);
+        Text(d,511,100,27,"Graves",16,Teal);
+        Text(d+85,511,98,27,"Coffins",16,Brass);
+        Text(d+171,511,111,27,"Runaways",16,Red);
+        Text(d,549,293,44,"The active supply stop replenishes water\nand calms the guests.",15,Dim);
+        Text(d,604,282,33,"M    Close map",17,Brass);
     }
 }

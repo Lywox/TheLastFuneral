@@ -41,7 +41,7 @@ public partial class Funeral
         dolly.transform.position=from;dolly.transform.LookAt(to);
     }
     void StoryText(){
-        RectFill(0,0,width,58,Color.black);RectFill(0,639,width,81,Color.black);
+        RectFill(0,top,width,58-top,Color.black);RectFill(0,639,width,81-top,Color.black);
         string title=Intro?"R I V E R H I L L      /      0 0 : 0 0":S.phase==Shift.Won?"S U N R I S E":"F I N A L    N O T I C E";
         Text(0,5,width,48,title,15,Brass,true);
         string line=Intro?(Opening<1.8f?"Your first shift.":Opening<3.25f?"Three funerals.":"Unfortunately, all three clients have left."):

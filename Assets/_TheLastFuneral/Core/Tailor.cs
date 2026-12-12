@@ -25,30 +25,6 @@ public partial class Funeral
         int shift=seat*2;
         colours.Value=(colours.Value&~(3<<shift))|(choice<<shift);
     }
-    void Tailor(int mine,float x){
-        if(Ready(mine) || departure.Value>0){
-            Text(x,97,238,37,clothNames[Look(mine)]+"    /    $"+savings,15,Dim,true);return;
-        }
-        if(Button(x,90,233,"Coat   "+clothNames[look]+"    /    $"+savings+"    ›")){
-            int option=quote>0?0:(look+1)%4;
-            if((owned&(1<<option))==0){
-                if(savings<costs[option]){
-                    Say(clothNames[option]+" costs $"+costs[option]+". Back to original.");
-                    option=0;
-                }else{quote=option;return;}
-            }
-            quote=0;SelectOutfit(option);
-        }
-        if(quote>0){
-            if(Button(x,38,233,"Buy "+clothNames[quote]+" for $"+costs[quote]+"?",true)){
-                if(savings>=costs[quote] && (owned&(1<<quote))==0){
-                    savings-=costs[quote];owned|=1<<quote; SelectOutfit(quote);
-                }
-                quote=0;
-            }
-        }
-    }
-    int quote;
     void SelectOutfit(int option){
         look=option; DressRpc(look);
 #if !PARISH_QA

@@ -34,7 +34,7 @@ public partial class Funeral : NetworkBehaviour
     bool connecting,leaving,paused,muted;
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
-    public static bool BlockInput => Instance && (Instance.paused || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
+    public static bool BlockInput => Instance && (Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
     public float SpeedFactor {
         get {
             if(!Local) return .52f;
@@ -62,7 +62,9 @@ public partial class Funeral : NetworkBehaviour
     public override void OnDestroy() {
         if(net) {net.OnClientStopped-=Stopped; net.OnTransportFailure-=Failed;}
         Shader.SetGlobalFloat("_ParishMist",0);
-        DisposeCast(); FreeRoutes(); FreeOptions();
+        if(planner){planner.targetTexture=null;Destroy(planner.gameObject);}
+        if(mapTexture){mapTexture.Release();Destroy(mapTexture);}
+        DisposeCast(); FreeRoutes(); FreeOptions(); FreeWeather();
         if(Instance==this) Instance=null;
         base.OnDestroy();
     }
@@ -71,11 +73,13 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=4; // Reject clients with the old Shift layout before scene sync.
+        net.NetworkConfig.ProtocolVersion=5; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
         var args=Environment.GetCommandLineArgs();
+        port=7782;
+        if(Array.IndexOf(args,"-encore")>=0)port=7789;
         if(Array.IndexOf(args,"-tour")>=0)port=7788;
         if(Array.IndexOf(args,"-parishShots")>=0)port=7787;
         if(Array.IndexOf(args,"-three")>=0) port=7783;
@@ -106,7 +110,8 @@ public partial class Funeral : NetworkBehaviour
     public override void OnNetworkDespawn() { state.OnValueChanged-=Changed; }
     void Changed(Shift prev,Shift now) {
         if(now.phase==prev.phase && now.round==prev.round) return;
-        paused=typing=mapOpen=policies=false;
+        paused=typing=mapOpen=policies=confirmLeave=wardrobe=invite=false;
+        ClearActs();
         if(now.phase==Shift.Won || now.phase==Shift.Exposed || now.phase==Shift.Expired)FinishBook(now);
         if(now.phase==Shift.Active){
             SyncGraves(now); bookOrder=-1;
@@ -304,9 +309,10 @@ public partial class Funeral : NetworkBehaviour
     void Update() {
         if(leaving) return;
         if(connecting && !Local && Time.realtimeSinceStartup-connectAt>18) {Failed();return;}
-        if(!IsSpawned) { MenuView(); NightAudio.UpdateMix("waltz",foyer.transform.position,false); return; }
+        if(!IsSpawned) { MenuView(); NightAudio.UpdateMix("foyer",foyer.transform.position,S.phase==Shift.Waiting && IsSpawned); return; }
+        if(concierge && concierge.activeSelf){concierge.SetActive(false);flame.enabled=false;}
         ShowCast(S.phase==Shift.Waiting);
-        if(S.phase==Shift.Waiting){ LobbyTick(); NightAudio.UpdateMix("waltz",foyer.transform.position,false); return; }
+        if(S.phase==Shift.Waiting){ PerformKeys(); LobbyTick(); NightAudio.UpdateMix("foyer",foyer.transform.position,S.phase==Shift.Waiting && IsSpawned); return; }
         if(Intro && Local && Keyboard.current?.spaceKey.wasPressedThisFrame==true) SkipRpc();
         if(IsServer && S.phase==Shift.Active && !Intro) {
             for(int i=0;i<3;i++) {
@@ -323,7 +329,7 @@ public partial class Funeral : NetworkBehaviour
             }
         }
         if(!Local || Slot(Local)<0) return;
-        UpdateView(); SceneBeat(); Ambient();
+        UpdateView(); SceneBeat(); Ambient(); MapCamera();
         if(Intro)return;
         if(S.phase==Shift.Active){
             var p=Local.transform.position;
@@ -341,9 +347,15 @@ public partial class Funeral : NetworkBehaviour
             return;
         }
         if(k.enterKey.wasPressedThisFrame && !paused){typing=true;return;}
+        if(k.escapeKey.wasPressedThisFrame && confirmLeave){confirmLeave=false;return;}
         if(k.escapeKey.wasPressedThisFrame && mapOpen){mapOpen=false;return;}
         if(k.escapeKey.wasPressedThisFrame) Pause(!paused);
-        if(paused) return;
+        if(paused)return;
+        if(k.mKey.wasPressedThisFrame){
+            mapOpen=!mapOpen;mapStart=Time.frameCount;NightAudio.Play("paper");
+        }
+        if(mapOpen)return;
+        PerformKeys();
         if(k[Interact].wasPressedThisFrame && Target(Local,false).Item1==""){
             int bone=S.Carry(Slot(Local));
             if(bone>=0) Say("Bring "+names[bone]+" closer to its own coffin.");
@@ -353,7 +365,7 @@ public partial class Funeral : NetworkBehaviour
             UseRpc(0); digAt=Time.time+.19f;
         }
         if(Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame) {swingUntil=Time.time+.48f; UseRpc(9);}
-        if(k.mKey.wasPressedThisFrame)mapOpen=!mapOpen;
+
         if(k.gKey.wasPressedThisFrame) GearRpc(-1);
         if(k.bKey.wasPressedThisFrame)GearRpc(4);
         if(S.platform==0 || Distance(Local.transform.position,stage)>6){

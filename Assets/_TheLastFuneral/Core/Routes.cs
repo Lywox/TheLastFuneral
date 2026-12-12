@@ -108,7 +108,7 @@ public partial class Funeral
             Vector3 threat=p;
             for(int j=0;j<4;j++){
                 var actor=Seat(j);
-                if(!actor)continue;
+                if(!actor || Act(j)==3)continue;
                 var t=actor.transform.position;
                 float d=Distance(t,p);
                 if(d<near && Clear(p,t)){near=d;threat=t;}
