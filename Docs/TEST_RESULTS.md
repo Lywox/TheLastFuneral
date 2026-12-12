@@ -1,3 +1,11 @@
+## Driving · 0.13.0
+
+Windows tests on one PC with Unity 6000.3.5f2. The previous assisted path is now a navigation aid. `-driveBuild` writes Builds/Drive for ParishBuild.Build and Builds/WheelsQA for ParishBuild.Check.
+
+The first pass hit a cemetery plinth on the Hazel return. Rebuilt the junctions in Blender, moved their markers and verified all 16 directed legs. The drive fixture exercises throttle, braking, reverse with steering, a real chapel collider, backing away from a wall, changing direction and parking. The player tests drove by scripted keys with assisted positioning for the on-foot setup. One solo service and a four-process loopback service each finished the outbound and loaded drives, burial, receipt and return to lobby. The driver was a guest on the four-process check. The scaled map marker was corrected after reviewing the captured frame. No human steering evaluation or physical LAN run yet.
+
+Archive SHA-256 `4ce9667e114e20c7b7ccd7220805ec301c8c0c536a3d3b3918d1f5a19e418d74`.
+
 ## House Calls · 0.12.0 · 13 December 2026
 
 Tested on one Windows PC using Unity 6000.3.5f2. Automation drove these runs. The test clock is accelerated for solo, so the times do not measure a human shift. The previous checks below are historical.

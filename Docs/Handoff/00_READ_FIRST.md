@@ -1,3 +1,7 @@
+## Driving · 0.13.0 · 13 December 2026
+
+Use `codex/house-calls`, protocol 13. The host now integrates steering, braking, reverse and collisions in 20 ms steps. The route is optional guidance. Stop inside the destination ring. Build with `-driveBuild` and `ParishBuild.Build` or `ParishBuild.Check`. [Controls](../OYNA.md) · [Verification](../TEST_RESULTS.md)
+
 ## House Calls · 13 December 2026
 
 Start with the two incoming calls. Host a new shift solo or with friends. Every three burials settles a rental bill. Play continues into a new night.

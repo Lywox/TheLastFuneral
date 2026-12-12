@@ -1,15 +1,14 @@
 using UnityEngine;
 public partial class Funeral {
     void TickCalls(){
-        if(!OnDuty || !IsServer || Run.Desk)return;
+        if(!OnDuty || !IsServer || Run.Desk || Run.Trip)return;
         float dt=Time.time-callSim;
         if(dt<.033f)return;
         callSim=Time.time;dt=Mathf.Min(dt,.105f);
         var c=Run;
         c.clock+=dt;c.span+=dt;
         c.hold=Mathf.Max(0,c.hold-dt);c.guard=Mathf.Max(0,c.guard-dt);c.penalty=Mathf.Max(0,c.penalty-dt);
-        if(c.Trip)RideToClient(ref c,dt);
-        else if(c.step==Duty.Catch)RestlessClient(ref c,dt);
+        if(c.step==Duty.Catch)RestlessClient(ref c,dt);
         else if(c.Haul)WheelCot(ref c,dt);
         else if(c.step==Duty.Dig || c.step==Duty.Fill){
             for(int i=0;i<4;i++){
@@ -23,45 +22,6 @@ public partial class Funeral {
             }
         }
         slip.Value=c;
-    }
-    static float WarningAt(CallSheet c)=>c.offer.Miles*(1-(c.roadHits+1f)/(2+c.offer.risk+(c.offer.rule==2?1:0)));
-    static bool BendAhead(CallSheet c)=>Mathf.Min(Mathf.Abs(c.miles-c.offer.Bend),Mathf.Abs(c.miles-c.offer.Bend-Mathf.Abs(c.offer.Lane)))<3.5f;
-    void RideToClient(ref CallSheet c,float dt){
-        for(int i=0;i<4;i++)if(c.Riding(i) && !Seat(i))c.riders&=~(1<<i);
-        if(!c.Riding(c.driver)){
-            c.driver=-1;gasUntil=0;
-            for(int i=0;i<4;i++)if(c.Riding(i)){c.driver=i;break;}
-        }
-        bool loaded=c.step==Duty.Back,live=gasUntil>=Time.time && c.driver>=0;
-        bool skilled=c.driver>=0 && Role(c.driver)==1;
-        int steer=live?turnInput:0;
-        c.speed=Mathf.MoveTowards(c.speed,live && throttle>0 && !brake?6.8f:0,dt*(!live || brake?13:throttle<=0?7:3.4f));
-        c.offset=Mathf.MoveTowards(c.offset,steer*.53f,dt*1.28f);
-        c.miles=Mathf.Clamp(c.miles+(loaded?-1:1)*dt*c.speed,0,c.offer.Miles);
-        if(loaded){
-            if(c.timeLeft>0){
-                c.timeLeft-=dt;
-                if(steer==c.Signal && Mathf.Abs(c.offset)>.36f || brake && live && c.speed<2){
-                    c.roadHits++;c.timeLeft=0;CallCueRpc("lock",c.driver);
-                }else if(c.timeLeft<=0){
-                    c.roadHits++;c.noise+=c.offer.rule==2?52:42;ErrorFee(ref c,11);
-                }
-            }else if(c.miles<=WarningAt(c) && WarningAt(c)>0 && c.speed>1){
-                c.timeLeft=1.13f+(c.kit==1?.4f:0);CallCueRpc("rattle",c.driver);
-            }
-            if(c.speed>4.8f && BendAhead(c))c.noise+=dt*(skilled?11:18)*(c.kit==0?.68f:1);
-            if(c.speed<2)c.noise=Mathf.Max(0,c.noise-dt*6);
-            if(c.noise>=100){
-                c.spill++;c.noise=c.guard=c.lure=0;c.offset=0;
-                c.patient=c.Car;
-                Change(ref c,Duty.Catch);ErrorFee(ref c,24);return;
-            }
-        }
-        if(loaded?c.miles<=0:c.miles>=c.offer.Miles){
-            c.offset=0;
-            if(loaded){c.cot=c.Tail;c.axis=Vector3.forward;}
-            Change(ref c,loaded?Duty.Chapel:Duty.Find);CallCueRpc("bell",-1);
-        }
     }
     static Vector3 Wander(CallSheet c){
         float phase=c.clock*(1.32f+.13f*c.offer.risk)*(c.offer.rule==4?1.34f:1);

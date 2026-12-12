@@ -9,7 +9,7 @@ public partial class Funeral {
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         yield return null;yield return Proof("HouseMenu");Connect(true);
         yield return ExpectPact(()=>Local && Slot(Local)==0,"solo connection");
-        yield return new WaitForSeconds(1.2f);yield return Proof("HouseLobby");Begin();
+        yield return new WaitForSeconds(1.2f);yield return Proof("HouseLobby");CheckDrive();Begin();
         yield return CallsTest(0,1);
     }
     IEnumerator Proof(string frame){
@@ -17,26 +17,85 @@ public partial class Funeral {
         yield return new WaitForSeconds(.25f);NightShot(frame);
         yield return new WaitForSeconds(.28f);
     }
+    // Steer with the same buttons a human has. No transform or arrival writes.
+    static void Pilot(CallSheet c,out int pedal,out int steering,out bool braking){
+        float dist=Distance(c.Car,c.Parking);
+        Vector3 aim=HearseDrive.Ahead(c,4.12f)-c.Car;
+        float turn=Mathf.DeltaAngle(c.yaw,HearseDrive.Bearing(aim))-c.helm*.19f;
+        steering=turn>4?1:turn< -4?-1:0;
+        braking=dist<1.75f+c.speed*c.speed/27;
+        pedal=braking || c.speed>4.15f?0:1;
+    }
+    void CheckDrive(){
+        var c=new CallSheet{step=Duty.Out,yaw=90};
+        for(int j=0;j<50;j++)HearseDrive.Integrate(ref c,1,0,false,.02f);
+        if(c.speed<3 || c.Car.x<1)throw new Exception("Throttle");
+        for(int j=0;j<28;j++)HearseDrive.Integrate(ref c,0,0,true,.02f);
+        if(c.speed!=0)throw new Exception("Braking");
+        for(int j=0;j<43;j++)HearseDrive.Integrate(ref c,-1,1,false,.02f);
+        if(c.speed>=-1 || c.yaw>=89)throw new Exception("Reverse lock");
+        c=new CallSheet{step=Duty.Out,point=new Vector3(4,0,5)};
+        bool hit=false;
+        for(int j=0;j<145;j++)if(HearseDrive.Integrate(ref c,1,0,false,.02f)>0){hit=true;break;}
+        if(!hit || c.point.z>=12 || c.speed!=0)throw new Exception("Chapel wall collision "+c.Car);
+        float stopZ=c.Car.z;
+        for(int j=0;j<55;j++)HearseDrive.Integrate(ref c,-1,0,false,.02f);
+        if(c.Car.z>stopZ-.5f)throw new Exception("Reverse from wall");
+        Debug.Log("QA STEER BRAKE REVERSE COLLISION PASS");
+        for(int h=0;h<8;h++){
+            c=new CallSheet{offer=new Dispatch.Offer{home=h},step=Duty.Out,yaw=h<4?270:90};
+            foreach(var leg in new[]{Duty.Out,Duty.Back}){
+                c.step=leg;
+                if(leg==Duty.Back && !HearseDrive.Straighten(ref c))throw new Exception("Turnaround "+h);
+                for(int j=0;j<600 && (!c.InBay || c.speed>.1f);j++){
+                    Pilot(c,out int gas,out int steer,out bool brakeNow);
+                    for(int n=0;n<3;n++)HearseDrive.Integrate(ref c,gas,steer,brakeNow,.02f);
+                }
+                if(!c.InBay || c.speed>.1f)throw new Exception($"Route {h} {leg} stalled at {c.Car} yaw {c.yaw}");
+            }
+        }
+        Debug.Log("QA ALL 16 LEGS PASS");
+    }
     IEnumerator RoadTrial(int seat,int crew,Duty section){
-        yield return ExpectPact(()=>Run.step==section,"boarding "+section,60);
-        yield return Visit(Run.Car+Vector3.back*1.95f+Vector3.right*(seat-1));
+        yield return ExpectPact(()=>Run.step==section,"boarding "+section,70);
+        yield return Visit(ExitPoint(Run.Car,Vector3.Cross(Vector3.up,Run.Facing),Run.Facing,seat%2==0?-1:1,seat)-Vector3.up*1.1f);
         yield return Tap(Key.E,.36f);
         yield return ExpectPact(()=>Run.Riding(seat),"board "+seat);
         yield return ExpectPact(()=>Run.riders==(1<<crew)-1,"all passengers");
         if(seat==0)Debug.Log("QA ALL ABOARD "+Run.riders);
         yield return new WaitForSeconds(.56f);
-        float deadline=Time.time+29;
-        bool shot=false;
+        if(section==Duty.Back && Run.driver==seat){
+            int old=Run.realign;
+            Keys(Key.R);yield return ExpectPact(()=>Run.realign!=old,"turn around",5);Keys();
+            yield return new WaitForSeconds(.18f);
+        }
+        float deadline=Time.time+43,nextInfo=0;
+        bool shot=false,corner=false;
         while(Run.step==section && Time.time<deadline){
-            if(Run.driver==seat)Keys(Key.W);
+            if(Run.driver==seat){
+                Pilot(Run,out int gas,out int steer,out bool brakeNow);
+                if(brakeNow)Keys(Key.Space);
+                else if(steer==0){if(gas==1)Keys(Key.W);else Keys();}
+                else if(gas==1)Keys(Key.W,steer==1?Key.D:Key.A);
+                else Keys(steer==1?Key.D:Key.A);
+                if(Time.time>=nextInfo){
+                    Debug.Log($"QA WHEEL {Run.step} at={Run.Car} yaw={Run.yaw:0.0} gas={gas} steer={steer} speed={Run.speed:0.0}");
+                    nextInfo=Time.time+1;
+                }
+            }
             if(Run.timeLeft>0 && (seat==2 || crew==1))RequestCall(OrderKey.Special);
             if(seat==0 && Run.clock>4 && !shot && Run.serial==1){
                 NightShot(section==Duty.Out?"Outbound":"Load");shot=true;
             }
+            if(seat==0 && Mathf.Abs(Run.helm)>31 && !corner && Run.serial==1){
+                NightShot(section==Duty.Out?"Bend":"ReturnBend");corner=true;
+            }
             yield return null;
         }
         Keys();
-        if(Run.step==section)throw new Exception("Stalled on route "+Run.miles);
+        if(Run.step==section)throw new Exception("Stalled on route "+Run.Car);
+        if(Run.step!=(section==Duty.Out?Duty.Find:Duty.Chapel))throw new Exception("Unexpected arrival "+Run.step);
+        Debug.Log("QA PARK PASS "+section+" at "+Run.Car);
         yield return new WaitForSeconds(.32f);
     }
     IEnumerator PushTrial(Duty job){
@@ -72,7 +131,7 @@ public partial class Funeral {
     }
     IEnumerator CallsTest(int seat,int crew){
         bool solo=crew==1;
-        if(solo)Time.timeScale=Application.isBatchMode?4:2;
+        if(solo)Time.timeScale=Application.isBatchMode?3:1.5f;
         yield return new WaitForSeconds(1.2f);
         for(int call=1;call<=(solo && Array.IndexOf(Environment.GetCommandLineArgs(),"-callsQuick")<0?6:1);call++){
             if(seat==0){

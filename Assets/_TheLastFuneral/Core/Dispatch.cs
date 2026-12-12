@@ -78,7 +78,7 @@ public struct CallSheet : INetworkSerializeByMemcpy {
     public Duty step;
     public int seed,serial,lastHome,lastKind,lastPlot,kit,cash,night,damage,paid,completed,perfect,profit;
     public int heirloom,driver,riders,lead,mate,beat,lastHand,head,foot,slips,roadHits,warnings,rescues,spill;
-    public float clock,work,miles,speed,offset,lean,hold,lure,guard,noise,timeLeft,penalty,span;
+    public float clock,work,speed,lean,hold,lure,guard,noise,timeLeft,penalty,span;
     public Vector3 patient,cot,axis;
     public Dispatch.Offer Choice(int pick)=>Dispatch.Deal(seed,serial,pick,lastHome,lastKind,lastPlot);
     public bool Trip=>step==Duty.Out || step==Duty.Back;
@@ -86,17 +86,17 @@ public struct CallSheet : INetworkSerializeByMemcpy {
     public bool Riding(int i)=>i>=0 && (riders&(1<<i))!=0;
     public bool Carrying(int i)=>i>=0 && Haul && (lead==i || mate==i);
     public bool Desk=>step==Duty.Phone || step==Duty.Receipt;
-    public Vector3 Facing{
-        get{
-            var v=(offer.Road(Mathf.Min(offer.Miles,miles+2.7f))-offer.Road(Mathf.Max(0,miles-2.7f))).normalized;
-            return step==Duty.Out || step>=Duty.Find && step<=Duty.Strap && spill==0?v:-v;
-        }
-    }
-    public Vector3 Car=>offer.Road(miles)+Vector3.Cross(Vector3.up,Facing)*offset;
+    public Vector3 point;
+    public float yaw,helm,travel,runDistance,park,tow,impact;
+    public int tailLights,realign;
+    public Vector3 Facing=>HearseDrive.Heading(yaw);
+    public Vector3 Car=>point;
+    public Vector3 Parking=>step==Duty.Out?offer.Road(offer.Miles):Vector3.zero;
+    public bool InBay=>(Car-Parking).sqrMagnitude<=HearseDrive.Bay*HearseDrive.Bay;
+    public bool HardTurn=>Mathf.Abs(speed)>5 && Mathf.Abs(helm)>17;
     public Vector3 Tail=>Car-Facing*1.44f;
     public int Stars=>Mathf.Max(1,3-damage/30);
     public float Needle=>Mathf.PingPong(clock*(.58f+.065f*offer.risk),1);
     public bool OnBeat=>offer.Wish!=Dispatch.Finale.Pulse || hold>0 || Mathf.Abs(Needle-.5f)<.253f;
     public bool Green=>Mathf.Abs(Needle-.5f)<(kit==1?.28f:.185f);
-    public int Signal=>((offer.pattern>>(2*roadHits))&1)==0?-1:1;
 }

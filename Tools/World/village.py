@@ -33,7 +33,7 @@ def sign(label,x,y,z,width,front=True):
 
 def paving(x,z,w,d):
     # The second level of the road sits above the first at junctions, preventing z fighting.
-    rise=.012 if w>d else 0
+    rise=.012 if w>d else (.009 if w>4.3 else 0)
     if w>70:rise=.018
     if x==0 and z==25.9:rise=.003
     block("746e67",(x,.006+rise,z),(w,.021,d))
@@ -55,6 +55,13 @@ for s in (-1,1):
     for x in (12,22,39):
         paving(s*x,-4.5 if x!=12 else -11,2.68,16 if x!=12 else 12)
         paving(s*x,17 if x!=12 else 24,2.68,17 if x!=12 else 27)
+    # Coach routes, including the missing north approach links. Preserve village RNG.
+    before=rnd.getstate()
+    paving(s*22,4.1,4.36,8.6)
+    paving(s*22,-5.6,4.36,10.5)
+    paving(s*22,17.1,4.36,13)
+    paving(s*26,23.6,12,4.22)
+    rnd.setstate(before)
     for z in (-8,2.28,12.72):
         lantern(s*18,z)
     for z in (-12.6,2.43,8,22.4):
@@ -252,10 +259,10 @@ for s in (-1,1):
     sign("MAUSOLEUM" if s==1 else "EVERMORE",x,3.62,12.44,3.86)
     window(x,1,18.79,.76,1.41)
     lights.append((x,1.85,17.5))
-    for lane in (19,25,29,33):
+    for lane in (17.85,26.45,29,33):
         for j in (-2,-1,1,2):
-            x=lane*s+u(-.25,.25)
-            z=j*3.65+u(-.42,.42)
+            x=lane*s+u(-.14,.14)
+            z=(j*3.65+u(-.42,.42)) if lane>=29 else ((4.29 if abs(j)==1 else 6.33)*(1 if j>0 else -1)+u(-.09,.09))
             h=u(.78,1.26)
             solid("73777a",(x,.14,z),(1.3,.28,.74))
             if rnd.random()>.32:

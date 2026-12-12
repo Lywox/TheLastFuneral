@@ -3,6 +3,11 @@ public partial class Funeral {
     GameObject keepsakeLetter,callRoot,coach,stretcher,pall,organ,restless,mirror,cutaway,covered,dirt,uniformCap,showPiece;
     readonly GameObject[] treasures=new GameObject[8],ties=new GameObject[2],ropes=new GameObject[2],lamps=new GameObject[3];
     Vector3 ridePos,rideDir=Vector3.right;
+    int observedTurn=-1;
+    float wheelTravel,steerAngle;
+    int lastSeat;
+    readonly GameObject[] stopLamp=new GameObject[2],reverseLamp=new GameObject[2];
+    GameObject bayMark;
     bool wasRiding,atDesk;
     BoxCollider graveEdge;
     Vector3 loadingStart;
@@ -38,6 +43,20 @@ public partial class Funeral {
         callRoot=Group("Riverhill dispatch",null);
         var root=callRoot.transform;
         coach=NightModels.Spawn("Coach",root);
+        var stopRed=JobColour(new Color(1,.072f,.025f));
+        var reverseWhite=JobColour(new Color(1,.96f,.8f));
+        for(int i=0;i<2;i++){
+            float side=i==0?-1:1;
+            stopLamp[i]=Piece(coach.transform,new Vector3(-2.58f,.582f,.79f*side),new Vector3(.064f,.099f,.29f),stopRed);
+            reverseLamp[i]=Piece(coach.transform,new Vector3(-2.58f,.582f,.516f*side),new Vector3(.064f,.099f,.155f),reverseWhite);
+        }
+        bayMark=Group("Hearse parking bay",root);
+        var marker=JobColour(Pulp);
+        for(int j=0;j<24;j++){
+            float deg=j*15;
+            var dash=Piece(bayMark.transform,HearseDrive.Heading(deg)*HearseDrive.Bay+Vector3.up*.105f,new Vector3(.54f,.018f,.095f),marker);
+            dash.transform.localRotation=Quaternion.Euler(0,deg,0);
+        }
         keepsakeLetter=NightModels.Spawn("Letter",root);
         Aura(keepsakeLetter,Jade,2.14f).transform.localPosition=Vector3.up*.39f;
         stretcher=NightModels.Spawn("Gurney",root);
@@ -64,6 +83,19 @@ public partial class Funeral {
             ob.SetActive(false);
         }
     }
+    static Vector3 ExitPoint(Vector3 centre,Vector3 right,Vector3 forward,float side,int place){
+        // Test both doors and both ends against the actual walkable space.
+        for(int i=0;i<8;i++){
+            var trial=centre+right*side*(i%2==0?1:-1)*(i<4?1.78f:.68f)+
+                forward*(place<2?1:-1)*(i%4<2?1:-1)*(i<4?.81f:3.24f);
+            if(!Clear(centre,trial))continue;
+            int n=Physics.OverlapCapsuleNonAlloc(trial+Vector3.up*.48f,trial+Vector3.up*1.68f,.39f,overlaps,~0,QueryTriggerInteraction.Ignore);
+            bool open=true;
+            for(int k=0;k<n;k++)if(overlaps[k].GetComponentInParent<Churchyard>()){open=false;break;}
+            if(open)return trial+Vector3.up*1.1f;
+        }
+        return centre+right*side*.53f+forward*(place<2?.84f:-.84f)+Vector3.up*1.1f;
+    }
     void PutInSeat(CallSheet c,int seat){
         bool riding=c.Riding(seat);
         if(!riding && !wasRiding)return;
@@ -73,13 +105,13 @@ public partial class Funeral {
             place=1;
             for(int i=0;i<seat;i++)if(i!=c.driver && c.Riding(i))place++;
         }
+        if(riding)lastSeat=place;
+        else place=lastSeat;
         float side=place%2==0?-1:1;
         var dest=ridePos+rideDir*(place<2?.67f:-1.11f)+right*side*(place<2?.44f:.92f)+Vector3.up*1.54f;
         if(!riding){
             var centre=c.Car;
-            Vector3 step=right*side*1.86f;
-            if(!Clear(centre,centre+step))step=-step;
-            dest=centre+step+rideDir*(place<2?.62f:-.92f)+Vector3.up*1.1f;
+            dest=ExitPoint(centre,right,rideDir,side,place);
         }
         var motor=Local.GetComponent<CharacterController>();
         motor.enabled=false;
@@ -112,10 +144,13 @@ public partial class Funeral {
 #endif
             }
         }
-        float blend=changed?1:1-Mathf.Exp(-14*dt);
+        float blend=changed || observedTurn!=c.realign?1:1-Mathf.Exp(-19*dt);
+        observedTurn=c.realign;
+        wheelTravel=Mathf.Lerp(wheelTravel,c.travel,blend);
+        steerAngle=Mathf.Lerp(steerAngle,c.helm,blend);
         ridePos=Vector3.Lerp(ridePos,c.Car,blend);
         rideDir=Vector3.Slerp(rideDir,c.Facing,blend);
-        PutInSeat(c,mine);FencePlot(c,mine);
+        PutInSeat(c,mine);FencePlot(c,mine);NightAudio.Engine(c.Riding(mine),c.speed);
         if(Application.isBatchMode)return;
         if(!callRoot)BuildProps();
         callRoot.SetActive(true);
@@ -128,7 +163,12 @@ public partial class Funeral {
             loadingStart=restless.transform.position;
             loadingPose=restless.transform.rotation;
         }
-        NightModels.Roll(coach,c.miles,s==Duty.Lift?2.8f:s==Duty.Strap?Mathf.SmoothStep(2.8f,0,(transfer-.6f)*2.5f):s==Duty.Back?c.noise*.012f:0);
+        NightModels.Roll(coach,wheelTravel,s==Duty.Lift?2.8f:s==Duty.Strap?Mathf.SmoothStep(2.8f,0,(transfer-.6f)*2.5f):s==Duty.Back?c.noise*.012f:0,steerAngle);
+        bayMark.SetActive(c.Trip);bayMark.transform.position=c.Parking;
+        for(int j=0;j<2;j++){
+            stopLamp[j].SetActive(c.tailLights==1);
+            reverseLamp[j].SetActive(c.tailLights==2);
+        }
         for(int i=0;i<2;i++)ties[i].SetActive(s==Duty.Back || s==Duty.Strap && c.beat>i);
         keepsakeLetter.SetActive(CanCollect(c));
         keepsakeLetter.transform.SetPositionAndRotation(LetterAt(c)+Vector3.up*(1.16f+.056f*Mathf.Sin(t*3)),Quaternion.Euler(-15,150+45*Mathf.Sin(t*1.54f),0));

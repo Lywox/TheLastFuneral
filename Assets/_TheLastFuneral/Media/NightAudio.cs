@@ -21,6 +21,31 @@ public static class NightAudio
     static int voiceIndex;
     static float crowAt, duckUntil, hoverAfter;
 
+    static AudioSource motor;
+    static AudioClip idle;
+    public static void Engine(bool running,float speed){
+        if(!bus || Application.isBatchMode)return;
+        if(!running){if(motor && motor.isPlaying)motor.Stop();return;}
+        if(!motor){
+            motor=NewSource("Coach engine");
+            // A one-second seamless four-stroke idle with faint drivetrain overtones.
+            const int rate=24000;
+            var pcm=new float[rate];
+            for(int i=0;i<rate;i++){
+                float t=2*Mathf.PI*i/rate;
+                float phase=39*t+.13f*Mathf.Sin(7*t)+.08f*Mathf.Sin(13*t);
+                float pulse=.64f+.17f*Mathf.Sin(19*t)+.1f*Mathf.Sin(11*t);
+                pcm[i]=pulse*(.34f*Mathf.Sin(phase)+.35f*Mathf.Sin(2*phase)+.18f*Mathf.Sin(3*phase+.71f)+.056f*Mathf.Sin(6*phase)+.024f*Mathf.Sin(11*phase));
+            }
+            if(idle)Object.Destroy(idle);
+            idle=AudioClip.Create("Hearse idle",rate,1,rate,false);
+            idle.SetData(pcm,0);motor.clip=idle;motor.loop=true;motor.volume=0;
+        }
+        if(!motor.isPlaying)motor.Play();
+        float load=Mathf.Clamp01(Mathf.Abs(speed)/9);
+        motor.pitch=Mathf.Lerp(motor.pitch,.92f+load*1.13f,1-Mathf.Exp(-7*Time.deltaTime));
+        motor.volume=Mathf.MoveTowards(motor.volume,(.15f+.14f*load)*master*effects,Time.deltaTime*1.4f);
+    }
     public static void Begin()
     {
         if (bus || Application.isBatchMode) return;
@@ -95,6 +120,7 @@ public static class NightAudio
     {
         NightAudio.muted=muted;
         if(!bus)return;
+        if(motor)motor.mute=muted;
         foreach(var source in loops)source.mute=muted;
         foreach(var source in voices)source.mute=muted;
     }

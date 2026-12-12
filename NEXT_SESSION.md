@@ -1,3 +1,7 @@
+## Driving · 0.13.0 · 13 December 2026
+
+Use `codex/house-calls`, protocol 13. The host now integrates steering, braking, reverse and collisions in 20 ms steps. The route is optional guidance. Stop inside the destination ring. Build with `-driveBuild` and `ParishBuild.Build` or `ParishBuild.Check`. [Controls](Docs/OYNA.md) · [Verification](Docs/TEST_RESULTS.md)
+
 ## House Calls · 13 December 2026
 
 Clone with `git clone --branch codex/house-calls https://github.com/Lywox/TheLastFuneral.git`. Start in Unity 6000.3.5f2, protocol 12. Keep guided routes and roster compatibility in mind before changing the coach. The next design check is a normal-speed human shift. Do not enable retired modes.

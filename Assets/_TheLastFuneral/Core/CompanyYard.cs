@@ -42,14 +42,7 @@ public partial class Funeral {
                 help=c.driver<0?"First aboard drives. Let your crew climb in.":"Driver    /    "+Worker(c.driver);
             }else{
                 dest="";
-                bool pilot=mine==c.driver;
-                action=pilot?"W   Drive     A / D   Steer     Space   Brake":s==Duty.Out?"Riding with "+(c.driver<0?"the crew":Worker(c.driver)):"Press Q when the lid rattles.";
-                help=(s==Duty.Out?a.Address:"Chapel square")+"     /     "+Mathf.CeilToInt(s==Duty.Out?a.Miles-c.miles:c.miles)+" m     /     "+Mathf.RoundToInt(c.speed*3.6f)+" km/h"+(c.speed<.25f?"       E   Step out":"");
-                if(s==Duty.Back){
-                    gauge="LID";ratio=c.noise*.01f;
-                    if(BendAhead(c) && c.speed>4.8f)action="Space    Slow down for the bend";
-                    if(c.timeLeft>0){action=Dispatch.Trouble[a.kind]+"!    "+(c.Signal<0?"A   Left":"D   Right")+"    or    Q   Hold lid";tint=Poppy;}
-                }
+                RoadCard(c,mine,ref action,ref help,ref gauge,ref ratio,ref tint);
             }
         }else if(s==Duty.Find){
             goal=Souvenir(c);dest=Dispatch.Object[a.kind];
@@ -117,10 +110,13 @@ public partial class Funeral {
         if(dest.Length>0 && distance>2.95f){
             var dir=Local.transform.InverseTransformDirection(TurnToward(p,goal)-p);
             float angle=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
-            var before=GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle-90,new Vector2(mid,42));
-            Glyph("next",mid,42,24,Pulp);
-            GUI.matrix=before;
+            float rad=angle*Mathf.Deg2Rad;
+            Vector2 arrow=new Vector2(Mathf.Sin(rad),-Mathf.Cos(rad));
+            Vector2 lateral=new Vector2(-arrow.y,arrow.x);
+            for(int j=-8;j<=8;j++){
+                Vector2 v=arrow*(6-1.32f*Mathf.Abs(j))+lateral*j;
+                RectFill(mid+v.x-1,41+v.y,2.8f,2.8f,Pulp);
+            }
             Type(mid-131,61,262,30,dest+"    "+Mathf.CeilToInt(distance)+" m",17,Chalk,true);
             if(MainView){
                 var mark=MainView.WorldToViewportPoint(goal+Vector3.up*(s==Duty.Catch?1.99f:1.59f));

@@ -38,8 +38,9 @@ public partial class Funeral {
     void Change(ref CallSheet c,Duty step){
         c.step=step;c.clock=c.work=c.hold=c.lean=0;c.lead=c.mate=c.lastHand=-1;c.beat=0;
         System.Array.Clear(workUntil,0,4);
-        gasUntil=0;c.speed=0;
-        if(!c.Trip){c.driver=-1;c.riders=0;c.offset=0;}
+        gasUntil=0;lastPedals=-1;c.speed=c.helm=c.park=c.tow=0;c.tailLights=0;
+        if(step==Duty.Out || step==Duty.Back)c.runDistance=0;
+        if(!c.Trip){c.driver=-1;c.riders=0;}
         if(step==Duty.Receipt){
             c.paid=Mathf.Max(35,c.offer.price-c.damage)+(c.damage==0?35:0)+c.rescues*5+c.heirloom*30;
             c.night+=c.paid;c.completed++;if(c.damage==0)c.perfect++;
@@ -77,8 +78,8 @@ public partial class Funeral {
         if(i<0 || i>=4)return;
         var p=actor.transform.position;
         if(action==OrderKey.Drive){
-            if(!c.Trip || c.driver!=i || !c.Riding(i) || input<0 || input>17)return;
-            throttle=input%3-1;turnInput=input/3%3-1;brake=input>=9;gasUntil=Time.time+.38f;return;
+            if(!c.Trip || c.driver!=i || !c.Riding(i) || input<0 || input>35)return;
+            throttle=input%3-1;turnInput=input/3%3-1;brake=input%18>=9;recoveryHeld=input>=18;gasUntil=Time.time+.28f;return;
         }
         if(action==OrderKey.Work){
             if((c.step==Duty.Dig || c.step==Duty.Fill) && Within(p,c.cot))workUntil[i]=Time.time+.24f;
@@ -96,20 +97,20 @@ public partial class Funeral {
                 DealNext(ref c);
             }else if(action==OrderKey.Pack)c.kit=input>=1 && input<=3?input-1:(c.kit+1)%3;
             else if(action==OrderKey.Take || action==OrderKey.Other){
-                c.offer=c.Choice(action==OrderKey.Take?0:1);Change(ref c,Duty.Out);
+                c.offer=c.Choice(action==OrderKey.Take?0:1);c.yaw=c.offer.House.x>0?90:270;Change(ref c,Duty.Out);
             }else return;
             CallCueRpc("paper",i);
         }else if(c.Trip){
             if(c.Riding(i)){
-                if(use && c.speed<.25f){
+                if(use && Mathf.Abs(c.speed)<.25f && !c.InBay){
                     c.riders&=~(1<<i);
-                    if(c.driver==i)c.driver=-1;
+                    if(c.driver==i){c.driver=-1;gasUntil=0;}
                 }else if(special && c.step==Duty.Back && c.timeLeft>0){
                     c.timeLeft=0;c.roadHits++;c.rescues++;
                     c.noise=Mathf.Max(0,c.noise-16);CallCueRpc("lock",i);
-                }else if(action==OrderKey.Grip && Role(i)==1 && c.speed<.25f)c.driver=i;
-            }else if(use && c.speed<1.8f && Within(p,c.Car,4.25f)){
-                c.riders|=1<<i;if(c.driver<0 || Role(i)==1 && c.speed<.2f)c.driver=i;
+                }else if(action==OrderKey.Grip && Role(i)==1 && Mathf.Abs(c.speed)<.25f && c.driver!=i){c.driver=i;gasUntil=0;}
+            }else if(use && Mathf.Abs(c.speed)<.55f && Within(p,c.Car,4.25f)){
+                c.riders|=1<<i;if(c.driver<0 || Role(i)==1 && Mathf.Abs(c.speed)<.2f){c.driver=i;gasUntil=0;}
                 CallCueRpc("accept",i);
             }
         }else if(c.step==Duty.Find && use && Within(p,Souvenir(c))){
@@ -203,18 +204,25 @@ public partial class Funeral {
             if(k.eKey.wasPressedThisFrame)RequestCall(OrderKey.Use);
             return;
         }
-        if(k.rKey.wasPressedThisFrame)RequestCall(OrderKey.Letter);
+        if(k.rKey.wasPressedThisFrame && !c.Trip)RequestCall(OrderKey.Letter);
         if(k.fKey.wasPressedThisFrame)RequestCall(OrderKey.Grip);
         if(k.qKey.wasPressedThisFrame)RequestCall(OrderKey.Special);
         if(k.eKey.wasPressedThisFrame || c.step==Duty.Catch && Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)RequestCall(OrderKey.Use);
         if(c.step==Duty.Play){
             for(int j=0;j<3;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)RequestCall((OrderKey)((int)OrderKey.One+j));
         }
+        if(c.driver==Slot(Local) && c.Trip){
+            int gas=(k.wKey.isPressed || k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed || k.downArrowKey.isPressed?1:0);
+            int wheel=(k.dKey.isPressed || k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed || k.leftArrowKey.isPressed?1:0);
+            int pedals=gas+1+3*(wheel+1)+(k.spaceKey.isPressed?9:0)+(k.rKey.isPressed?18:0);
+            if(lastPedals!=pedals || Time.time>=sendAt){
+                lastPedals=pedals;sendAt=Time.time+.065f;RequestCall(OrderKey.Drive,pedals);
+            }
+            return;
+        }
+        lastPedals=-1;
         if(Time.time<sendAt)return;
         sendAt=Time.time+.075f;
-        if(c.driver==Slot(Local) && c.Trip){
-            int gas=k.wKey.isPressed?2:k.sKey.isPressed?0:1;
-            RequestCall(OrderKey.Drive,gas+3*(k.aKey.isPressed?0:k.dKey.isPressed?2:1)+(k.spaceKey.isPressed?9:0));
-        }else if(k.eKey.isPressed && (c.step==Duty.Dig || c.step==Duty.Fill))RequestCall(OrderKey.Work);
+        if(k.eKey.isPressed && (c.step==Duty.Dig || c.step==Duty.Fill))RequestCall(OrderKey.Work);
     }
 }

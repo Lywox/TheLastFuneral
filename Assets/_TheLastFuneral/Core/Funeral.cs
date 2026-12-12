@@ -82,7 +82,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=12; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=13; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -143,7 +143,7 @@ public partial class Funeral : NetworkBehaviour
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
-        if(now.phase==Shift.Waiting){if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
+        if(now.phase==Shift.Waiting){NightAudio.Engine(false,0);if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;

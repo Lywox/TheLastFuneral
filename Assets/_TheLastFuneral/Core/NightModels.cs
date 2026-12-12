@@ -50,9 +50,18 @@ static class NightModels {
         }else Add(tr,name,Vector3.zero);
         return o;
     }
-    public static void Roll(GameObject wagon,float distance,float loose){
+    public static void Roll(GameObject wagon,float distance,float loose,float steering=0){
         var root=wagon.transform;
         root.GetChild(1).localRotation=Quaternion.Euler(-loose*(24+5*Mathf.Sin(Time.time*7)),0,0);
-        for(int i=2;i<6;i++)root.GetChild(i).localRotation=Quaternion.Euler(0,0,-distance*115);
+        for(int i=2;i<6;i++){
+            var wheel=root.GetChild(i);
+            float a=0;
+            if(i>=4){
+                // Inside front tyre turns more sharply than the outside one.
+                float k=Mathf.Tan(steering*Mathf.Deg2Rad)/HearseDrive.Wheelbase;
+                a=Mathf.Atan2(HearseDrive.Wheelbase*k,1+wheel.localPosition.z*k)*Mathf.Rad2Deg;
+            }
+            wheel.localRotation=Quaternion.Euler(0,a,-distance*115);
+        }
     }
 }

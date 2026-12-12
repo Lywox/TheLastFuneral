@@ -1,3 +1,7 @@
+## Driving · 0.13.0 · 13 December 2026
+
+Use `codex/house-calls`, protocol 13. The host now integrates steering, braking, reverse and collisions in 20 ms steps. The route is optional guidance. Stop inside the destination ring. Build with `-driveBuild` and `ParishBuild.Build` or `ParishBuild.Check`. [Controls](../OYNA.md) · [Verification](../TEST_RESULTS.md)
+
 ## House Calls · 13 December 2026
 
 Opened eight homes. Added a server-owned call sheet, equipment and fees, assisted driving, a moving client, two grips, moving straps, a recovery path, four service variations, three burial tasks and continuous dispatch. Reworked the menu, lobby, paperwork and HUD.

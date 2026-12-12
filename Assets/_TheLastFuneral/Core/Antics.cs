@@ -90,6 +90,8 @@ public partial class Funeral
         bool front=pose!=0;
         bool down=pose==3;
         bool ride=InCoach;
+        bool rear=ride && !typing && UnityEngine.InputSystem.Keyboard.current?.cKey.isPressed==true;
+        Vector3 look=rear?-rideDir:rideDir;
         bool graveView=OnDuty && Run.step>=Duty.Dig && Run.step<=Duty.Fill && Distance(Local.transform.position,Run.cot)<3.45f;
         bool poseView=OnDuty && Run.step==Duty.Play && Run.offer.Wish==Dispatch.Finale.Pose && Distance(Local.transform.position,serviceDesk)<3.95f;
         bool third=(ride || graveView || poseView || follow || front || OnDuty && Run.Carrying(seat)) && S.phase==Shift.Active && !Intro;
@@ -105,12 +107,16 @@ public partial class Funeral
             direction=Vector3.forward*1.72f+Vector3.up*.64f;
         }else if(ride){
             focus=ridePos+Vector3.up*1.23f;
-            direction=-rideDir*5.96f+Vector3.up*3.7f;
+            direction=-look*(5.46f+.086f*Mathf.Abs(Run.speed))+Vector3.up*3.85f;
         }
         if(third){
             float length=direction.magnitude;
             int n=Physics.SphereCastNonAlloc(focus,.16f,direction.normalized,hits,length,~0,QueryTriggerInteraction.Ignore);
             for(int i=0;i<n;i++)if(hits[i].collider.GetComponentInParent<Churchyard>())length=Mathf.Min(length,hits[i].distance-.1f);
+            if(ride && length<4.1f){
+                direction=-look*.84f+Vector3.up*5.15f;
+                length=direction.magnitude;
+            }
             if(length<1.06f)third=false;
             else{
                 if(!chaseView){
@@ -124,8 +130,8 @@ public partial class Funeral
                 cameraReach=Mathf.Min(length,Mathf.Lerp(cameraReach,length,1-Mathf.Exp(-8*Time.deltaTime)));
                 wasFront=front;
                 tr.position=focus+direction.normalized*cameraReach;
-                tr.LookAt(graveView || poseView?focus:ride?focus+rideDir*1.72f:front?focus:focus+eyes.transform.forward*4.8f);
-                chaseView.fieldOfView=front?43:Mathf.Clamp(settings.fov-9,54,85);
+                tr.LookAt(graveView || poseView?focus:ride?focus+look*1.86f:front?focus:focus+eyes.transform.forward*4.8f);
+                chaseView.fieldOfView=ride?61+Mathf.Abs(Run.speed)*.62f:front?43:Mathf.Clamp(settings.fov-9,54,85);
             }
         }
         if(chaseView)chaseView.enabled=third;

@@ -130,7 +130,7 @@ public partial class Funeral
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
         string[] headings={"Your company","The hearse","House call","Carry together","Church and grave","Nearby voice"};
         string[] hints={"Everyone readies up. The host packs with Q and chooses a call with 1 or 2.",
-            "E boards. W drives the route. A / D dodge. Space brakes. Passengers guard with Q.",
+            "E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
             "Take the keepsake with E. Q draws them in. Aim and click when they pause.",
             "F takes or drops a handle. Q steadies it. E delivers. Time both straps on green.",
             "Follow 1–3 for the last wish. Hold E to dig and fill. Alternate Q and E on the ropes.",
