@@ -1,6 +1,6 @@
 # Midnight parish and Riverhill
 
-Blender 4.5 LTS generates the editable Midnight.blend, audit.json and the matching runtime geometry. Run Blender in background factory mode with -P Tools/World/belfry.py, then run Tools/World/verify.py with Python. The main script loads village.py for the outer district kit. The sign geometry comes from Blender's built-in Bfont outlines. All other geometry is original. Blender meshes include world-scale box-projected UVs. In Unity the parish shader uses world position, normals and vertex paint for surface grain, weathering, ground mist and swaying foliage. Existing art review JPEGs are previews of earlier versions.
+Blender 4.5 LTS generates the editable Midnight.blend, audit.json and the matching runtime geometry. Run Blender in background factory mode with -P Tools/World/belfry.py, then run Tools/World/verify.py with Python. The main script loads village.py for the outer district kit. The sign geometry comes from Blender's built-in Bfont outlines. All other geometry is original. Blender meshes include world-scale box-projected UVs. In Unity the parish shader uses world position, normals and vertex paint for surface grain, weathering, ground mist and swaying foliage. To produce the aerial image RiverhillOverview.jpg, run Blender with -P Tools/World/preview.py -- --overview. This art review render excludes dynamic actors. BlenderPreview.jpg shows the earlier courtyard.
 
 ## Coordinates
 

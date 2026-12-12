@@ -32,17 +32,21 @@ def sign(label,x,y,z,width,front=True):
     bpy.data.curves.remove(font)
 
 def paving(x,z,w,d):
-    block("746e67",(x,.006,z),(w,.021,d))
+    # The second level of the road sits above the first at junctions, preventing z fighting.
+    rise=.012 if w>d else 0
+    if w>70:rise=.018
+    if x==0 and z==25.9:rise=.003
+    block("746e67",(x,.006+rise,z),(w,.021,d))
     stride=max(1,int(max(w,d)/1.63))
     for j in range(stride):
         t=(j+.5)/stride-.5
         for side in (-1,1):
             dx,dz=(w*t,side*d*.49) if w>d else (w*.49*side,d*t)
-            block(pick(stone),(x+dx,.018,z+dz),
+            block(pick(stone),(x+dx,.018+rise,z+dz),
                   (w/stride-.07,.06,.17) if w>d else (.17,.06,d/stride-.07),yaw=u(-.04,.04))
     for _ in range(int(w*d*.42)):
         dx,dz=x+u(-w*.44,w*.44),z+u(-d*.44,d*.44)
-        block(pick(["877f71","81786f","5e5b59"]),(dx,u(.019,.022),dz),
+        block(pick(["877f71","81786f","5e5b59"]),(dx,u(.019,.022)+rise,dz),
               (u(.17,.5),.012,u(.10,.39)),yaw=u(-.28,.28))
 
 for s in (-1,1):
