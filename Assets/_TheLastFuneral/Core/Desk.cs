@@ -13,7 +13,7 @@ public partial class Funeral
     GUIStyle textStyle;
     string lan;
     float width;
-    bool policies,credits;
+    bool policies,credits,contacts=true;
     static string Addresses() {
         try {return string.Join("   /   ",Dns.GetHostAddresses(Dns.GetHostName())
             .Where(a=>a.AddressFamily==AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
@@ -43,12 +43,17 @@ public partial class Funeral
             textStyle=new GUIStyle();
             face=Font.CreateDynamicFontFromOSFont("Segoe UI",18);
             book=Font.CreateDynamicFontFromOSFont("Georgia",52);
+#if !PARISH_QA
+            nickname=PlayerPrefs.GetString("RiverhillName","");
+#endif
+            LoadFriends();
             lan=Addresses(); if(!string.IsNullOrEmpty(message)) {Say(message);message="";}
         }
         float scale=Mathf.Min(Screen.height/720f,Screen.width/1040f);
         width=Screen.width/scale;
         GUI.matrix=Matrix4x4.TRS(new Vector3(0,(Screen.height-720*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
         if(S.phase==Shift.Active && Local && !paused) { Hud(); return; }
+        if(connecting && IsSpawned && Local && Slot(Local)>=0 && S.phase==Shift.Waiting){ LobbyPanel(); return; }
         RectFill(38,42,416,636,Ink);
         RectFill(38,42,416,3,Brass);
         float x=68;
@@ -58,17 +63,26 @@ public partial class Funeral
         Text(x,226,370,25,"Four employees. Three coffins. Zero peace.",17,Dim);
         RectFill(x,271,356,1,new Color(.4f,.46f,.49f));
         if(!connecting) {
-            Text(x,290,350,30,"Five minutes  /  2–4 players  /  LAN",17,Chalk);
-            if(Button(x,338,356,"Start Your Shift",true)) Connect(true);
-            Text(x,401,358,28,"Host IPv4 address",15,Dim);
-            RectFill(x,435,213,44,Glass);
-            textStyle.normal.textColor=Chalk; textStyle.fontSize=19;
+            Text(x,278,350,25,"Your name",15,Brass);
+            RectFill(x,306,356,40,Glass);
+            textStyle.normal.textColor=Chalk; textStyle.fontSize=18;
             textStyle.alignment=TextAnchor.MiddleLeft;
-            address=GUI.TextField(new Rect(x+12,435,190,44),address,15,textStyle);
-            if(Button(x+223,435,133,"Join the Crew")) Connect(false);
-            Text(x,511,356,40,"Host alone to practise or invite friends by LAN.",15,Dim);
-            if(Button(x,553,216,"Company Policies")) {policies=!policies; credits=false;}
-            if(Button(x+224,553,132,"Credits")) {credits=!credits; policies=false;}
+            GUI.SetNextControlName("Name");
+            nickname=GUI.TextField(new Rect(x+12,306,332,40),nickname,14,textStyle);
+            if(nickname.Length==0 && !GUI.GetNameOfFocusedControl().Equals("Name"))
+                Text(x+12,306,325,40,"Optional nickname",16,Dim);
+            if(Button(x,359,356,"Create Lobby",true)) Connect(true);
+            Text(x,409,358,28,"Friend's LAN IPv4 address",15,Brass);
+            RectFill(x,440,213,44,Glass);
+            textStyle.normal.textColor=Chalk; textStyle.fontSize=18;
+            textStyle.alignment=TextAnchor.MiddleLeft;
+            address=GUI.TextField(new Rect(x+12,440,190,44),address,15,textStyle);
+            if(Button(x+223,440,133,"Join Lobby")) Connect(false);
+            if(noteUntil<=Time.time) Text(x,493,356,49,"2–4 players on the same network.\nCreate a lobby to invite friends or practise solo.",15,Dim);
+            if(Button(x,553,114,"Friends",contacts)) {contacts=!contacts; credits=policies=false;}
+            if(Button(x+122,553,114,"Settings")) {policies=!policies; credits=contacts=false;}
+            if(Button(x+244,553,112,"Credits")) {credits=!credits; policies=contacts=false;}
+            if(contacts)FriendBook();
             if(policies || credits){
                 RectFill(486,292,467,179,Ink);
                 Text(510,308,430,38,credits?"Company register":"Company Policies",23,Brass,false,true);
@@ -77,19 +91,6 @@ public partial class Funeral
         } else if(!IsSpawned || !Local || Slot(Local)<0) {
             Text(x,315,356,56,"Waiting for the parish…",23,Teal);
             if(Button(x,418,356,"Cancel")) StartCoroutine(Leave());
-        } else if(S.phase==Shift.Waiting) {
-            Text(x,285,366,30,"Choose your post    /    "+CrewCount()+" on duty",18,Teal);
-            RectFill(490,226,486,288,Ink);
-            RectFill(490,226,486,3,Brass);
-            Text(516,252,425,38,"Your first night in Riverhill",27,Chalk,false,true);
-            Text(516,306,429,104,"Centuries ago, a priest misread the last rite. Now the\ndead wake at midnight. Our last crew quit. If the families\nsee what happens tonight, the company folds.",16,Dim);
-            Text(516,420,425,66,"A   Aldo          B   Belle          C   Cyril\nNet each runaway, seal the lid and head to church.",16,Brass);
-            int job=Role(Slot(Local));
-            for(int i=0;i<4;i++)
-                if(Button(x+(i%2)*183,327+51*(i/2),173,jobs[i],job==i)) JobRpc(i);
-            Text(x,432,358,27,new[]{"Read the book and distract the guests","Carry faster and seal lids quickly","Prepare and close graves quickly","Catch skeletons from farther away"}[job],16,Dim);
-            Text(x,464,370,30,IsServer?"LAN   "+lan:"Waiting for the host",14,Brass);
-            if(IsServer && Button(x,506,356,"Start shift",true)) Begin();
         } else if(paused) {
             Text(x,293,360,40,"Shift still running",23,Brass);
             Text(x,345,370,132,"WASD   Move     /     Shift   Sprint     /     Space   Jump\nE   Place, seal, stage, bury   /   Hold E   Dig\nF   Carry or drop     /     Q   Holy water\nClick   Net    /    V   Ping    /    R   Distract\n1–4   Chapel signs    /    Tab   Assignments",15,Chalk);
@@ -104,7 +105,7 @@ public partial class Funeral
             Text(x,415,374,26,S.Score(star)==0?"No employee earned an award.":$"Employee of the Night    #{star+1}   /   {S.Score(star)} actions",15,Teal);
             string grade=!win?"F":S.suspicion+S.mistakes*8+S.drops*4<25?"A":S.suspicion<60?"B":"C";
             Text(x,449,370,36,$"Grade {grade}    /    {300-S.remaining}s    /    "+(win?"Company saved!":"You're all fired."),17,Brass);
-            if(IsServer && Button(x,506,356,"Another shift",true)) Begin();
+            if(IsServer && Button(x,506,356,"Back to Lobby",true)) ReturnToLobby();
         }
         if(noteUntil>Time.time && !connecting) Text(x,482,380,32,note,14,Red);
         if(Button(x,601,172,muted?"Sound off":"Sound on")) {muted=!muted; Effect(muted?"mute":"unmute",Vector3.zero);}

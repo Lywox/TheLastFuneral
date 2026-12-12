@@ -71,15 +71,62 @@ public partial class Funeral
         int crew=Array.IndexOf(args,"-four")>=0?4:Array.IndexOf(args,"-three")>=0?3:2;
         yield return null;
         if(host && Array.IndexOf(args,"-film")>=0)yield return new WaitForSeconds(5);
+        if(host && Array.IndexOf(args,"-lobbyOnly")>=0 && !Application.isBatchMode){
+            yield return new WaitForSeconds(.6f);
+            nickname="Rowan";
+            friends.entries.Clear();
+            alias="Mira"; friendIP="invalid"; AddFriend();
+            if(friends.entries.Count!=0)throw new Exception("Accepted invalid address");
+            friendIP="127.0.0.1"; AddFriend();
+            friends.entries.Clear(); LoadFriends();
+            if(friends.entries.Count!=1 || friends.entries[0].alias!="Mira")throw new Exception("Friend missing");
+            Debug.Log("QA FRIEND BOOK PASS");
+            ScreenCapture.CaptureScreenshot("FriendsMenu.png");
+            yield return new WaitForSeconds(.7f);
+        }
         Connect(host);
         yield return new WaitUntil(()=>IsSpawned && Local && Slot(Local)>=0);
         int seat=Slot(Local);
         Debug.Log("QA SPAWN "+seat);
-        if(host) {
-            yield return new WaitUntil(()=>net.ConnectedClients.Count==crew);
-            yield return new WaitForSeconds(1); Begin();
+        yield return new WaitUntil(()=>CrewCount()==crew);
+        yield return new WaitForSeconds(1);
+        RegisterRpc(new Unity.Collections.FixedString64Bytes(new[]{"Rowan","Mira","Felix","Nora"}[seat]));
+        if(host) JobRpc(1);
+        if(seat==1){
+            yield return new WaitUntil(()=>Request(0)==1);
+            JobRpc(0);
+        }
+        yield return new WaitUntil(()=>Role(0)==1 && Role(1)==0);
+        Debug.Log("QA SWAP PASS");
+        // Swap back so the host reads the ritual book in the movement test.
+        yield return new WaitForSeconds(.7f);
+        if(host)JobRpc(0);
+        if(seat==1){
+            yield return new WaitUntil(()=>Request(0)==1);
+            JobRpc(1);
+        }
+        yield return new WaitUntil(()=>Role(0)==0 && Role(1)==1);
+        if(!host)ReadyRpc(true);
+        else{
+            yield return new WaitUntil(()=>readyMask.Value==(1<<crew)-2);
+            yield return new WaitForSeconds(1);
+            if(departure.Value!=0 || S.phase!=Shift.Waiting)throw new Exception("Early departure");
+            ReadyRpc(true);
+            yield return new WaitUntil(()=>departure.Value>0);
+            ReadyRpc(false);
+            yield return new WaitForSeconds(.6f);
+            if(departure.Value!=0 || S.phase!=Shift.Waiting)throw new Exception("Cancel failed");
+            Debug.Log("QA READY CANCEL PASS");
+            if(!Application.isBatchMode)ScreenCapture.CaptureScreenshot("CrewLobby.png");
+            yield return new WaitForSeconds(.7f);
+            ReadyRpc(true);
         }
         yield return new WaitUntil(()=>S.phase==Shift.Active);
+        Debug.Log("QA ALL READY START "+crew);
+        if(Array.IndexOf(args,"-lobbyOnly")>=0){
+            yield return new WaitForSeconds(host?2:1);
+            Application.Quit();yield break;
+        }
         yield return new WaitForSeconds(.8f);
         if(seat==1){
             yield return Walk(new Vector3(0,1,-7.2f));
@@ -146,7 +193,10 @@ public partial class Funeral
         if(host && S.phase!=Shift.Won) {Debug.LogError("QA INCOMPLETE"); Application.Quit(2);yield break;}
         yield return new WaitUntil(()=>S.phase==Shift.Won);
         Debug.Log("QA WIN "+S.Count);
-        if(host) {yield return new WaitForSeconds(2); Begin();}
+        if(host) {yield return new WaitForSeconds(2); ReturnToLobby();}
+        yield return new WaitUntil(()=>S.phase==Shift.Waiting);
+        yield return new WaitForSeconds(.5f);
+        ReadyRpc(true);
         yield return new WaitUntil(()=>S.round==2 && S.remaining>295 && S.Count==0);
         Debug.Log("QA RESTART PASS");
         yield return new WaitForSeconds(host?2:1); Application.Quit();

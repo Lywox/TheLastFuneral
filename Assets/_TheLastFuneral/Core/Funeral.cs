@@ -53,6 +53,7 @@ public partial class Funeral : NetworkBehaviour
     void Failed() { if(!leaving) StartCoroutine(Leave("Connection closed. Check the host address.")); }
     public override void OnDestroy() {
         if(net) {net.OnClientStopped-=Stopped; net.OnTransportFailure-=Failed;}
+        DisposeCast();
         if(Instance==this) Instance=null;
         base.OnDestroy();
     }
@@ -61,7 +62,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=2; // Reject clients with the old Shift layout before scene sync.
+        net.NetworkConfig.ProtocolVersion=3; // Reject clients with the old Shift layout before scene sync.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -70,6 +71,9 @@ public partial class Funeral : NetworkBehaviour
         if(Array.IndexOf(args,"-four")>=0) port=7784;
 #endif
         transport.SetConnectionData(host?"127.0.0.1":address.Trim(),port,host?"0.0.0.0":null);
+#if !PARISH_QA
+        PlayerPrefs.SetString("RiverhillName",nickname.Trim());
+#endif
         connecting=true; connectAt=Time.realtimeSinceStartup;
         if(!(host?net.StartHost():net.StartClient())) Failed();
     }
@@ -95,9 +99,11 @@ public partial class Funeral : NetworkBehaviour
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
+        if(now.phase==Shift.Waiting) registered=false;
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;
+        departure.Value=0; readyMask.Value=requests.Value=0;
         borrowed.Value=0;
         Array.Clear(nextAction,0,4);
         for(int i=0;i<3;i++) ResetBox(i);
@@ -123,13 +129,6 @@ public partial class Funeral : NetworkBehaviour
         body.isKinematic=false; body.linearVelocity=body.angularVelocity=Vector3.zero;
         body.position=Dock(i); body.rotation=Quaternion.identity;
         box.transform.SetPositionAndRotation(Dock(i),Quaternion.identity);
-    }
-    [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
-    void JobRpc(int job,RpcParams rpc=default) {
-        if(S.phase==Shift.Active || job<0 || job>3 || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client)) return;
-        int seat=Slot(client.PlayerObject); if(seat<0) return;
-        int shift=seat*2;
-        roles.Value=(roles.Value & ~(3<<shift)) | (job<<shift);
     }
     int Held(ulong id) {
         for(int i=0;i<3;i++) if(boxes[i].HeldBy.Value==id || (S.Get(i).helper>0 && Seat(S.Get(i).helper-1)?.OwnerClientId==id)) return i;
@@ -269,6 +268,8 @@ public partial class Funeral : NetworkBehaviour
         if(leaving) return;
         if(connecting && !Local && Time.realtimeSinceStartup-connectAt>18) {Failed();return;}
         if(!IsSpawned) { MenuView(); return; }
+        ShowCast(S.phase==Shift.Waiting);
+        if(S.phase==Shift.Waiting){ LobbyTick(); return; }
         if(IsServer && S.phase==Shift.Active) {
             for(int i=0;i<3;i++) {
                 var p=boxes[i].transform.position;

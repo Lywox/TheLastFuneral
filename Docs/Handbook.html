@@ -19,16 +19,16 @@ button:hover,button:focus{background:#ffcc81;color:#0a1925}
 <footer><button id="back">← Previous</button><span id="count"></span><button id="next">Next →</button></footer></main>
 <script>
 const pages=[
-["First shift","The Last Funeral","Four employees. Three coffins. Zero peace.","Menu","Windows PC • 2–4 players • Five minutes"],
+["First shift","The Last Funeral","Four employees. Three coffins. Zero peace.","FriendsMenu","Windows PC • 2–4 players • Five minutes"],
 ["Company history","The midnight curse","A priest once read the wrong words over a grave. Now the dead wake at midnight. The last crew quit, and tonight the families are already waiting.","Runaway","Aldo has a head start."],
-["Staff directory","Meet the crew","The Priest reads the book. The Undertaker carries faster. The Gravedigger needs fewer strokes. The Bone Hunter casts a longer net.","Crew","Short two employees? Everyone can perform the essential tasks."],
+["Staff directory","Meet the crew","The Priest reads the book. The Undertaker carries faster. The Gravedigger needs fewer strokes. The Bone Hunter casts a longer net.","CrewLobby","Short two employees? Everyone can perform the essential tasks."],
 ["Site tour","Follow the red carpet","Pick up tools behind the starting lane. Bring each sealed coffin past the three graves and through the open doors. The platform stands between the pews.","Procession","Keep the aisle clear for the next pair."],
 ["Customer service","Check the name twice","Catch a runaway and return them to the matching coffin. Seal the lid before carrying it inside. After the ceremony, dig at the matching letter and finish the burial.","Net","Aldo takes A, Belle takes B and Cyril takes C."],
 ["Ceremonies","Only one person has the order","The reader calls out the signs. Anyone near the platform can use the candles, water and bell. A wrong sign adds 15 suspicion points and resets the rite.","Book","In this shift the right candles come first."],
 ["Guest relations","Belle loves the bell","Ringing the bell freezes the runners and makes Belle dance. Distract the guests while a teammate gets the net. At 100% suspicion the families leave.","Dig","A quiet burial buys back 15 suspicion points."],
 ["Training film","The night shift","Watch the crew bring the first customer through the chapel doors.","film","39 seconds • Footage from a four-player test"],
 ["Multiplayer","One host keeps the records","Unity 6 runs the shift over a local network. The host checks each action and shares the clock, suspicion and burial states. The team can ping a location with V.","Midnight","Automated tests used two, three and four game processes on one PC."],
-["Clocking out","Ready for your first shift?","Choose Start Your Shift and share your LAN address. Ask your friends to select Join the Crew. Pick a role and start the clock.","Victory","One successful shift saved the company. Something is still knocking."]
+["Clocking out","Ready for your first shift?","Choose Create Lobby and copy the LAN address. Friends can save it in Friends or use Join Lobby. Pick a role and select Ready. The shift starts when everyone is ready.","Victory","One successful shift saved the company. Something is still knocking."]
 ];
 let i=0;
 function show(n){
@@ -40,7 +40,7 @@ document.querySelector('p').textContent=copy;
 const figure=document.querySelector('figure');
 const visual=document.createElement(media==='film'?'video':'img');
 if(media==='film'){visual.controls=true;visual.src='Riverhill.mp4';visual.poster='Screenshots/Chapel.jpg'}
-else {visual.src='Screenshots/'+media+'.jpg';visual.alt=caption}
+else {visual.src='Screenshots/'+media+(['FriendsMenu','CrewLobby'].includes(media)?'.png':'.jpg');visual.alt=caption}
 const note=document.createElement('figcaption');note.textContent=caption;
 figure.replaceChildren(visual,note);
 document.querySelector('#count').textContent=(i+1)+' / '+pages.length;

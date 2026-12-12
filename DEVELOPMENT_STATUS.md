@@ -4,6 +4,15 @@ Clone https://github.com/Lywox/TheLastFuneral.git and use **codex/latest-playtes
 
 Open Unity 6000.3.5f2, wait for package restoration, open Assets/_TheLastFuneral/Parish.unity and press Play. The Blender originals are Tools/World/Midnight.blend and Tools/Gameplay/Parade.blend. Unity uses exported binary meshes. See the Tools folders to regenerate art and sound.
 
+## Friends and crew lobby • 2026-12-12
+
+Use codex/latest-playtest, protocol 3. The v0.2.0 release and trailer predate this lobby. Host with Create Lobby, share Copy IP on a LAN, save a friend locally or join directly. Names and roles are synchronized. Four animated portraits show the active loadouts and empty positions. The host waits for all 2–4 participants to confirm. Explicit solo practice remains available.
+
+- PlayerSpawnManager rejects active-shift arrivals. Core/Lobby.cs manages the invitation UI, local address book, role swaps, readiness and the countdown. The game returns to the lobby from results. No cloud accounts, presence service or Internet matchmaking are included.
+- Test evidence in Docs/Screenshots/FriendsMenu.png and CrewLobby.png uses fictional names and the loopback address. QA contact storage is isolated from production. An invalid address was rejected and a valid friend was saved and read back. The two-, three- and four-process Windows tests on one PC all passed a role swap, cancellation of the countdown and automatic launch after everyone pressed Ready. Test on separate LAN machines before treating connectivity as verified across devices.
+
+- Both peers also completed a full two-player round, returned to the lobby, readied again and started round two. The production Windows build passed RuleTest and BuildPipeline (134883228 bytes). The v0.3.0 crew lobby archive has SHA256 f37521b477743407213962e7490586d368fce0992227d5bef16b369b80a409cb.
+
 ## Riverhill playable update • 2026-12-12
 
 Use PR #7 and Unity 6000.3.5f2. The old v0.1.0-test release uses a different network layout. The production transport now uses protocol 2 to reject mismatched clients. Run the same build on all peers. The Windows archive SHA-256 is b20f2a8ffcd0bf8ce477428222d2d3d93f425269e9a048f7521bca45586d0e50.
