@@ -81,6 +81,9 @@ public static class ParishBuild
     public static void Check() => Run(true);
     static void Run(bool qa) {
         if(!System.IO.File.Exists(ScenePath)) Prepare();
+        var scene=EditorSceneManager.OpenScene(ScenePath);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
         RuleTest();
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{ScenePath}, target=BuildTarget.StandaloneWindows64,
@@ -106,3 +109,4 @@ public static class ParishBuild
         Debug.Log("PARISH RULES PASS");
     }
 }
+

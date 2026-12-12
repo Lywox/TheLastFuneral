@@ -101,6 +101,16 @@ public partial class Funeral
         return count;
     }
     string TaskName(int i) => S.Has(i,Shift.Buried)?"At rest":S.Has(i,Shift.Loose)?"Catch!":!S.Has(i,Shift.Blessed)?"Bless":!S.Has(i,Shift.Sealed)?"Seal":!S.Has(i,Shift.Dug)?"Dig":"Bury";
+    string NextTask() {
+        for(int i=0;i<3;i++) if(S.Has(i,Shift.Loose)) return "Find and catch skeleton "+names[i];
+        for(int i=0;i<3;i++) {
+            if(S.Has(i,Shift.Buried)) continue;
+            if(!S.Has(i,Shift.Blessed)) return "Approach a coffin to bless it";
+            if(!S.Has(i,Shift.Sealed)) return "Seal coffin "+names[i];
+            return "Bring "+names[i]+" to its matching plot";
+        }
+        return "";
+    }
     Camera eyes;
     void Mark(Vector3 point,string label,Color color) {
         if(!eyes || !eyes.enabled) return;
@@ -140,7 +150,8 @@ public partial class Funeral
         var (action,index)=Target(Local,false);
         string hint=action=="bell"?(S.bell>0?"Bell ready in "+S.bell+"s":"E   Ring bell"):
             action!=""?"E   "+char.ToUpper(action[0])+action.Substring(1)+" "+names[index]:
-            held>=0?"Take "+names[held]+" to its matching plot": "Approach a coffin to bless it";
+            held>=0 && S.Has(held,Shift.Loose)?"Catch skeleton "+names[held]:
+            held>=0?"Take "+names[held]+" to its matching plot": NextTask();
         var (carry,n)=Target(Local,true);
         if(carry!="") hint+="      /      F   "+(held>=0?"Drop":"Carry "+names[n]);
         RectFill(mid-200,580,400,42,Ink); Text(mid-200,580,400,42,hint,18,Chalk,true);
