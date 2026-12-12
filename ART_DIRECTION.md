@@ -1,0 +1,2 @@
+# After midnight
+Grounded medieval chapel, layered crooked rooflines, weathered desaturated stone, iron railings, moss green turf and a readable path. Deep blue moonlight and warm pools from amber lanterns. Reserve pale mint for restless souls and actionable accents. Simple expressive sculpted silhouettes, clean bevels, no pixel filters, ornamental UI or purple wash. Keep the centre of view clear. No concept images accompanied the text. References/01_KeyArt, 02_Environment, 03_Characters and 04_GameplayHUD are reserved for originals.

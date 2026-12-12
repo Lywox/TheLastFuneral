@@ -107,3 +107,20 @@ InitTestScene*.unity*
 
 # AI tooling
 /AI/
+
+# Local builds, machine settings and credentials
+/Builds/
+/EvidenceLocal/
+.env*
+*.pfx
+*.pem
+*.key
+*.keystore
+*.log
+*.user
+.vscode/
+.codex/
+.mcp.json
+**/Resources/AI-Game-Developer-Config.json*
+**/Resources/Unity-MCP-Config.json*
+*.blend1

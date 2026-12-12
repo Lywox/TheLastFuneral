@@ -1,0 +1,2 @@
+# The Last Funeral
+In one moonlit churchyard use teamwork to prepare graves, bless and secure three restless coffins, carry them, catch escapees, then bury all three before five minutes or 100% suspicion. Test whether passing a coffin while someone manages the guests creates funny rescues. Ship one LAN map first. Defer progression, matchmaking and cosmetics. Amber pools against blue stone, distant bells and rattling bones.
