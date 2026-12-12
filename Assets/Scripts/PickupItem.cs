@@ -81,6 +81,10 @@ public class PickupItem : NetworkBehaviour
             return;
         }
 
+        if (Funeral.Instance) {
+            Funeral.Instance.CarryPose(this, client.PlayerObject.transform);
+            return;
+        }
         var camPoint = _holderCamPoint != null ? _holderCamPoint : client.PlayerObject.transform;
         var origin = camPoint.position;
         var forward = camPoint.forward;
@@ -123,10 +127,6 @@ public class PickupItem : NetworkBehaviour
         _currentDist = Mathf.SmoothDamp(_currentDist, rawTarget, ref _distVelocity, smoothTime);
 
         transform.position = origin + forward * _currentDist;
-        if (Funeral.Instance != null) {
-            Vector3 flat = client.PlayerObject.transform.forward;
-            transform.position = client.PlayerObject.transform.position + flat * 1.85f + Vector3.down * 0.23f;
-        }
         transform.rotation = client.PlayerObject.transform.rotation * _heldRotation;
     }
 

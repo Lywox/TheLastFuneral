@@ -1,0 +1,8 @@
+# Direction
+
+The longer default was requested. The 24-minute ceiling, an estimated 10–18 minute first run, assisted recovery of abandoned flames, the three $15 jobs, Y for gestures and I for gear are initial implementation choices. Playtest with new crews before treating that duration as measured.
+
+Gameplay improvements were requested without specific tuning. The 0.6 playtest uses a shared pass and skill input, assisted receiving and optional crew rewards. Ranges and timers are initial tuning values. The existing solo route and five shift modes stay available.
+
+
+The owner requested a new lobby, button and sound pass, original character redesign and broad improvements. The production choice is a Victorian evening parlour with four lantern-headed workers and solemn masked guests, ivory typography and muted brass accents. The owner selected concept 06 on 12 December 2026. Preserve the shaded hood, wide hat, round lamp and lattice in future revisions. Original 0.4.0 remains available as a separate release. The public repository and Windows playtest remain the delivery format. No purchase or new account is needed to try the build.

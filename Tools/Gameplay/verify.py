@@ -4,7 +4,7 @@ import struct, json, math
 base=Path(__file__).resolve().parent
 root=base.parents[1]/'Assets'/'_TheLastFuneral'/'Gameplay'
 tally=json.loads((base/'inventory.json').read_text())
-assert set(tally)==set('Priest Undertaker Gravedigger Hunter Mourner Bones Casket Plot Filled'.split())
+assert set(tally)==set('Priest Undertaker Gravedigger Hunter Mourner Bones Casket Plot Filled Runner'.split())
 guids=set()
 palette=None
 for path in (root,*root.rglob('*')):
@@ -34,7 +34,7 @@ for key,meta in tally.items():
             triangles+=size//3
         assert not f.read(1) and triangles==meta['triangles']
         dimensions=meta['xyzUnity']
-        expected=((.96,.66,2.05) if key=='Casket' else (1.7,1.11,3) if key in ('Plot','Filled') else (None,1.6 if key=='Bones' else 1.8,None))
+        expected=((.96,.66,2.05) if key=='Casket' else (1.7,1.11,3) if key in ('Plot','Filled') else (None,1.6 if key in ('Bones','Runner') else 1.8,None))
         assert all(abs(measured-target)<.025 for measured,target in zip(dimensions,expected) if target)
         print(key,dimensions,triangles,'triangles OK')
-print('9 meshes, floor pivots, triangle groups, palette, bounds, normals and asset GUIDs verified.')
+print('10 meshes, floor pivots, triangle groups, palette, bounds, normals and asset GUIDs verified.')
