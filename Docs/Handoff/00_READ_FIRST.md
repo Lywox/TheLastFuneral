@@ -1,3 +1,7 @@
+# Odd Jobs · current brief
+
+Clone codex/odd-jobs. Read [work orders](06_ODD_JOBS.md), [the player guide](../OYNA.md), [tests](../TEST_RESULTS.md) and [next steps](../../NEXT_SESSION.md). All PCs need protocol 10. Older briefs describe previous builds.
+
 # Soul Heist · current brief
 
 Use codex/soul-heist with protocol 9. Start in [NEXT_SESSION](../../NEXT_SESSION.md), read the [design brief](05_SOUL_HEIST.md) and [test log](../TEST_RESULTS.md). The branch keeps the old modes in the lobby. Check movement, body poses, the Collector and recovery in a real LAN group before retuning. Older briefs follow.

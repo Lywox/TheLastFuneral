@@ -1,3 +1,7 @@
+## Odd Jobs 0.10.0
+
+The owner asked for varied jobs as distinct chapters. We chose a seven-chapter default, 22-minute cap, a portrait commission, a duet or solo imitation round and cooperative pumpkin football. The existing seven modes are selectable. Chapter count, timings, scoring and order are tuning decisions for this playtest.
+
 ## Soul Heist 0.9.0
 
 The owner asked for a fresh design, working gameplay, more engaging controls, attacking skeletons, a carry fix and digging animations. The choice of a new default, four stages, non-lethal shriek, timings and optional seal is a design proposal implemented for playtesting. Keep the previous modes selectable. Balance awaits players.

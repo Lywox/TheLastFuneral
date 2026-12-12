@@ -1,3 +1,11 @@
+# 13 December 2026 · Odd Jobs 0.10.0 · dc5a79d
+
+- WO-J1 added chapter gates, repeat protection, reset, fees and tips. Editor scenarios passed across 36 layouts.
+- WO-J2 added framed portraits, animated poses and a print. A guest received credit for posing in the four-process run.
+- WO-J3 added a four-cue routine with paired and solo responses. Both performers finished. The other two can idle, as recorded in the design review.
+- WO-J4 added Pumpkin Cup with short passes, resets, bank shots, a moving keeper and three marked targets. All three goals were recorded in solo and co-op.
+- WO-J5 added the job sheet, map, guide, inputs, result breakdown and a QA-only walking probe. See [technical results](../TEST_RESULTS.md), [player review](../OYUNCU_TESTI.md) and [scope](06_ODD_JOBS.md).
+
 # Soul Heist · 0.9.0
 
 Added a default four-part shift with visible courier pursuit, feints, deliveries, timed recovery, co-op rescue and an optional high-risk bonus. Revised the button shapes, tool and gesture pickers, prompts, map and status. Runners can interrupt a close chase with a telegraphed shriek. Catch, lower and shovel poses run against existing character rigs. See the [plan and prompt](05_SOUL_HEIST.md), [player instructions](../OYNA.md) and [verification](../TEST_RESULTS.md).

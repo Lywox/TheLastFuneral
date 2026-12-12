@@ -1,3 +1,7 @@
+# Odd Jobs · 0.10.0
+
+Seven linked chapters with temporary, in-memory portrait previews, a four-step mimic routine, and a three-goal game using host-controlled ball movement. The photo preview stays on the photographer's PC. Teammates receive the result. The ball is confined to a marked courtyard with a moving goalkeeper. Shift pay includes the three commissions and tips. All previous modes are still in the lobby. See [controls](OYNA.md) and [tests](TEST_RESULTS.md).
+
 # Soul Heist · 0.9.0
 
 The default shift ends with the heart at South bridge. A tag makes a relic recoverable. A bonus seal changes pursuit speed and pays on escape. Skeleton shrieks are disabled in Training. The shovel and cradled carry use the existing rigs with runtime poses. All clients must run protocol 9. See [controls](OYNA.md) and [evidence](TEST_RESULTS.md). Older features below refer to classic modes.

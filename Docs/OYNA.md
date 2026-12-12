@@ -1,3 +1,19 @@
+# Odd Jobs · Yeddi fəsillik növbə
+
+**Create lobby → Odd Jobs → Play solo** ilə başla. Dostlarınla oynayanda eyni yerli şəbəkədə hamıda 0.10.0 olmalıdır. Hər kəs rolunu seçib **Ready** basır. Vaxt həddi 22 dəqiqədir. Hər işi bitirən kimi növbəti açılır. **Tab** bütün fəsilləri, **M** xəritəni göstərir.
+
+| Fəsil | Nə etməli |
+|---|---|
+| 1 · Qaçaqlar | Sol kliklə tut, eyni hərfli tabutda E bas. Qırmızı işıq görəndə C ilə özünü ölülüyə vur və ya Q ilə su at. |
+| 2 · Son portretlər | Xəritədə üç ruhu tap. 2–9 metr aralıdan üzünü ruha çevir. Çərçivə yaşıl olanda sol klik və ya E bas. Dostun ruhun yanında Y ilə poza versə, əlavə 10 dollar qazanırsınız. Foto yalnız oyun daxilində müvəqqəti görünür. |
+| 3 · Oğurluq | Fənərləri tabutlara çatdır. Q ilə sürətlən, R ilə Kollektoru çaşdır. Dostuna sağ kliklə ötür. |
+| 4 · Matəm məşqi | Həyətdə işıqlı dairəyə gir. Öz ekranındakı jesti təkrarla. Z ilə əl elə, X ilə rəqs et, C ilə yerə yıxıl. Qrupda iki ayrı oyunçu altı saniyə ərzində öz jestini etməlidir. Geciksəniz, yalnız cari hərəkəti təkrarlayın. Tək oynayanda bir nəfər kifayətdir. Dörd hərəkəti tamamla. |
+| 5 · Dəfn | Tabutu F ilə qaldır, uyğun qəbrə apar. Kürəyi 3 ilə seçib E-ni basılı saxla. |
+| 6 · Balqabaq kuboku | Topun yanına gəl, yaşıl qapıya tərəf dönüb sol kliklə vur. Sağ klik qısa ötürmədir. Qapıçıya fikir ver. Top dayansa, yaxınlıqda R ilə mərkəzə qaytar. Üç fərqli qapıya qol vur. |
+| 7 · Qaçış | Kilsədən ürəyi götür. Cənub körpüsündə E bas. İstəsən, əvvəlcə əlavə möhürü götürüb daha sürətli təqib riskinə görə 120 dollar qazan. |
+
+Hər yeni iş 30 dollar verir. Birgə poza üçün 5, ötürmədən sonra qol üçün 10 dollar əlavə hesablanır. Əvvəlki qısa variantı oynamaq üçün lobbinin aşağısındakı oxlarla **Soul Heist** seç.
+
 # The Last Funeral • Soul Heist
 ## İdarəetmə və oynamaq üçün qısa bələdçi
 

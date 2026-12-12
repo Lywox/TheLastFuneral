@@ -4,15 +4,31 @@
 
 A first-person co-op comedy set in a moonlit village. Host a shift on Windows, bring up to three friends on your LAN and bring the restless dead home. You can also play solo.
 
-## Soul Heist · 0.9.0
+## Odd Jobs · 0.10.0
 
-[Download the Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.9.0-heist/TheLastFuneral-Heist-Win64.zip) · [Gameplay audit](GAMEPLAY_AUDIT.md) · [Verification](Docs/TEST_RESULTS.md)
+[Download the Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.10.0-jobs/TheLastFuneral-Jobs-Win64.zip) · [Gameplay audit](GAMEPLAY_AUDIT.md) · [Verification](Docs/TEST_RESULTS.md)
 
-[Azərbaycan dilində idarəetmə](Docs/OYNA.md) · [Oyun planı və prompt](Docs/Handoff/05_SOUL_HEIST.md)
+[Azərbaycan dilində idarəetmə](Docs/OYNA.md) · [Oyunçu sınağının nəticələri](Docs/OYUNCU_TESTI.md) · [Oyun planı və prompt](Docs/Handoff/05_SOUL_HEIST.md)
 
-![Soul Heist title screen](Docs/Screenshots/HeistMenu.jpg)
+![Seven jobs on the shift sheet](Docs/Screenshots/JobList.jpg)
 
-Create a lobby and select **Play solo** or ready up with your LAN crew. The default shift gives you up to **16 minutes**. The host can switch back to any of the six earlier shifts.
+**Create lobby → Play solo** or ready up with 2–4 people on a LAN. All players need 0.10.0. Your first assignment starts with the three runaways. The company then sends you on six more jobs before dawn. Hold Tab to see the itinerary. M shows the map. The default clock allows up to 22 minutes.
+
+| Chapter | What your crew does |
+|---|---|
+| 01 · The roundup | Catch a skeleton and press E at its matching coffin. Beat the shriek by catching it early, using Q or playing dead with C. |
+| 02 · Last portraits | Find three ghosts. Face each from 2–9 m and click when the frame turns mint. Ask a friend to pose beside the subject for $10. |
+| 03 · The theft | Divide up three lanterns. Dodge the Collector, pass to a free worker and rescue a trapped friend. |
+| 04 · Wake rehearsal | Enter the courtyard ring. Copy your own Z, X or C prompt. Two different workers must take part within six clock ticks. Solo needs one. Finish four cues. |
+| 05 · The burial | Help a friend carry with F. Hold E over each grave to dig and bury the coffin. |
+| 06 · Pumpkin Cup | Face the marked gate and click near the pumpkin. Right click for a short pass. A goal after a handoff pays $10 extra. R returns a stopped pumpkin. Mind the keeper. |
+| 07 · The escape | Take the heart to South bridge or steal the seal first for an extra $120 on escape. |
+
+[Portrait](Docs/Screenshots/Print.jpg) · [Rehearsal](Docs/Screenshots/Rehearsal.jpg) · [Pumpkin Cup](Docs/Screenshots/Cup.jpg) · [Work orders](Docs/Handoff/06_ODD_JOBS.md)
+
+## Soul Heist
+
+Create a lobby and select **Play solo** or ready up with your LAN crew. For the shorter four-part route, choose **Soul Heist** with the lobby arrows. The limit is **16 minutes**.
 
 1. **The roundup** — Cast with left click. A runner can wind up a shriek. Break sight, catch it, splash it with Q or play dead with C. A hit slows you for two countdown ticks and raises suspicion. Return A, B and C with E at their own coffins. The lids lock on return.
 2. **The theft** — Open M. Split up to steal three lights and press E at each matching coffin. The Collector tracks visible couriers. Run around corners, tap R to leave a diversion, or dash with Q. Face an empty-handed coworker and right-click to pass. F sets a light down. A tag drops your light. A friend can free you with E, or you recover on your own.
@@ -77,7 +93,7 @@ Use the same button without a captured skeleton for your role's skill. The curre
 
 Hold **Tab** for the [three last wishes](Docs/Screenshots/Wishes.jpg). A swift delivery reaches the platform within 18 seconds of the first capture. A flawless ceremony avoids unprotected mistakes. An early plot must be ready before its blessing. Each fulfilled wish pays $20 on burial. In Training these belong to A, B and C in that order. Other modes rotate the assignments. The arrow below the clock points toward a nearby objective. The arrow follows a NavMesh turn when a wall blocks the destination. Its distance is straight-line range. As the reader, press **V** to call only the next sign for your team. [See a call](Docs/Screenshots/Called.jpg) · [Pass in flight](Docs/Screenshots/Flight.jpg) · [Sanctuary](Docs/Screenshots/Sanctuary.jpg)
 
-[Work order and implementation prompt](Docs/Handoff/02_GAMEPLAY.md) · [Session checks](Docs/TEST_RESULTS.md) · [Windows build](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.9.0-heist)
+[Work order and implementation prompt](Docs/Handoff/02_GAMEPLAY.md) · [Session checks](Docs/TEST_RESULTS.md) · [Windows build](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.10.0-jobs)
 
 ## Midnight Parlour · 0.5.0
 
@@ -91,7 +107,7 @@ The four Lamplighters share the worst night shift in Riverhill. Identify the pri
 
 ## Play
 
-[Download the Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.9.0-heist/TheLastFuneral-Heist-Win64.zip) and extract the entire archive. Use the same lobby build on all PCs. The screenshots use sample names and the loopback address for a one-PC test. To play on separate computers, share the host’s LAN address. Earlier versions have a different network protocol. The game uses a trusted local network and UDP 7777.
+[Download the Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.10.0-jobs/TheLastFuneral-Jobs-Win64.zip) and extract the entire archive. Use the same lobby build on all PCs. The screenshots use sample names and the loopback address for a one-PC test. To play on separate computers, share the host’s LAN address. Earlier versions have a different network protocol. The game uses a trusted local network and UDP 7777.
 
 1. Enter an optional nickname. One person selects **Create lobby**, then **Invite friends → Copy address**. If there are multiple adapters, choose the one on your friends' network with **Next**.
 2. Send that IPv4 address to your friends. They can paste it into **Join a lobby**, or open **Friends**, add the host's name and IP and select **Join** from the saved list. The list is stored only on this PC. It is a LAN address book, without online accounts or delivery of invitations.
@@ -132,6 +148,7 @@ Leave your hands free for antics. A wave marks your position for the crew. Play 
 
 | Mode | Time | What changes |
 |---|---|---|
+| Odd Jobs | 22 min | Seven chapters including portrait photography, group choreography and a football match |
 | Soul Heist | 16 min | Roundup, three light deliveries, burial and a chase to South bridge |
 | Long Night | 24 min | Nine burials, echoes, flames and the bell finale |
 | Training | 8 min | Central plots, smaller search area, lower suspicion gain |
@@ -146,6 +163,6 @@ The last three modes can assign a thief, impostor or prankster. Heavy clients sl
 
 ## Open in Unity
 
-Check out `codex/soul-heist` for this milestone and open the root folder with Unity **6000.3.5f2**. Let Unity Package Manager resolve dependencies. Open `Assets/_TheLastFuneral/Parish.unity` and press Play. The scene populates at runtime. Use **Funeral → Build Windows** to build into `Builds/Windows`. The project uses URP, the Input System, Netcode for GameObjects and Unity Transport.
+Check out `codex/odd-jobs` for this milestone and open the root folder with Unity **6000.3.5f2**. Let Unity Package Manager resolve dependencies. Open `Assets/_TheLastFuneral/Parish.unity` and press Play. The scene populates at runtime. Use **Funeral → Build Windows** to build into `Builds/Windows`. The project uses URP, the Input System, Netcode for GameObjects and Unity Transport.
 
 See the [test report](Docs/TEST_RESULTS.md) and [handover](NEXT_SESSION.md). Read [development status](DEVELOPMENT_STATUS.md), [game spec](GAME_SPEC.md), [module contracts](INTEGRATION_CONTRACT.md), [art direction](ART_DIRECTION.md), [credits](ASSET_CREDITS.md) and [license](LICENSE.md). Only the lead integrates main. Follow [AGENTS.md](AGENTS.md) for work on branches.

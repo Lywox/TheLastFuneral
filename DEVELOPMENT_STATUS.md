@@ -1,3 +1,7 @@
+# Odd Jobs · 0.10.0 · December 2026
+
+Use **codex/odd-jobs**, Unity 6000.3.5f2, protocol 10 on all players. The 22-minute default alternates the four Soul Heist objectives with three different assignments. Pick Soul Heist from the arrows for the old route. See the [playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.10.0-jobs), [controls](Docs/OYNA.md) and [tests](Docs/TEST_RESULTS.md). Earlier notes follow.
+
 # Soul Heist 0.9.0 · December 2026
 
 Open **codex/soul-heist**, Unity 6000.3.5f2, scene Assets/_TheLastFuneral/Parish.unity. Match protocol 9 on every client. The [Windows build](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.9.0-heist), [controls](Docs/OYNA.md), [design and playtest plan](Docs/Handoff/05_SOUL_HEIST.md) and [evidence](Docs/TEST_RESULTS.md) cover the active milestone. Earlier notes are history.

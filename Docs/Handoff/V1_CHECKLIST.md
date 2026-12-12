@@ -1,3 +1,11 @@
+## Odd Jobs field test
+
+- [ ] Compare solo, 2 and 4 people playing without positioning assists. Time each chapter and record confused downtime.
+- [ ] Check all photo angles including the ossuary and the market well at different FOVs. Try an emote with the team in frame.
+- [ ] Check the six-tick rehearsal handoff at real LAN latency and after a performer leaves.
+- [ ] Score from a direct shot, a bank and a teammate pass. Check ease of recovery near either boundary.
+- [ ] Finish a shift with and without the seal. Confirm the local wallet after a restart.
+
 ## Soul Heist human checks
 
 - [ ] Play a full shift without travel assists. Try a shriek hit, a catch during windup, playing dead, a wall and a splash.

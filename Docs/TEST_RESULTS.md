@@ -1,3 +1,38 @@
+# Odd Jobs 0.10.0 · December 13, 2026
+
+Source dc5a79d. Windows x64, Unity 6000.3.5f2. [QA markers](JobsChecks.md) · [Player experience report in Azerbaijani](OYUNCU_TESTI.md) · [Design and acceptance](Handoff/06_ODD_JOBS.md).
+
+| Scenario | Observed result |
+|---|---|
+| Editor | 36 combinations of starting index and stride exercised all seven steps, duplicate portraits, wrong poses, back-to-back poses from the same seat, cue expiration, solo continuation, bonus accounting, keeper collision, missed goal, bank and reset. Network shift payload 1112 bytes. |
+| Windows release | Interacted with Create lobby, selected Bone Hunter, entered Play solo and observed the HUD in a live session. The shell asked for network permissions on first host. With the character stationary the guests reached 100% suspicion after 155 game seconds. The failure screen showed 0 errors and allowed a lobby return with role intact. Window automation did not reliably hold movement keys. |
+| Input-only QA probe | The solo probe queues keyboard and mouse input against live movers. It can read positions, nav guidance, cooldowns and objective state. It does not place the character, fix the map, change the timer, pin enemies, place the ball or grant objectives. See the player report for timings. |
+| Solo integration | All three plots finished with 100% dig and fill, 90 in job pay. Direct escape and restart passed. |
+| Pair integration | Both processes completed a wake and finished with the optional seal, followed by a restart. This was an earlier iteration before the extra photobomb assertion. |
+| Four processes | Lobby swaps, gestures, cancellation, unanimous start, a posed photo with $10 tip, relay, tag, rescue, four poses, all three burials, three goals and $120 in job fees and tips. All four saw the sealed win and restarted. Only two workers had to perform. |
+| Older Soul Heist | Two players passed the original shriek, three returns, light transfer, rescue, three burials, optional exit and restart checks. |
+| Package | The Unity release build succeeded. No QA command switches in the release assembly. ZIP CRC verified for 235 entries. The later walking probe and its launch hook are QA-only. The pre-existing AD0001 domain reload analyzer warning in the Unity build is still present. |
+
+The integration scripts use positioning assists, a fixed set of stops and controlled enemy placement. They cover rule transitions and replication. One initial visible solo run timed out at the third dig with the prompt still available. The probe now checks completion until a bounded deadline and logs released inputs. No release was seen on the successful solo and four-player reruns. The initial failure has no confirmed root cause. Network runs used separate local processes on one PC. Physical LAN latency, group enjoyment, accessibility and long play sessions remain open.
+
+## Reproduce on Windows
+
+Close the editor for this checkout before running the first command. The first command creates a QA player. Omit -ReuseBuild after changing the code. The headless walk reports observed progress up to a 145-second cap. Random village layouts can lead to different results. It does not assert a win.
+
+```powershell
+./Tools/Verify.ps1 -OddSolo
+./Tools/Verify.ps1 -OddJobs -Crew 2 -ReuseBuild
+./Tools/Verify.ps1 -OddJobs -Crew 4 -ReuseBuild
+./Tools/Verify.ps1 -Heist -Crew 2 -ReuseBuild
+./Tools/Verify.ps1 -WalkJobs -ReuseBuild
+```
+
+This run used the player flags directly with ParishBuild.Check -oddBuild for a separate output directory and a visible host for screenshots. Shipping uses ParishBuild.Build -oddBuild. Protocol 10 for all clients.
+
+[Menu](Screenshots/JobsMenu.jpg) · [Lobby](Screenshots/JobsParty.jpg) · [Jobs](Screenshots/JobList.jpg) · [Map](Screenshots/JobPins.jpg) · [Portrait](Screenshots/Photobomb.jpg) · [Camera](Screenshots/Camera.jpg) · [Print](Screenshots/Print.jpg) · [Rehearsal](Screenshots/Rehearsal.jpg) · [Dance](Screenshots/DanceCrew.jpg) · [Cup](Screenshots/Cup.jpg) · [Shot](Screenshots/Goal.jpg) · [Result](Screenshots/JobsReport.jpg)
+
+Archive SHA-256 `24c8cf0382168131ced44e558bd9bdd7f1495ff189350f95969242cce20b4976`.
+
 # Soul Heist 0.9.0 · 13 December 2026
 
 Player tests ran on 149fa5e. Shipping revision 8886e80 renames the private ticket font field to clear a compiler warning. Unity 6000.3.5f2 on Windows x64. [Log excerpts](HeistChecks.md) · [Player guide](OYNA.md) · [Design and human playtest](Handoff/05_SOUL_HEIST.md).
