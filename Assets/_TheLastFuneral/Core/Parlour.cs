@@ -16,7 +16,7 @@ public partial class Funeral
     bool starting;
     static readonly string[] duties={"Shields the ritual","Speeds up every carrier","Prepares a plot at once","Reveals and stuns runaways"};
     static readonly string[] badge={"book","candle","spade","net"};
-    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell"};
+    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell","Steal the lights. Escape the Collector."};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
         lamp.transform.SetParent(root,false);lamp.transform.localPosition=pos;
@@ -216,9 +216,10 @@ public partial class Funeral
         Stamp(darkBottom,0,422,width,207,Ink);
         RectFill(0,629,width,94-top,Ink);
         float a=left;
-        Text(a+41,21,313,24,"R I V E R H I L L     /     L O C A L    P L A Y",12,Brass);
-        Text(a+39,42,323,47,"The night shift",38,Chalk,false,true);
-        Text(a+403,12,474,28,"C R E W    L O B B Y",14,Brass,true);
+        Cut(a+40,22,114,23,Poppy,false);
+        Type(a+40,22,114,23,"CREW   /   "+count+" OF 4",13,Color.white,true);
+        Text(a+39,46,323,43,modes[difficulty.Value],38,Chalk,false,true);
+        Type(a+403,12,474,28,"CHOOSE YOUR ROLE",15,Pulp,true);
         if(Bare(a+560,33,160,"Y    Emotes","smile"))SelectPanel(Emotes);
         Divider(a+484,74,312,Rule);
         if(Bare(a+918,34,135,"Wardrobe","coat","paper")){
@@ -239,22 +240,25 @@ public partial class Funeral
             string employee=here?Worker(i)+(self?"  ·  You":i==0?"  ·  Host":""):"Open seat";
             if(!here)Stamp(bloom,cx-186,83,372,502,Fade(Ink,.19f*(1-focus)));
             Stamp(bloom,cx-155,58,310,109,Fade(Ink,.91f));
-            Text(cx-135,88,270,30,employee,19,c,true);
+            Cut(cx-103,87,206,30,ok?Jade:self?Pulp:Fade(Ink,.88f));
+            Type(cx-99,88,198,30,employee,16,ok || self?Soot:Chalk,true);
             if(here && ok)Glyph("check",cx,126,19,Teal);
             else Glyph(self?"star":here?"diamond":"plus",cx,125,15,c);
             Color paper=Color.Lerp(self?Brass:Chalk,Brass,focus);
+            Cut(cx-132,491,264,115,Fade(Ink,.79f),false);
+            RectFill(cx-113,490,226,2,ok?Jade:self?Poppy:Fade(Brass,.33f+focus*.6f));
             Stamp(bloom,cx-152,453,304,166,Fade(Ink,.77f));
             Text(cx-140,494,280,38,jobs[role],31,Color.black,true,true);
             Text(cx-140,492,280,38,jobs[role],31,paper,true,true);
             Text(cx-142,530,284,26,duties[role],16,Chalk,true);
             string action=self?(ok?"READY":"YOUR ROLE"):!here?"Choose role":ok?"READY":Request(i)==mine?"Accept swap":Request(mine)==i?"Cancel request":"Request swap";
             if(self || ok){
-                Glyph(ok?"check":"diamond",cx-57,580,16,c);
-                Text(cx-58,564,136,32,action,14,c,true);
+                Cut(cx-83,565,166,32,ok?Jade:Pulp);
+                Glyph(ok?"check":"diamond",cx-57,581,16,Soot);
+                Type(cx-58,565,136,32,action,14,Soot,true);
             }else{
-                float l=69+focus*25;
-                RectFill(cx-l,600,2*l,1,Color.Lerp(Rule,Brass,focus));
-                Text(cx-122,561,244,37,action,17,Color.Lerp(Brass,Chalk,focus),true);
+                Cut(cx-98,564-focus*2,196,34,Color.Lerp(Slate,Pulp,focus));
+                Type(cx-98,565-focus*2,196,34,action,16,Color.Lerp(Pulp,Soot,focus),true);
                 if(Press(region,"paper"))JobRpc(role);
             }
         }
@@ -263,7 +267,8 @@ public partial class Funeral
         RectFill(a+164,645,1,59,Rule);
         int mode=difficulty.Value;
         bool canChange=IsServer && departure.Value==0;
-        Text(a+232,636,278,35,modes[mode]+"    ·    "+limits[mode]/60+" min",23,Chalk,true,true);
+        Cut(a+184,637,373,68,Slate,false);
+        Type(a+232,636,278,35,modes[mode].ToUpperInvariant()+"    /    "+limits[mode]/60+" MIN",18,Chalk,true);
         Text(a+198,670,346,26,shiftPitch[mode],15,Dim,true);
         if(canChange){
             for(int sign=-1;sign<=1;sign+=2){
@@ -280,7 +285,7 @@ public partial class Funeral
         if(noteUntil>Time.time)status=note;
         Text(a+588,644,364,54,status,status.Length>28?15:20,departure.Value>0?Teal:Chalk,true);
         bool solo=IsServer && count==1;
-        string start=solo?(mode==Shift.LongMode?"Play solo":"Practise alone"):Ready(mine)?"Cancel ready":"Ready";
+        string start=solo?(mode>=Shift.LongMode?"Play solo":"Practise alone"):Ready(mine)?"Cancel ready":"Ready";
         if(KeyButton(new Rect(a+970,642,268,56),start,!Ready(mine),solo?"depart":"",Ready(mine)?"close":"check")){
             if(solo){if(net.ConnectedClients.Count==1)Begin();}
             else ReadyRpc(!Ready(mine));

@@ -44,6 +44,13 @@ public partial class Funeral : NetworkBehaviour
             if(i>=0 && S.convoy>0)factor=Mathf.Max(.62f,factor);
             if(S.eventKind==15 && S.storm>1 && !Witness(Local.transform.position))factor*=.78f;
             if(i>=0 && S.pact==i+1 && S.trouble>0)factor*=S.slow;
+            if(S.Heist && Slot(Local)>=0){
+                var r=S.Stats(Slot(Local));
+                if(r.snared>0)factor*=.28f;
+                else if(r.boost>0)factor*=1.62f;
+                else if(S.Flame(Slot(Local))>=0)factor*=.81f;
+            }
+            if(Slot(Local)>=0 && S.Stats(Slot(Local)).fright>0)factor*=.56f;
             return factor;
         }
     }
@@ -75,7 +82,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=8; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=9; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -90,6 +97,8 @@ public partial class Funeral : NetworkBehaviour
         if(Array.IndexOf(args,"-longNight")>=0)port=7792;
         if(Array.IndexOf(args,"-pact")>=0)port=7794;
         if(Array.IndexOf(args,"-pactSolo")>=0)port=7795;
+        if(Array.IndexOf(args,"-heist")>=0)port=7796;
+        if(Array.IndexOf(args,"-heistSolo")>=0)port=7797;
 #endif
         transport.SetConnectionData(host?"127.0.0.1":address.Trim(),port,host?"0.0.0.0":null);
 #if !PARISH_QA
@@ -127,6 +136,7 @@ public partial class Funeral : NetworkBehaviour
             System.Array.Clear(tracks,0,tracks.Length);
             for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
         }
+        if(now.Heist && now.phase==Shift.Active && now.ActIndex!=prev.ActIndex)AnnounceHeist(now.ActIndex);
         if(now.Extras>prev.Extras){NightAudio.Play("accept");jobUntil=Time.time+4;}
         if(now.phase==prev.phase && now.round==prev.round) return;
         jobUntil=0;
@@ -135,7 +145,7 @@ public partial class Funeral : NetworkBehaviour
         ClearActs();ResetRelay();
         if(now.phase==Shift.Won || now.phase==Shift.Exposed || now.phase==Shift.Expired)FinishBook(now);
         if(now.phase==Shift.Active){
-            BakeRoutes();SyncGraves(now); bookOrder=-1;
+            ClearMotion();BakeRoutes();SyncGraves(now); bookOrder=-1;
             endCamera=false;
             for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
         }
@@ -189,6 +199,7 @@ public partial class Funeral : NetworkBehaviour
                 ? ("place",bone) : ("",bone);
         }
         if(carry && held>=0) return ("drop",held);
+        if(S.Heist && (S.Flame(slot)>=0 || S.Stats(slot).snared>0))return ("",0);
         if(held<0 && S.Long){
             var field=FieldTarget(pos,slot,carry);
             if(field.Item2>=0)return field;
@@ -220,7 +231,7 @@ public partial class Funeral : NetworkBehaviour
             var box=boxes[i];
             Vector3 p=box.transform.position;
             if(carry) {
-                if(S.platform==i+1 || S.Get(i).fill>0) continue;
+                if(S.platform==i+1 || S.Get(i).fill>0 || S.Heist && S.ActIndex!=Shift.Procession) continue;
                 if(box.HeldBy.Value==Empty) Offer("pickup",i,p,3.2f);
                 else if(S.Get(i).helper==0) Offer("assist",i,p);
                 continue;
@@ -229,7 +240,7 @@ public partial class Funeral : NetworkBehaviour
             if(held<0 && S.Has(i,Shift.Loose) && S.Get(i).carrier==0 && Aimed(player,i))
                 Offer("catch",i,Bones(i),role==3?5:Gear(slot)==3?4.2f:3.5f);
             if(!S.Has(i,Shift.Loose|Shift.Sealed)) Offer("seal",i,p,3.2f);
-            if(Distance(pos,stage)<4 && Clear(pos,stage) && S.Has(i,Shift.Sealed) && !S.Has(i,Shift.Blessed) && S.platform==0
+            if(!S.Heist && Distance(pos,stage)<4 && Clear(pos,stage) && S.Has(i,Shift.Sealed) && !S.Has(i,Shift.Blessed) && S.platform==0
                 && Distance(p,stage)<2.3f && (held==i || box.HeldBy.Value==Empty)) return ("stage",i);
             if(!S.Has(i,Shift.Dug)) Offer("dig",i,Plot(i),3.2f);
             else if(Distance(Plot(i),p)<2.5f && (held==i || box.HeldBy.Value==Empty)
@@ -250,6 +261,7 @@ public partial class Funeral : NetworkBehaviour
         var s=S;
         (string cue,int i)=Target(player,input==1);
         if(FieldAction(cue) && input<=1)return;
+        if(s.Heist && !s.CanRun(slot))return;
         if(s.Flame(slot)>=0 && input!=8)return;
         if(input==10){
             if(!s.CanAnswer(slot) || s.callSerial!=ticket || s.round!=round || Held(id)>=0 || Act(slot)!=0)return;
@@ -353,7 +365,7 @@ public partial class Funeral : NetworkBehaviour
         state.Value=s;
         ActionRpc(slot,cue,i);
         nextAction[slot]=Time.time+(cue=="shovel" || cue=="fill"?.55f:cue=="seal" && role!=1?.35f:cue=="verse"?.16f:.23f);
-        if(!changed && !s.LastCall)CueRpc(input==10 && cue=="verse"?"answer":cue,i);
+        if(!changed && !s.LastCall)CueRpc(s.Heist && cue=="place"?"locked":input==10 && cue=="verse"?"answer":cue,i);
         if(s.phase==Shift.Won) CueRpc("win",i);
         if(s.phase==Shift.Exposed) CueRpc("lose",i);
     }
@@ -417,6 +429,7 @@ public partial class Funeral : NetworkBehaviour
         }
         if(mapOpen)return;
         PerformKeys();
+        if(S.Heist && HeistKeys(k))return;
         if(PactKeys(k) || FieldKeys(k))return;
         RelayInput(k);
         if(k[Interact].wasPressedThisFrame && Target(Local,false).Item1==""){
@@ -457,7 +470,8 @@ public partial class Funeral : NetworkBehaviour
     void CueRpc(string cue,int i) {
         var loc=cue=="dig"||cue=="bury"||cue=="shovel"||cue=="fill"?Plot(i):cue=="bell"?bellPoint:cue=="catch"?Bones(i):boxes[i].transform.position;
         if(cue=="verse" || cue=="mistake" || cue=="bless") loc=altarPoint;
-        Effect(cue switch {"answer"=>"candle","grumble"=>"guest","shovel" or "fill"=>"dig","place"=>"pickup","stage"=>"seal","verse"=>"click","guard"=>"bless","call"=>"paper","mistake"=>"mistake",_=>cue},loc);
+        if(cue is "shovel" or "fill" or "dig" or "bury")StartCoroutine(SoilStrike(loc,cue,S.round));
+        else Effect(cue switch {"locked"=>"seal","answer"=>"candle","grumble"=>"guest","shovel" or "fill"=>"dig","place"=>"pickup","stage"=>"seal","verse"=>"click","guard"=>"bless","call"=>"paper","mistake"=>"mistake",_=>cue},loc);
         if(cue=="start"){
             NightAudio.Play("bell");
             for(int j=0;j<3;j++) for(int k=0;k<6;k++) tracks[j,k]=Vector3.zero;
@@ -486,7 +500,8 @@ public partial class Funeral : NetworkBehaviour
             "witness" => "The guests saw a skeleton!",
             "organ" => "Organ playing. Keep the dancer away!",
             "supply" => "Shipment collected. Supplies restored.",
-            "start" => "Midnight! All three clients have escaped.",
+            "start" => S.Heist?"Round up the three runaways.":"Midnight! All three clients have escaped.",
+            "locked" => id+" secured.",
             "place" => "Close the lid before they get out!",
             "stage" => "Read the book. Follow the highlighted sign.",
             "answer" => "The choir answered from across the village.",

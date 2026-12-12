@@ -5,9 +5,9 @@ using Unity.Netcode;
 
 public partial class Funeral
 {
-    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition","Long Night"};
-    static readonly int[] limits={480,360,300,360,720,1440};
-    readonly NetworkVariable<int> difficulty=new(Shift.LongMode);
+    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition","Long Night","Soul Heist"};
+    static readonly int[] limits={480,360,300,360,720,1440,960};
+    readonly NetworkVariable<int> difficulty=new(Shift.HeistMode);
     static readonly Vector3[] plots={
         new(-5,0,7),new(0,0,7),new(5,0,7),new(-12,0,7),new(12,0,7),
         new(-22,0,7),new(22,0,7),new(-22,0,-7),new(22,0,-7)
@@ -74,6 +74,13 @@ public partial class Funeral
         s.level=mode;
         s.register=Random.Range(0,registers.Length);
         s.errand=Random.Range(0,stops.Length);
+        if(s.Heist){
+            s.siteOffset=Random.Range(0,9);
+            s.stride=new[]{2,4,5,7}[Random.Range(0,4)];
+            if(s.Vault(3)==8)s.siteOffset=(s.siteOffset+1)%9;
+            s.errand=s.Vault(4);
+            ResetHunt();
+        }
         if(s.Long){
             s.firstRegister=s.register;
             s.siteOffset=Random.Range(0,9);
@@ -91,9 +98,10 @@ public partial class Funeral
             v.plot=pool[i];
             v.kind=i==1?1:mode<2?0:i==0?Random.Range(0,2)*2:Random.Range(3,6);
             if(mode==4 && i==0)v.kind=2;
+            if(s.Heist)v.kind=i==1?1:i==0?0:3;
             s.Set(i,v);
             var start=new Vector3((i-1)*5,0,i==1?2:-1);
-            if(mode>=2 && i!=1)start=mode==4?stops[i==0?0:5]:new Vector3((i-1)*18,0,0);
+            if(!s.Heist && mode>=2 && i!=1)start=mode==4?stops[i==0?0:5]:new Vector3((i-1)*18,0,0);
             MoveBone(i,start);
             restUntil[i]=steer[i]=0; lastLead[i]=lastHelp[i]=Vector3.zero;
             corners[i]=null; waypoints[i]=0;
@@ -138,7 +146,7 @@ public partial class Funeral
                     target=stage+Vector3.right*(type==4?1.6f:0);
                     if(Distance(p,target)<1.1f){restUntil[i]=now+2;break;}
                 }else if(type==3 && S.stolen==0 && !flee)target=new Vector3(4,0,-14);
-                if(!heard && (S.level==0 || (S.Long && S.watch==0))){
+                if(!heard && (S.level==0 || S.Heist || (S.Long && S.watch==0))){
                     target.x=Mathf.Clamp(target.x,-7.5f,7.5f);
                     target.z=Mathf.Clamp(target.z,-8,10);
                     if(type==1 && !flee)target=stage;

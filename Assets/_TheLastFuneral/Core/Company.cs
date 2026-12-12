@@ -40,7 +40,7 @@ public partial class Funeral
         if(S.phase!=Shift.Active || Intro || gear< -1 || gear>4 || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
         var actor=client.PlayerObject;
         int seat=Slot(actor);
-        if(seat<0 || Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0 || nextAction[seat]>Time.time)return;
+        if(seat<0 || S.Heist && (S.Flame(seat)>=0 || !S.CanRun(seat)) || Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0 || nextAction[seat]>Time.time)return;
         var pos=actor.transform.position;
         if(gear==-1){
             if(Rack(seat).Value.w>0)return;
@@ -106,6 +106,7 @@ public partial class Funeral
     }
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void ActionRpc(int slot,string cue,int index){
+        StartMotion(slot,cue,index);
         gesture[slot]=cue switch {
             "catch"=>"net","water" or "refill"=>"water","dig" or "shovel" or "fill" or "bury"=>"dig",
             "bell"=>"bell","speech" or "organ"=>"wave","verse" or "bless" or "stage"=>"book",_=>"carry"
@@ -127,7 +128,7 @@ public partial class Funeral
         var pos=Local.transform.position;
         bool indoors=Witness(pos) || pos.y<0 || (Mathf.Abs(pos.z+22)<4 && Mathf.Abs(pos.x)>17 && Mathf.Abs(pos.x)<35);
         Weather(pos,indoors);
-        bool chase=false;
+        bool chase=S.Heist && S.pursuit!=0;
         for(int j=0;j<3;j++)if(S.Has(j,Shift.Loose) && S.Get(j).carrier==0 && Distance(pos,Bones(j))<5)chase=true;
         string mood=S.phase==Shift.Won?"win":S.phase!=Shift.Active?"lose":S.dance>0 || S.suspicion>75?"chaos":S.platform>0?"ceremony":chase?"chase":S.suspicion>40?"suspense":"waltz";
         NightAudio.UpdateMix(mood,pos,indoors);
@@ -162,7 +163,7 @@ public partial class Funeral
         for(int j=0;j<4;j++){
             if(!Seat(j))continue;
             var r=S.Stats(j);
-            string award=r.saves>0?"Stowaway Wrangler":r.lamps>=2?"Keeper of the Flame":r.errors>=2?"Worst Priest of the Month":r.dropped>=2?"Professional Coffin Dropper":r.paired>5?"Partner of the Night":r.caught>=2?"Certified Skeleton Hunter":r.dug>=2?"Fastest Gravedigger":r.rituals>0?"Ritual Reader":r.supplied>0?"Quartermaster":r.distracted>0?"Guest Relations":r.buried>0?"Last Responder":"On duty";
+            string award=r.saves>0?(S.Heist?"Lifesaver":"Stowaway Wrangler"):r.lamps>=2?"Keeper of the Flame":r.errors>=2?"Worst Priest of the Month":r.dropped>=2?"Professional Coffin Dropper":r.paired>5?"Partner of the Night":r.caught>=2?"Certified Skeleton Hunter":r.dug>=2?"Fastest Gravedigger":r.rituals>0?"Ritual Reader":r.supplied>0?"Quartermaster":r.distracted>0?"Guest Relations":r.buried>0?"Last Responder":"On duty";
             Text(x+26,y,455,25,Worker(j)+"    /    "+award,16,Brass);
             Text(x+26,y+25,455,23,$"Caught {r.caught}    Carried {r.carried}    Drops {r.dropped}    Rituals {r.rituals}    Errors {r.errors}",14,Chalk);
             Text(x+26,y+47,455,22,$"Dug {r.dug}    Buried {r.buried}    Speeches {r.distracted}    Supplies {r.supplied}    Carry {r.seconds}s",14,Dim);

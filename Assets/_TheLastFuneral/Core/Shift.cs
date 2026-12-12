@@ -10,10 +10,13 @@ public partial struct Shift : INetworkSerializeByMemcpy
         public int carrier, helper, stun, stability, warning, seen, dig, plot, kind, fill;
         public double lowered;
         public int deal, lamp;
+        public int onGround,tainted,transfer,shouting,resting;
+        public UnityEngine.Vector3 landed;
         public int wish, outcome, capturedAt, relay, courier, splashed, melody, notes, tuned;
         public double revealUntil, struck;
     }
     public struct Record {
+        public int snared,boost,recover,whistle,fright;
         public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes, errands, lamps, saves, answers;
     }
     Record r0,r1,r2,r3;
@@ -48,7 +51,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
     public int sanctuary,convoy,tracked,called;
     public int Wishes => bankWishes+ (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
     public int Relays => bankRelays+ (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
-    public int Bonus => Wishes*20+Relays*10+Extras*15+paid*award;
+    public int Bonus => Wishes*20+Relays*10+Extras*15+paid*award+(Heist && phase==Won && stolenSeal!=0?HeistPrize:0);
     public static int Recharge(int role)=>role switch{0=>36,1=>28,2=>24,_=>26};
     public bool InvokeSkill(int seat,int role,int target=-1,int visible=0){
         if(phase!=Active || seat<0 || seat>3 || role<0 || role>3 || Carry(seat)>=0)return false;
@@ -121,10 +124,14 @@ public partial struct Shift : INetworkSerializeByMemcpy
     }
     public string Tick() {
         if(phase!=Active) return null;
+        if(Heist)HeistTick();
+        if(chorus>0)chorus--;
         if(--remaining<=0) { phase=Expired; return "lose"; }
         for(int j=0;j<4;j++){
             var r=Stats(j);
-            if(r.cooldown>0){r.cooldown--;SetRecord(j,r);}
+            if(r.fright>0)r.fright--;
+            if(r.cooldown>0)r.cooldown--;
+            SetRecord(j,r);
         }
         if(sanctuary>0)sanctuary--;
         if(convoy>0)convoy--;
@@ -139,6 +146,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         for(int i=0;i<3;i++){
             var v=Get(i);
             if(v.wish==Express && v.outcome==0 && v.capturedAt>0 && v.capturedAt-remaining>Deadline)v.outcome=Missed;
+            if(v.resting>0)v.resting--;
             if(v.stun>0) v.stun--;
             if(v.splashed>0)v.splashed--;
             if(v.seen>0) v.seen--;
@@ -167,15 +175,20 @@ public partial struct Shift : INetworkSerializeByMemcpy
         if(cue=="refill"){ bottles=3; return true; }
         if(Has(i,Buried|Sleeping)) return false;
         if(cue=="water" && water==0 && bottles>0 && Has(i,Loose) && v.carrier==0) {
-            water=3; bottles--; v.splashed=v.stun=4; Set(i,v); return true;
+            water=3; bottles--;v.shouting=0; v.splashed=v.stun=4; Set(i,v); return true;
         }
         if(cue=="catch" && Has(i,Loose) && v.carrier==0 && Carry(slot)<0) {
             if(v.stun>0 && v.splashed>0)sideJobs|=4;
             if(v.capturedAt==0)v.capturedAt=remaining;
-            v.carrier=slot+1; captures++; if(v.kind==3){bottles=Math.Min(3,bottles+stolen);stolen=0;} if(i==1)dance=0;
+            v.shouting=0;v.carrier=slot+1; captures++; if(v.kind==3){bottles=Math.Min(3,bottles+stolen);stolen=0;} if(i==1)dance=0;
         }
         else if(cue=="place" && Has(i,Loose) && v.carrier==slot+1) {
             v.carrier=0; v.stun=0; cases &= ~(Loose<<(6*i));
+            if(Heist){
+                add=Sealed;v.stability=100;v.warning=0;
+                if(v.relay==1)v.relay=2;
+                if(v.wish==Express && v.outcome==0)v.outcome=v.capturedAt-remaining<=Deadline?Met:Missed;
+            }
         }
         else if(cue=="dig" && !Has(i,Dug)) {
             v.dig=Math.Min(100,v.dig+(role==2?50:25));
@@ -184,7 +197,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         }
         else if(Has(i,Loose)) return false;
         else if(cue=="seal" && !Has(i,Sealed)) {add=Sealed; v.stability=100; v.warning=0;if(v.relay==1)v.relay=2;}
-        else if(cue=="stage" && platform==0 && Has(i,Sealed) && !Has(i,Blessed)){
+        else if(!Heist && cue=="stage" && platform==0 && Has(i,Sealed) && !Has(i,Blessed)){
             if(pact==i+1){
                 if(trouble>0)Alert(6);
                 Dismiss();
@@ -223,7 +236,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         Set(i,v);
         cases |= add<<(6*i);
         switch(slot){case 0: score0++;break; case 1: score1++;break; case 2: score2++;break; default: score3++;break;}
-        if(Count==3 && !Long) phase=Won;
+        if(Count==3 && !Long && !Heist) phase=Won;
         return true;
     }
 }

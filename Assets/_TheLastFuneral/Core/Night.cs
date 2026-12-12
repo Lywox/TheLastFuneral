@@ -66,6 +66,7 @@ public partial class Funeral
         float dt=Mathf.Clamp(Time.time-simulationAt,.04f,.12f);
         simulationAt=Time.time+.05f;
         var s=S;
+        if(s.Heist)Hunt(ref s);
         if(s.rush>0){
             var lead=Seat(s.caller-1);
             if(!lead || !Lead(s.pact-1,lead)){
@@ -81,11 +82,12 @@ public partial class Funeral
             if(v.courier!=0 && !Seat(v.courier-1)){s.ReturnLight(i);continue;}
             if(s.Has(i,Shift.Sleeping))continue;
             if(s.Has(i,Shift.Loose)){
+                bool shouting=Shout(ref s,i,ref v);
                 if(v.carrier!=0){
                     var owner=Seat(v.carrier-1);
                     if(!owner){s.Escape(i); MoveBone(i,Bones(i)); v=s.Get(i);}
                     else Position(i).Value=owner.transform.position+owner.transform.forward*.96f-Vector3.up*.65f;
-                } else if(v.stun==0 && (i!=1 || s.dance==0)) Roam(i,dt);
+                } else if(!shouting && v.stun==0 && (i!=1 || s.dance==0)) Roam(i,dt);
             }
             var box=boxes[i];
             var helper=Seat(v.helper-1);
@@ -110,6 +112,7 @@ public partial class Funeral
             s.Set(i,v);
         }
         state.Value=s;
+        if(s.phase==Shift.Exposed)CueRpc("lose",0);
     }
     // Carry only poses that fit the loaded scenery. Keep the last good anchor
     // when the forward sweep is blocked and let go if the carrier walks away.
@@ -169,7 +172,7 @@ public partial class Funeral
                 }
             } else if(s.platform!=i+1){
                 bool unsealed=!s.Has(i,Shift.Sealed);
-                if(!unsealed && (s.convoy>0 || s.pact==i+1)){v.stability=100;v.warning=0;}
+                if(!unsealed && (s.Heist || s.convoy>0 || s.pact==i+1)){v.stability=100;v.warning=0;}
                 else if(v.warning>0) {
                     if(!unsealed && v.stability>50) v.warning=0;
                     else if(--v.warning==0){
@@ -181,6 +184,10 @@ public partial class Funeral
                 }
             }
             s.Set(i,v);
+        }
+        if(s.Heist){
+            if(s.phase==Shift.Exposed)CueRpc("lose",0);
+            return;
         }
         if(s.LastCall)return;
         if(--s.nextEvent<=0 && s.storm==0){

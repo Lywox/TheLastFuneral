@@ -197,7 +197,17 @@ public sealed class RiverhillRig : MonoBehaviour
     // Analytic shoulder-elbow-wrist constraint. Call after Sample, using world coordinates.
     public void Reach(bool right,Vector3 target)
     {
-        if(firstPerson)return;
+        if(firstPerson){
+            var hand=right?RightHand:RightHand.parent.parent.Find("ForearmL/HandL");
+            if(!hand)return;
+            var fore=hand.parent;
+            var d=hand.position-fore.position;
+            var vTarget=target-fore.position;
+            if(d.sqrMagnitude<.0001f || vTarget.sqrMagnitude<.0001f)return;
+            fore.rotation=Quaternion.FromToRotation(d,vTarget)*fore.rotation;
+            fore.position+=Vector3.ClampMagnitude(target-hand.position,.31f);
+            return;
+        }
         Transform wrist=right?RightHand:RightHand.parent.parent.parent.Find("ArmL/ForearmL/HandL");
         if(!wrist)return;
         var elbow=wrist.parent;

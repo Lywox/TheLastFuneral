@@ -128,8 +128,16 @@ public partial class Funeral
         Panel(x,42,470,636);
         Text(x+23,60,350,44,"Your first night",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
-        string[] headings={"Find the missing clients","Bring them home","Read the signs","Lay them to rest","The Long Night","The pact"};
-        string[] hints={
+        bool heist=S.Heist || !IsSpawned;
+        string[] headings=heist?new[]{"Round up the dead","Steal the lights","Lose the Collector","Bring a friend back","Bury the three","Steal his heart"}:new[]{"Find the missing clients","Bring them home","Read the signs","Lay them to rest","The Long Night","The pact"};
+        string[] hints=heist?new[]{
+            $"Aim and click to catch. {Interact} at the matching coffin.\nRight click to pass to a friend or throw into the box.",
+            $"Press {Interact} at a light, then {Interact} at its coffin. M shows\nthe route. Right click passes the light. {CarryKey} sets it down.",
+            "Q gives a burst of speed. R rings a decoy at your feet.\nBreak sight at corners. Move before his grab lands.",
+            $"If caught, your light drops. A friend can press {Interact}\nto free you. Alone, recover after five seconds.",
+            $"Lift with {CarryKey}. Carry to the right letter and hold {Interact}\nto dig, lower and fill. H activates your role skill.",
+            $"Get the heart inside the chapel. Take it to South\nbridge with {Interact}. The optional seal pays $120 on escape."
+        }:new[]{
             "Aim and click to cast. Q stuns a runaway. L tracks.\nRight click or H uses your role skill. Hold Tab for wishes.",
             $"Match the letter on the coffin. Press {Interact} to place.\nRight click to pass. Lock with {Interact}. Lift or help with {CarryKey}.",
             $"Stage the coffin with {Interact}. The reader uses V to call\na sign. A free friend can press V to answer once.",
@@ -185,6 +193,15 @@ public partial class Funeral
             Dot(boxes[i].transform.position,letter,Brass,0);
             if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)Dot(Bones(i),letter,Red);
         }
+        if(S.Heist && ChaseAct(S.ActIndex)){
+            Dot(keeper.Value,"!",Poppy);
+            for(int i=0;i<3;i++)if(S.Relic(i) && S.Get(i).courier==0)
+                Dot(LightPoint(i),S.ActIndex==Shift.EscapeRun?"H":((char)('A'+i)).ToString(),Jade,23);
+            if(S.ActIndex==Shift.EscapeRun){
+                Dot(stops[8],"X",Jade,23);
+                if(S.stolenSeal==0)Dot(stops[S.Vault(3)],"$",Brass,23);
+            }
+        }
         if(S.rush>0)Dot(Wick,"!",Teal);
         for(int j=0;j<stops.Length;j++)Dot(stops[j],(j+1).ToString(),FieldAt(j)>=0?Brass:j==S.errand?Teal:Chalk);
         for(int i=0;i<4;i++){
@@ -206,14 +223,15 @@ public partial class Funeral
             Text(d,y,28,29,(j+1).ToString(),15,Brass);
             Text(d+32,y,178,29,places[j],16,colour);
             int mark=FieldAt(j);
-            if(mark>=0)Text(d+196,y,94,29,FieldName+" "+(char)('A'+mark),15,Brass);
+            if(S.Heist && HeistStation(j)!="")Type(d+196,y,94,29,HeistStation(j),15,Jade);
+            else if(mark>=0)Text(d+196,y,94,29,FieldName+" "+(char)('A'+mark),15,Brass);
             else if(j==S.errand)Text(d+196,y,94,29,"Supply",15,Teal);
         }
         RectFill(d,495,280,1,Rule);
         Text(d,511,100,27,"Graves",16,Teal);
         Text(d+85,511,98,27,"Coffins",16,Brass);
         Text(d+171,511,111,27,"Runaways",16,Red);
-        Text(d,549,293,44,S.rush>0?"Pact    /    "+wickNames[S.wick]+"    "+S.rush+"s":S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
+        Text(d,549,293,44,S.Heist?(S.ActIndex==Shift.EscapeRun?"H   Heart      X   Exit      $   Seal":"!   Collector     /     "+acts[S.ActIndex]):S.rush>0?"Pact    /    "+wickNames[S.wick]+"    "+S.rush+"s":S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
         Text(d,604,282,33,"M    Close map",17,Brass);
     }
 }

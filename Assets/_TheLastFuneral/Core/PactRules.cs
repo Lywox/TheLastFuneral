@@ -7,7 +7,7 @@ public partial struct Shift
     public int pact, caller, wick, rush, trouble, offers, paid, award, rescues;
     public int echoUsed, callSerial, lured;
     public float reach,block,slow;
-    public bool CanOffer(int i)=>phase==Active && level!=0 && pact==0 && i>=0 && i<3 &&
+    public bool CanOffer(int i)=>!Heist && phase==Active && level!=0 && pact==0 && i>=0 && i<3 &&
         Has(i,Sealed) && !Has(i,Buried|Blessed|Loose|Sleeping) && platform!=i+1 && Get(i).deal==0;
     public bool OfferPact(int i,int seat,int seconds){
         if(!CanOffer(i) || seat<0 || seat>3 || seconds<=0)return false;

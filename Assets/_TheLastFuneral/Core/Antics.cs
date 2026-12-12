@@ -26,7 +26,7 @@ public partial class Funeral
         int seat=Slot(actor);
         if(seat<0 || seat>3)return;
         double t=net.ServerTime.Time;
-        if(t<serverBeat[seat] || (!LobbyOpen && (Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0)))return;
+        if((S.Heist && (S.Flame(seat)>=0 || !S.CanRun(seat))) || t<serverBeat[seat] || (!LobbyOpen && (Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0)))return;
         var pos=actor.transform.position;
         serverBeat[seat]=t+1.1;
         bool duo=false;

@@ -12,6 +12,7 @@ public partial class Funeral
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
         else if(Array.IndexOf(args,"-parishJoin")>=0) StartCoroutine(Exercise(false));
+        else if(Array.IndexOf(args,"-heistSolo")>=0)StartCoroutine(SoloHeist());
         else if(Array.IndexOf(args,"-pactSolo")>=0)StartCoroutine(SoloPactExercise());
         else if(Array.IndexOf(args,"-tour")>=0)StartCoroutine(Tour());
         else if(Array.IndexOf(args,"-parishShots")>=0) StartCoroutine(Photos());
@@ -248,8 +249,9 @@ public partial class Funeral
         yield return new WaitForSeconds(1);
         RegisterRpc(new Unity.Collections.FixedString64Bytes(new[]{"Rowan","Mira","Felix","Nora"}[seat]));
         bool wager=Array.IndexOf(args,"-pact")>=0;
+        bool hunt=Array.IndexOf(args,"-heist")>=0;
         bool full=wager || Array.IndexOf(args,"-longNight")>=0;
-        if(host){if(!full)difficulty.Value=0; JobRpc(1);}
+        if(host){difficulty.Value=hunt?Shift.HeistMode:full?Shift.LongMode:0; JobRpc(1);}
         if(seat==2)SelectOutfit(1);
         if(seat==1){
             yield return new WaitUntil(()=>Request(0)==1);
@@ -298,6 +300,7 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
+        if(hunt){yield return HeistExercise(seat);yield break;}
         if(wager){yield return PactExercise(seat);yield break;}
         if(full){yield return NightExercise(seat);yield break;}
         if(Array.IndexOf(args,"-relay")>=0){

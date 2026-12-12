@@ -103,10 +103,10 @@ public partial class Funeral
             Undertaking.Pose(guests[i],"sit",i);
         }
     }
-    bool KeyboardDig()=>UnityEngine.InputSystem.Keyboard.current?[Interact].isPressed==true && (Target(Local,false).Item1 is "dig" or "bury");
     partial void UpdateView() {
         float t=(float)net.ServerTime.Time;
-        int localRole=Time.time<swingUntil?3:KeyboardDig()?2:Gear(Slot(Local));
+        bool stroke=Time.time-shovelAt[Slot(Local)]<.57f;
+        int localRole=stroke?2:Time.time<swingUntil?3:Gear(Slot(Local));
         if(!handLight){
             handLight=new GameObject("Tracking lamp").AddComponent<Light>();
             handLight.color=new Color(1,.74f,.4f); handLight.range=8; handLight.intensity=5;
@@ -127,7 +127,7 @@ public partial class Funeral
             Shader.SetGlobalFloat("_ParishMist",weather);
         }
         bool working=S.phase==Shift.Active && !Intro;
-        ShowField(working,t);PactView(t,working);
+        ShowField(working,t);PactView(t,working);ShowHunt(working,t);
         shipment.SetActive(working && FieldAt(S.errand)<0);
         shipment.transform.position=stops[S.errand]+Vector3.up*(1.1f+.06f*Mathf.Sin(t*2.7f));
         shipment.transform.rotation=Quaternion.Euler(0,60*t,0);
@@ -151,15 +151,22 @@ public partial class Funeral
             }
             if(armShade!=Look(mineSlot))Wear(arms,roleKey,armShade=Look(mineSlot));
             arms.SetActive(working && !showFull);
-            bool occupied=Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0;
-            bool digging=KeyboardDig();
+            bool occupied=Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
+            bool digging=stroke;
             bool cast=Time.time<swingUntil;
             string action=digging?"dig":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
                 Local.GetComponent<CharacterController>().velocity.sqrMagnitude>.5f?"walk":"idle";
             Undertaking.Pose(arms,action,t);
-            for(int j=0;j<4;j++)handTools[j].SetActive(!occupied && j==localRole);
+            for(int j=0;j<4;j++)handTools[j].SetActive((!occupied || stroke || cast) && j==localRole);
+            handTools[2].transform.localScale=Vector3.one*.38f;
+            handTools[2].transform.localPosition=new Vector3(.033f,-.026f,0);
             float swing=cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
             handTools[localRole].transform.localRotation=Quaternion.Euler((localRole==0?-54:12)+swing,-12,-18);
+            if(stroke)WorkStroke(arms,handTools[2],mineSlot,true);
+            else if(S.Carry(mineSlot)>=0 && !cast){
+                Undertaking.Reach(arms,true,eyes.transform.TransformPoint(new Vector3(.206f,-.279f,.683f)));
+                Undertaking.Reach(arms,false,eyes.transform.TransformPoint(new Vector3(-.219f,-.307f,.69f)));
+            }
         }
         if(disguise.activeSelf && S.Get(2).kind!=4)disguise.SetActive(false);
         for(int i=0;i<3;i++) {
@@ -174,7 +181,9 @@ public partial class Funeral
             float lift=v.fill>0?1.21f*(1-Mathf.SmoothStep(0,1,(float)(net.ServerTime.Time-v.lowered)/.85f)):0;
             lids[i].transform.localPosition=Vector3.up*(lift-.33f);
             bool free=S.Has(i,Shift.Loose);
-            bool open=free || (!S.Has(i,Shift.Sealed|Shift.Sleeping) && S.phase==Shift.Active);
+            WarnRunner(i,working && free && v.shouting>0,t);
+            bool lowering=Time.time-lowerAt[i]<.33f && !free && !lost;
+            bool open=free || lowering || (!S.Has(i,Shift.Sealed|Shift.Sleeping) && S.phase==Shift.Active);
             if(hinge[i]) hinge[i].localRotation=Quaternion.Slerp(hinge[i].localRotation,
                 Quaternion.Euler(0,0,open?-102:0),Time.deltaTime*9);
             bool riding=riderIndex==i && !free && !done && !lost;
@@ -190,6 +199,9 @@ public partial class Funeral
                 bool mine=v.carrier==Slot(Local)+1;
                 bool dancing=lost || (i==1 && S.dance>0 && v.stun==0 && v.carrier==0);
                 var here=lost?Plot(i)+Vector3.back*2:Bones(i);
+                bool flying=InFlight(i);
+                float size=(v.carrier!=0 || !free || flying) && !lost?mine && !showFull?.51f:.73f:v.kind==2?1.22f:1;
+                if(!lost && v.carrier!=0)size=Mathf.Lerp(haulScale[i],size,Mathf.SmoothStep(0,1,(Time.time-haulAt[i])/.32f));
                 var point=here;
                 var motion=here-tr.position;motion.y=0;
                 if(motion.sqrMagnitude>.0001f)strideEnd[i]=Time.time+.17f;
@@ -198,15 +210,25 @@ public partial class Funeral
                 if(!free && !lost) {
                     point=boxes[i].transform.position+boxes[i].transform.forward*.7f;
                     rot=boxes[i].transform.rotation*Quaternion.Euler(-90,0,0);
-                } else if(mine && !lost && !showFull) {
-                    point=Local.transform.position+Local.transform.forward*1.16f+Local.transform.right*.42f-Vector3.up*.41f;
-                    rot=Local.transform.rotation*Quaternion.Euler(0,180,12);
+                    if(lowering){
+                        float mix=Mathf.SmoothStep(0,1,(Time.time-lowerAt[i])/.32f);
+                        size=Mathf.Lerp(lowerScale[i],size,mix);
+                        point=Arc(lowerStart[i],point,mix)-Vector3.up*(2.3f*mix*(1-mix));
+                        rot=Quaternion.Slerp(lowerTurn[i],rot,mix);
+                    }
+                } else if(v.carrier!=0 && !lost && Seat(v.carrier-1)){
+                    Cradle(i,Seat(v.carrier-1).transform,mine && !showFull,t,ref point,ref rot,size);
+                } else if(!lost && v.shouting>0 && Seat(v.shouting-1)){
+                    Vector3 look=Seat(v.shouting-1).transform.position-here;look.y=0;
+                    if(look.sqrMagnitude>.002f)rot=Quaternion.Slerp(tr.rotation,Quaternion.LookRotation(look),1-Mathf.Exp(-Time.deltaTime*15));
+                    point+=Vector3.up*(.06f+.052f*Mathf.Sin(t*16));
                 }
-                bool flying=InFlight(i);
+                if(!lost && free && v.carrier==0 && Time.time-shoveAt[i]<.32f)
+                    point+=rot*Vector3.forward*.39f*Mathf.Sin(Mathf.PI*(Time.time-shoveAt[i])/.32f);
                 if(flying)Fly(i,ref point,ref rot);
-                tr.localScale=Vector3.one*((v.carrier!=0 || !free || flying) && !lost?.71f:v.kind==2?1.22f:1);
+                tr.localScale=Vector3.one*size;
                 tr.SetPositionAndRotation(point,rot);
-                string motionName=flying?"captured":dancing?"dance":!free?"idle":v.carrier!=0?"captured":v.stun>0?"stun":
+                string motionName=v.shouting>0?"laugh":Time.time-shoveAt[i]<.32f?"panic":flying?"captured":dancing?"dance":!free?"idle":v.carrier!=0?"captured":v.stun>0?"stun":
                     Time.time<strideEnd[i]?(v.kind==2 || v.kind==4?"walk":"run"):v.kind==5?"laugh":"idle";
                 bool hidden=!flying && v.kind==4 && free && !lost && v.stun==0 && v.carrier==0 && Distance(point,stage)<5 && Distance(Local.transform.position,point)>3.5f;
                 if(i==2)disguise.SetActive(hidden);
@@ -259,7 +281,7 @@ public partial class Funeral
             if(shades[seat]!=Look(seat))Wear(actor,role,shades[seat]=Look(seat));
             var tr=actor.transform;
             int held=Held(obj.OwnerClientId);
-            bool carrying=held>=0 || S.Carry(seat)>=0;
+            bool carrying=held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
             float step=Distance(obj.transform.position,lastPosition[seat]);
             if(step>.003f){
                 walkingUntil[seat]=Time.time+.11f;
@@ -272,17 +294,27 @@ public partial class Funeral
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);
-            int key=action=="dig"?2:action=="net"?3:Gear(seat);
+            bool scooping=Time.time-shovelAt[seat]<.57f;
+            int key=scooping || action=="dig"?2:action=="net"?3:Gear(seat);
             if(issued[seat]!=key){
                 if(staffTools[seat])Destroy(staffTools[seat]);
                 issued[seat]=key;
                 staffTools[seat]=Prop(roleTools[key],Undertaking.Grip(actor),Vector3.zero);
                 staffTools[seat].transform.localRotation=Quaternion.Euler(key==0?-58:0,0,-16);
             }
-            staffTools[seat].SetActive(!carrying && act==0);
+            staffTools[seat].SetActive((!carrying || scooping) && act==0);
+            if(scooping)WorkStroke(actor,staffTools[seat],seat,false);
+            else if(key==2){
+                staffTools[seat].transform.localPosition=Vector3.zero;
+                staffTools[seat].transform.localRotation=Quaternion.Euler(0,0,-16);
+            }
             if(!carrying && act==0 && key==1)
                 HangLantern(staffTools[seat].transform,Undertaking.Grip(actor),tr.rotation,t+seat);
-            if(held>=0){
+            if(S.Carry(seat)>=0){
+                Undertaking.Reach(actor,true,tr.TransformPoint(new Vector3(.219f,1.05f,.418f)));
+                Undertaking.Reach(actor,false,tr.TransformPoint(new Vector3(-.21f,1.04f,.418f)));
+            }
+            if(held>=0 && !scooping){
                 var box=boxes[held].transform;
                 Vector3 grip=box.position+box.forward*(Vector3.Dot(tr.position-box.position,box.forward)>0?.87f:-.87f);
                 Undertaking.Reach(actor,true,grip+tr.right*.4f);

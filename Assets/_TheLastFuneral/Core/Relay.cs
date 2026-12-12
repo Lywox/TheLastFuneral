@@ -91,7 +91,7 @@ public partial class Funeral
         if(seat<0 || seat>3 || Time.time<nextAction[seat] || Act(seat)!=0)return;
         var s=S;
         int i=s.Carry(seat),role=Role(seat);
-        if(i!=requested)return;
+        if(i!=requested || s.Heist && (!s.CanRun(seat) || s.Flame(seat)>=0))return;
         Vector3 pos=actor.transform.position;
         if(i>=0){
             if(target<0 || target>CoffinReceiver || Receiver(actor,i)!=target)return;
@@ -120,7 +120,7 @@ public partial class Funeral
         flightStart[i]=origin;flightEnd[i]=end;flightSeat[i]=to;
         gesture[from]="net";gestureEnd[from]=Time.time+.52f;
         NightAudio.At("net",origin);
-        Say(to==CoffinReceiver?names[i]+" in the coffin. Lock the lid!":Worker(from)+" passed "+names[i][0]+" to "+Worker(to)+"  /  Seal for +$10");
+        Say(to==CoffinReceiver?names[i]+(S.Heist?" secured.":" in the coffin. Lock the lid!"):Worker(from)+" passed "+names[i][0]+" to "+Worker(to)+"  /  Seal for +$10");
     }
     bool InFlight(int i)=>S.phase==Shift.Active && net.ServerTime.Time<flightEnd[i];
     void Fly(int i,ref Vector3 point,ref Quaternion rot){

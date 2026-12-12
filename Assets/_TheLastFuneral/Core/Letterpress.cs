@@ -16,6 +16,7 @@ public partial class Funeral
     int lastOver;
     float nextOver;
     void PreparePrint(){
+        MakeStock();
         textStyle=new GUIStyle {richText=false,clipping=TextClipping.Clip};
         face=Font.CreateDynamicFontFromOSFont(new[]{"Segoe UI","Arial"},20);
         book=Font.CreateDynamicFontFromOSFont(new[]{"Baskerville Old Face","Palatino Linotype","Georgia"},44);
@@ -35,8 +36,9 @@ public partial class Funeral
         bloom=Pattern(72,72,(x,y)=>Mathf.Pow(Mathf.Clamp01(1-4*((x-.5f)*(x-.5f)+(y-.5f)*(y-.5f))),3));
     }
     void ReleasePrint(){
+        if(print)Destroy(print);
         foreach(var p in glyphs.Values)if(p)Destroy(p);
-        foreach(var p in new[]{darkL,darkTop,darkBottom,vignette,bloom})if(p)Destroy(p);
+        foreach(var p in new[]{darkL,darkTop,darkBottom,vignette,bloom,ticketMask,sheetMask,noise})if(p)Destroy(p);
     }
     void Stamp(Texture tex,float x,float y,float w,float h,Color c){
         if(!tex || w<=0 || h<=0 || Event.current.type!=EventType.Repaint)return;
@@ -122,11 +124,7 @@ public partial class Funeral
         Glyph("star",x+w*.5f,y,16,Brass);
     }
     void Panel(float x,float y,float w,float h){
-        RectFill(x-3,y+3,w+6,h+3,Fade(Color.black,.38f));
-        RectFill(x,y,w,h,Ink);
-        Stamp(darkTop,x,y,w,132,Fade(new Color(.2f,.176f,.14f),.43f));
-        Outline(x,y,w,h,Rule);Outline(x+5,y+5,w-10,h-10,Fade(Rule,.37f));
-        foreach(float a in new[]{x+5,x+w-5})foreach(float b in new[]{y+5,y+h-5})Glyph("diamond",a,b,11,Brass);
+        Sheet(x,y,w,h);
     }
     float Focused(Rect r){
         int id=(Mathf.RoundToInt(r.x)+1501)*3163+Mathf.RoundToInt(r.y);
@@ -150,15 +148,7 @@ public partial class Funeral
     bool KeyButton(Rect r,string label,bool main=false,string sound=null,string icon=null){
         float hot=Focused(r),x=r.x,y=r.y,w=r.width,h=r.height;
         bool down=r.Contains(Event.current.mousePosition) && UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed==true;
-        Color field=main?Color.Lerp(new Color(.78f,.605f,.35f),new Color(1,.85f,.566f),hot):Color.Lerp(Fade(Glass,.78f),new Color(.245f,.199f,.144f),hot);
-        Color ink=main?new Color(.1f,.066f,.038f):Color.Lerp(Chalk,Brass,hot);
-        if(down)field=Color.Lerp(field,Color.black,.17f);
-        RectFill(x+3,y,w-6,h,field);RectFill(x,y+3,3,h-6,field);RectFill(x+w-3,y+3,3,h-6,field);
-        if(main)Stamp(darkTop,x+2,y+1,w-4,h-4,Fade(Chalk,.245f));
-        Outline(x+2,y+2,w-4,h-4,main?Fade(Ink,.65f):Color.Lerp(Rule,Brass,hot));
-        if(main){RectFill(x+6,y,w-12,1,Chalk);RectFill(x+6,y+h-1,w-12,1,Brass);}
-        if(icon!=null)Glyph(icon,x+24,y+h/2,20,ink);
-        Text(x+(icon==null?3:29),y+(down?1:0),w-(icon==null?6:35),h,label,main && h>=48?24:16,ink,true,main && h>=48);
+        Punched(r,label,icon,main,hot,down);
         return Press(r,sound??(main?"accept":label is "Hide" or "Close" or "Leave" or "Back"?"back":"select"));
     }
     bool Bare(float x,float y,float w,string text,string icon=null,string sound="select"){
@@ -172,7 +162,7 @@ public partial class Funeral
     }
     string InputLine(string key,string value,float x,float y,float w,string placeholder,int limit,string icon){
         bool here=GUI.GetNameOfFocusedControl()==key;
-        RectFill(x,y,w,42,Fade(Glass,.72f)); RectFill(x,y+41,w,1,here?Brass:Rule);
+        Cut(x,y,w,42,Fade(Ink,.88f),false); RectFill(x+6,y+41,w-12,1,here?Jade:Rule);
         Glyph(icon,x+21,y+21,19,here?Brass:Dim);
         GUI.SetNextControlName(key);
         textStyle.font=face;textStyle.fontStyle=FontStyle.Normal;textStyle.fontSize=17;

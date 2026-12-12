@@ -55,6 +55,7 @@ public partial class Funeral
         Glyph("diamond",x,y+17,9,color);
     }
     void Hud() {
+        if(S.Heist){HeistHud();return;}
         labels.Clear();
         labels.Add(new Rect(0,top,316,178-top));
         if(S.pact!=0)labels.Add(new Rect(width*.5f-222,180,444,74));

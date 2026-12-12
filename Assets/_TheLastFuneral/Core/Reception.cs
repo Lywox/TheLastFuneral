@@ -65,16 +65,6 @@ public partial class Funeral
             case 5:credits=true;break;
         }
     }
-    bool MenuChoice(int id,float x,float y,string label,string icon){
-        var r=new Rect(x,y,350,48);
-        float f=Focused(r); if(activeMenu==id && Page)f=1;
-        Stamp(darkL,x-15,y+1,370,46,Fade(Brass,.15f*f));
-        RectFill(x-15,y+2,2,44*f,Brass);
-        Glyph(icon,x+14+5*f,y+24,21,Color.Lerp(Dim,Brass,f));
-        Text(x+42+8*f,y+2,284,45,label,26,Color.Lerp(Chalk,Brass,f),false,true);
-        if(f>.1f)Glyph("next",x+294+16*f,y+24,17,Fade(Brass,f));
-        return Press(r,"paper");
-    }
     void OnGUI(){
         if(leaving || Application.isBatchMode)return;
         if(textStyle==null){
@@ -92,7 +82,7 @@ public partial class Funeral
         GUI.matrix=Matrix4x4.TRS(new Vector3(0,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
         if((Intro || Finale) && !paused){StoryText();return;}
         if(S.phase==Shift.Active && Local && !paused){
-            if(mapOpen)VillageMap();else Hud();
+            if(mapOpen)VillageMap();else {Hud();if(picker==0)Danger(Slot(Local));}
             ChatBox();DrawPicker();return;
         }
         if(connecting && IsSpawned && Local && Slot(Local)>=0 && S.phase==Shift.Waiting){LobbyPanel();return;}
@@ -120,9 +110,10 @@ public partial class Funeral
         Stamp(darkBottom,0,480,width,240-top,Fade(Ink,.77f));
         Specks();
         float x=65+left*.45f;
-        Text(x,28,360,23,"R I V E R H I L L     /     F U N E R A L    C O.",12,Brass);
-        Logo(x-6,59,368);
-        Divider(x+2,224,344,Rule);
+        Type(x+1,31,245,24,"R I V E R H I L L    /    1 8 9 9",13,Pulp);
+        RectFill(x+205,41,150,1,Rule);
+        Glyph("star",x+369,42,18,Brass);
+        Logo(x-8,59,391);
         if(connecting){
             Text(x,308,366,55,"Gathering the crew…",31,Chalk,false,true);
             if(Button(x,401,324,"Cancel"))StartCoroutine(Leave());
@@ -136,18 +127,27 @@ public partial class Funeral
         if(Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape){
             Home();NightAudio.Play("back");Event.current.Use();
         }
-        nickname=InputLine("Name",nickname,x,247,344,"Your name",14,"quill");
-        if(KeyButton(new Rect(x,309,344,55),"Create lobby",true,"accept","host"))Go(0);
-        if(MenuChoice(1,x+15,378,"Join a lobby","join"))Go(1);
-        if(MenuChoice(2,x+15,427,"Friends","people"))Go(2);
-        if(MenuChoice(4,x+15,476,"Field guide","book"))Go(4);
-        if(MenuChoice(3,x+15,525,"Settings","gear"))Go(3);
-        RectFill(x,595,344,1,Rule);
-        if(Bare(x,612,112,muted?"Unmute":"Sound",muted?"mute":"speaker")){muted=!muted;NightAudio.Mute(muted);}
-        if(Bare(x+143,612,77,"Credits",null,"paper"))Go(5);
-        if(Bare(x+281,612,65,"Quit",null,"back"))Application.Quit();
-        if(noteUntil>Time.time)Text(x,659,460,32,note,15,Red);
-        else Text(x,664,440,24,"1–4 players     ·     Local network     ·     v"+Application.version,14,Dim);
+        nickname=InputLine("Name",nickname,x,240,371,"Your name",14,"quill");
+        if(KeyButton(new Rect(x,299,371,65),"Create lobby",true,"accept","host"))Go(0);
+        if(MenuRow(1,x,377,371,"Join a lobby","join"))Go(1);
+        if(MenuRow(2,x,437,371,"Friends","people"))Go(2);
+        if(MenuRow(4,x,497,181,"Guide","book"))Go(4);
+        if(MenuRow(3,x+191,497,180,"Settings","gear"))Go(3);
+        if(Bare(x+5,568,112,muted?"Unmute":"Sound",muted?"mute":"speaker")){muted=!muted;NightAudio.Mute(muted);}
+        if(Bare(x+153,568,82,"Credits",null,"paper"))Go(5);
+        if(Bare(x+308,568,65,"Quit",null,"back"))Application.Quit();
+        if(noteUntil>Time.time)Text(x,611,484,33,note,15,Red);
+        RectFill(x+3,651,363,1,Rule);
+        Type(x+4,661,430,28,"1–4 PLAYERS      /      LOCAL NETWORK      /      v"+Application.version,13,Dim);
+        if(!Page){
+            float right=width-411-left*.5f;
+            Cut(right,558,355,105,Fade(Ink,.92f),false);
+            RectFill(right+4,566,3,90,Poppy);
+            Glyph("candle",right+40,606,37,Pulp);
+            Type(right+78,568,265,20,"TONIGHT’S JOB",13,Brass);
+            Text(right+76,587,267,39,"Soul Heist",32,Chalk,false,true);
+            Text(right+78,628,275,24,"Steal three souls. Outrun the Collector.",15,Chalk);
+        }
         if(guide)GuidePanel();
         if(policies)OptionsPanel();
         if(contacts)FriendBook();
@@ -183,14 +183,14 @@ public partial class Funeral
         bool win=S.phase==Shift.Won;
         Color reward=win?Teal:Red;
         Text(x,99,400,29,"R I V E R H I L L     /     S H I F T    R E P O R T",13,Brass);
-        Text(x,140,495,74,win?"Rest in peace.":"You had one job.",53,Chalk,false,true);
+        Text(x,140,495,74,win && S.Heist?(S.stolenSeal!=0?"Grand theft.":"Across the river.") : win?"Rest in peace.":"You had one job.",53,Chalk,false,true);
         Text(x,221,495,32,win?"The company lives to see another night.":S.phase==Shift.Expired?"Out of time. You’re all fired.":"The guests saw too much. You’re all fired.",18,reward);
         Divider(x,288,440,Rule);
         string grade=!win?"F":S.suspicion+S.mistakes*8+S.drops*4<25?"A":S.suspicion<60?"B":"C";
         Text(x,316,144,116,grade,95,reward,true,true);
         Text(x+155,316,295,119,$"{S.Total} of {S.Goal} buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
         Text(x,439,458,33,$"Wishes {S.Wishes}/{S.Goal}     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
-        Text(x,260,490,26,$"Pacts paid {S.paid}/{S.offers}     Crew rescues {S.rescues}",16,Teal);
+        Text(x,260,490,26,S.Heist?$"Caught {S.tags}     Rescues {S.rescues}     Seal  +${(win && S.stolenSeal>0?Shift.HeistPrize:0)}":$"Pacts paid {S.paid}/{S.offers}     Crew rescues {S.rescues}",16,Teal);
         if(IsServer && KeyButton(new Rect(x,480,429,56),"Back to lobby",true))ReturnToLobby();
         if(!IsServer)Text(x,481,430,54,"Waiting for the host to return to the lobby.",17,Dim);
         if(Bare(x,556,158,"Leave session","back","back"))confirmLeave=true;
