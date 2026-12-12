@@ -66,6 +66,7 @@ public partial class Funeral
         }
     }
     void OnGUI(){
+        if(exposing)return;
         if(leaving || Application.isBatchMode)return;
         if(textStyle==null){
             PreparePrint();
@@ -83,6 +84,7 @@ public partial class Funeral
         if((Intro || Finale) && !paused){StoryText();return;}
         if(S.phase==Shift.Active && Local && !paused){
             if(mapOpen)VillageMap();else {Hud();if(picker==0)Danger(Slot(Local));}
+            if(S.Odd && !mapOpen)ShowPrint();
             ChatBox();DrawPicker();return;
         }
         if(connecting && IsSpawned && Local && Slot(Local)>=0 && S.phase==Shift.Waiting){LobbyPanel();return;}
@@ -145,8 +147,8 @@ public partial class Funeral
             RectFill(right+4,566,3,90,Poppy);
             Glyph("candle",right+40,606,37,Pulp);
             Type(right+78,568,265,20,"TONIGHT’S JOB",13,Brass);
-            Text(right+76,587,267,39,"Soul Heist",32,Chalk,false,true);
-            Text(right+78,628,275,24,"Steal three souls. Outrun the Collector.",15,Chalk);
+            Text(right+76,587,267,39,"Odd Jobs",32,Chalk,false,true);
+            Text(right+78,628,275,24,"Seven jobs. One ridiculous night.",15,Chalk);
         }
         if(guide)GuidePanel();
         if(policies)OptionsPanel();
@@ -183,14 +185,14 @@ public partial class Funeral
         bool win=S.phase==Shift.Won;
         Color reward=win?Teal:Red;
         Text(x,99,400,29,"R I V E R H I L L     /     S H I F T    R E P O R T",13,Brass);
-        Text(x,140,495,74,win && S.Heist?(S.stolenSeal!=0?"Grand theft.":"Across the river.") : win?"Rest in peace.":"You had one job.",53,Chalk,false,true);
+        Text(x,140,495,74,win && S.Odd?"Night shift over.":win && S.Heist?(S.stolenSeal!=0?"Grand theft.":"Across the river.") : win?"Rest in peace.":"You had one job.",53,Chalk,false,true);
         Text(x,221,495,32,win?"The company lives to see another night.":S.phase==Shift.Expired?"Out of time. You’re all fired.":"The guests saw too much. You’re all fired.",18,reward);
         Divider(x,288,440,Rule);
         string grade=!win?"F":S.suspicion+S.mistakes*8+S.drops*4<25?"A":S.suspicion<60?"B":"C";
         Text(x,316,144,116,grade,95,reward,true,true);
         Text(x+155,316,295,119,$"{S.Total} of {S.Goal} buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
         Text(x,439,458,33,$"Wishes {S.Wishes}/{S.Goal}     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
-        Text(x,260,490,26,S.Heist?$"Caught {S.tags}     Rescues {S.rescues}     Seal  +${(win && S.stolenSeal>0?Shift.HeistPrize:0)}":$"Pacts paid {S.paid}/{S.offers}     Crew rescues {S.rescues}",16,Teal);
+        Text(x,260,490,26,S.Odd?$"Extra jobs {S.contracts}/3    Fees +${S.JobPay}    Rescues {S.rescues}":S.Heist?$"Caught {S.tags}     Rescues {S.rescues}     Seal  +${(win && S.stolenSeal>0?Shift.HeistPrize:0)}":$"Pacts paid {S.paid}/{S.offers}     Crew rescues {S.rescues}",16,Teal);
         if(IsServer && KeyButton(new Rect(x,480,429,56),"Back to lobby",true))ReturnToLobby();
         if(!IsServer)Text(x,481,430,54,"Waiting for the host to return to the lobby.",17,Dim);
         if(Bare(x,556,158,"Leave session","back","back"))confirmLeave=true;

@@ -145,6 +145,17 @@ public partial class Funeral
             "M marks echoes and flames. Repeat echoes with 1–4.\nDeliver flames, tune three towers and ring the chapel bell.",
             $"Q while carrying offers a shortcut. Light with {Interact}.\nMissed it? A friend can use {Interact} on the stowaway."
         };
+        if(S.Odd || !IsSpawned){
+            headings=new[]{"Odd Jobs   /   7 chapters","Last portraits","The theft","Wake rehearsal","Burial and Pumpkin Cup","The escape"};
+            hints=new[]{
+                $"Click to catch a skeleton. {Interact} returns it to its box.\nHold Tab for all jobs. M shows their locations.",
+                "Face a spirit from 2–9 m. Click in the mint window.\nAsk a friend to pose by the ghost for an extra $10.",
+                $"Use {Interact} to take a light and restore its coffin. Q dashes.\nR lures. Right click to pass. Free a friend with {Interact}.",
+                "Go to the ring in the courtyard. Copy your cue.\nIn a crew, two players pose within six beats.",
+                $"Lift with {CarryKey}. Hold {Interact} at the grave. Then aim and click\nto kick. Right click passes. R resets a still ball.",
+                $"Carry the heart to South bridge. {Interact} to leave.\nSteal the optional seal for a faster chase and $120."
+            };
+        }
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);
             Text(x+23,144+j*82,426,52,hints[j],15,Chalk);
@@ -193,7 +204,11 @@ public partial class Funeral
             Dot(boxes[i].transform.position,letter,Brass,0);
             if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)Dot(Bones(i),letter,Red);
         }
-        if(S.Heist && ChaseAct(S.ActIndex)){
+        if(S.Job==Shift.Portrait){
+            for(int j=0;j<3;j++)if(!S.Printed(j))Dot(Subject(j),"P"+(j+1),Jade);
+        }else if(S.Job==Shift.Rehearsal)Dot(danceFloor,"Y",Jade);
+        else if(S.Job==Shift.Cup){Dot(Pitch(matchBall.Value),"O",Poppy);Dot(Gate(S.GoalLane),"G",Jade);}
+        else if(S.Heist && ChaseAct(S.ActIndex)){
             Dot(keeper.Value,"!",Poppy);
             for(int i=0;i<3;i++)if(S.Relic(i) && S.Get(i).courier==0)
                 Dot(LightPoint(i),S.ActIndex==Shift.EscapeRun?"H":((char)('A'+i)).ToString(),Jade,23);
@@ -231,7 +246,7 @@ public partial class Funeral
         Text(d,511,100,27,"Graves",16,Teal);
         Text(d+85,511,98,27,"Coffins",16,Brass);
         Text(d+171,511,111,27,"Runaways",16,Red);
-        Text(d,549,293,44,S.Heist?(S.ActIndex==Shift.EscapeRun?"H   Heart      X   Exit      $   Seal":"!   Collector     /     "+acts[S.ActIndex]):S.rush>0?"Pact    /    "+wickNames[S.wick]+"    "+S.rush+"s":S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
+        Text(d,549,293,44,S.Job!=0?commissions[S.PageNumber]:S.Heist?(S.ActIndex==Shift.EscapeRun?"H   Heart      X   Exit      $   Seal":"!   Collector     /     "+acts[S.ActIndex]):S.rush>0?"Pact    /    "+wickNames[S.wick]+"    "+S.rush+"s":S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
         Text(d,604,282,33,"M    Close map",17,Brass);
     }
 }

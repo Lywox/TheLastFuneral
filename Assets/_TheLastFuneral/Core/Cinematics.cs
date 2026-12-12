@@ -44,7 +44,8 @@ public partial class Funeral
         RectFill(0,top,width,58-top,Color.black);RectFill(0,639,width,81-top,Color.black);
         string title=Intro?"R I V E R H I L L      /      0 0 : 0 0":S.phase==Shift.Won?"S U N R I S E":"F I N A L    N O T I C E";
         Text(0,5,width,48,title,15,Brass,true);
-        string line=S.Heist && Intro?(Opening<2?"Three bodies. Three stolen souls.":Opening<4?"The Collector keeps them in lanterns.":"Steal them back. Then take his heart."):
+        string line=S.Odd && Intro?(Opening<2?"Seven jobs. One night.":Opening<4?"The mourners have a few requests.":"First, put the dead back in their boxes."):
+            S.Odd && S.phase==Shift.Won?"Seven jobs done. Nobody tell the boss.":S.Heist && Intro?(Opening<2?"Three bodies. Three stolen souls.":Opening<4?"The Collector keeps them in lanterns.":"Steal them back. Then take his heart."):
             S.Heist && S.phase==Shift.Won?(S.stolenSeal!=0?"We stole his heart. And his fortune.":"Three souls free. One heart across the river."):
             Intro && S.Long?(Opening<2?"The bell woke the dead.":Opening<4?"Three registers. Nine missing souls.":"Bring them home, then break the curse."):Intro?(Opening<1.8f?"Your first shift.":Opening<3.25f?"Three funerals.":"Unfortunately, all three clients have left."):
             S.phase==Shift.Won && S.Long?"At sunrise, the bell fell silent.":S.phase==Shift.Won?(Time.unscaledTime-ending<2.45f?"Finally, some peace.":"Was that a knock?"):

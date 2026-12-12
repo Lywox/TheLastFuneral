@@ -1,8 +1,27 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$LongNight,[switch]$Pact,[switch]$PactSolo,[switch]$Heist,[switch]$HeistSolo,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$LongNight,[switch]$Pact,[switch]$PactSolo,[switch]$Heist,[switch]$HeistSolo,[switch]$OddJobs,[switch]$OddSolo,[switch]$WalkJobs,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
 if(($Pact -or $PactSolo) -and ($Crew -ne 2 -or $LobbyOnly -or $Tour -or $Encore -or $Relay -or $LongNight -or ($Pact -and $PactSolo))){
     throw "Use -Pact or -PactSolo alone with the default crew setting"
+}
+if($WalkJobs -and ($OddJobs -or $OddSolo -or $Heist -or $HeistSolo -or $Pact -or $PactSolo -or $LobbyOnly -or $Tour -or $Encore -or $Relay -or $LongNight)){
+    throw "Run -WalkJobs on its own"
+}
+$jobFlag=""
+if($OddJobs -or $OddSolo){
+    if($Heist -or $HeistSolo -or ($OddSolo -and $OddJobs)){throw "Select one of -OddJobs or -OddSolo"}
+    $jobFlag=" -odd"
+    $Heist=$OddJobs
+    $HeistSolo=$OddSolo
+}
+function Assert-OddJobsRun([string] $Data){
+    if($Data -notmatch "QA SEVEN CHAPTERS PASS"){throw "Missing complete Odd Jobs shift"}
+    if($Data -match "QA HEIST START 0"){
+        foreach($mark in @("QA PORTRAITS PASS","QA REHEARSAL PASS 0","QA PUMPKIN PASS 3 goals")){
+            if($Data -notmatch $mark){throw "Host missing $mark"}
+        }
+    }
+    if($Data -match "QA HEIST START 1" -and $Data -notmatch "QA REHEARSAL PASS 1"){throw "Missing second performer"}
 }
 if(($Heist -or $HeistSolo) -and ($Pact -or $PactSolo -or $LobbyOnly -or $Tour -or $Encore -or $Relay -or $LongNight -or ($HeistSolo -and ($Heist -or $Crew -ne 2)))){
     throw "Run -Heist with two to four players or -HeistSolo alone"
@@ -17,15 +36,24 @@ if($build.ExitCode -ne 0){throw "Build failed, see $report\check.log"}
 $exe=Join-Path $root "Builds\QA\TheLastFuneral.exe"
 $players=@()
 try {
+    if($WalkJobs){
+        $record=Join-Path $report "walkField.log"
+        $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -walkJobs -logFile `"$record`"" -PassThru
+        if(!$players[0].WaitForExit(250000) -or $players[0].ExitCode -ne 0){throw "Walking probe did not exit"}
+        $text=Get-Content -Raw $record
+        if($text -match "Exception:" -or $text -notmatch "FIELD .*stop page"){throw "Incomplete field report"}
+        Select-String -Path $record -Pattern "^FIELD " | ForEach-Object {$_.Line}
+        return
+    }
     if($HeistSolo){
         $record=Join-Path $report "heistSolo.log"
-        $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -heistSolo -logFile `"$record`"" -PassThru
+        $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -heistSolo$jobFlag -logFile `"$record`"" -PassThru
         if(!$players[0].WaitForExit(165000) -or $players[0].ExitCode -ne 0){throw "Solo heist did not finish"}
         $text=Get-Content -Raw $record
         foreach($mark in @("QA SHRIEK HIT PASS","QA SHRIEK DODGE PASS","QA SHRIEK INTERRUPT PASS","QA DROP / DECOY / DASH PASS","QA HEIST WIN seal=0","QA HEIST RESTART PASS")){
             if($text -match "Exception" -or $text -notmatch $mark){throw "Inspect heistSolo.log for $mark"}
         }
-        Write-Output "Solo heist, shriek, escape and restart passed"
+        if($OddSolo){Assert-OddJobsRun $text;Write-Output "Solo Odd Jobs and restart passed"}else{Write-Output "Solo heist, shriek, escape and restart passed"}
         return
     }
     if($PactSolo){
@@ -59,7 +87,7 @@ try {
         if($Crew -ne 2 -or $LobbyOnly -or $Encore -or $Relay){throw "LongNight needs two players and a full start"}
         $size+=" -longNight"
     }
-    if($Heist){$size+=" -heist"}
+    if($Heist){$size+=" -heist$jobFlag"}
     if($Pact){$size+=" -pact"}
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
@@ -78,6 +106,7 @@ try {
         if($i -eq 0 -and $log -notmatch "PARISH ROUTES 19/19"){throw "Unreachable district"}
         if(($Crew -eq 4 -or $Encore) -and $log -notmatch "QA LOBBY EMOTES PASS"){throw "Missing shared lobby emote"}
         if($Heist){
+            if($OddJobs){Assert-OddJobsRun $log}
             if($log -notmatch "QA HEIST WIN seal=1" -or $log -notmatch "QA HEIST RESTART PASS"){throw "Heist failed on $mode"}
             if($i -eq 0 -and ($log -notmatch "QA LIGHT PASS / COLLECTOR / RESCUE PASS" -or $log -notmatch "QA SHRIEK HIT PASS" -or $log -notmatch "QA SHRIEK DODGE PASS" -or $log -notmatch "QA SHRIEK INTERRUPT PASS")){throw "Pursuit or defense missing"}
             if($log -match "QA HEIST START 1" -and $log -notmatch "QA GUEST RECOVERED PASS"){throw "Missing guest handoff"}
@@ -110,7 +139,7 @@ try {
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}
         if($mode -eq "Host" -and ($log -notmatch 'HOST SAW CLIENT PICKUP' -or $log -notmatch 'HOST SAW CLIENT DROP')){throw "Host did not see both item transitions"}
     }
-    if($Heist){Write-Output "Heist, rescue, shriek, seal and restart passed"}elseif($Pact){Write-Output "Lantern, duet, rescue, losses and restart passed"}elseif($LongNight){Write-Output "Nine burials, field tasks, towers, final toll and restart passed"}elseif($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
+    if($OddJobs){Write-Output "Seven chapters, crew and restart passed"}elseif($Heist){Write-Output "Heist, rescue, shriek, seal and restart passed"}elseif($Pact){Write-Output "Lantern, duet, rescue, losses and restart passed"}elseif($LongNight){Write-Output "Nine burials, field tasks, towers, final toll and restart passed"}elseif($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
 } finally {
     foreach($player in $players){if(!$player.HasExited){$player.Kill()}}
 }

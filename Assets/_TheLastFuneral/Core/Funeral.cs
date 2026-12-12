@@ -73,7 +73,7 @@ public partial class Funeral : NetworkBehaviour
         Shader.SetGlobalFloat("_ParishMist",0);
         if(planner){planner.targetTexture=null;Destroy(planner.gameObject);}
         if(mapTexture){mapTexture.Release();Destroy(mapTexture);}
-        DisposeCast(); FreeRoutes(); FreeOptions(); FreeWeather();
+        DisposeJobs();DisposeCast(); FreeRoutes(); FreeOptions(); FreeWeather();
         if(Instance==this) Instance=null;
         base.OnDestroy();
     }
@@ -82,7 +82,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=9; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=10; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -99,6 +99,8 @@ public partial class Funeral : NetworkBehaviour
         if(Array.IndexOf(args,"-pactSolo")>=0)port=7795;
         if(Array.IndexOf(args,"-heist")>=0)port=7796;
         if(Array.IndexOf(args,"-heistSolo")>=0)port=7797;
+        if(Array.IndexOf(args,"-walkJobs")>=0)port=7804;
+        if(JobsTrial)port=(ushort)(Array.IndexOf(args,"-heistSolo")>=0?7801:7800);
 #endif
         transport.SetConnectionData(host?"127.0.0.1":address.Trim(),port,host?"0.0.0.0":null);
 #if !PARISH_QA
@@ -136,7 +138,9 @@ public partial class Funeral : NetworkBehaviour
             System.Array.Clear(tracks,0,tracks.Length);
             for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
         }
-        if(now.Heist && now.phase==Shift.Active && now.ActIndex!=prev.ActIndex)AnnounceHeist(now.ActIndex);
+        if(now.Odd && now.phase==Shift.Active && (now.round!=prev.round || now.PageNumber!=prev.PageNumber)){
+            stageFlash=Time.time+2.6f;NightAudio.Play("bell");Say(commissions[now.PageNumber]);
+        }else if(now.Heist && now.phase==Shift.Active && now.ActIndex!=prev.ActIndex)AnnounceHeist(now.ActIndex);
         if(now.Extras>prev.Extras){NightAudio.Play("accept");jobUntil=Time.time+4;}
         if(now.phase==prev.phase && now.round==prev.round) return;
         jobUntil=0;
@@ -145,7 +149,7 @@ public partial class Funeral : NetworkBehaviour
         ClearActs();ResetRelay();
         if(now.phase==Shift.Won || now.phase==Shift.Exposed || now.phase==Shift.Expired)FinishBook(now);
         if(now.phase==Shift.Active){
-            ClearMotion();BakeRoutes();SyncGraves(now); bookOrder=-1;
+            ClearMotion();ClearJobs();BakeRoutes();SyncGraves(now); bookOrder=-1;
             endCamera=false;
             for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
         }
@@ -159,7 +163,7 @@ public partial class Funeral : NetworkBehaviour
         departure.Value=0; readyMask.Value=requests.Value=0;
         borrowed.Value=0;
         for(int j=0;j<4;j++)Rack(j).Value=Vector4.zero;
-        Array.Clear(nextAction,0,4);
+        Array.Clear(nextAction,0,4);Array.Clear(oddReady,0,4);
         for(int i=0;i<3;i++) ResetBox(i);
         var s=S; s.Begin(); StartNight(ref s); state.Value=s;
         dawn.Value=net.ServerTime.Time+6.5;
@@ -261,7 +265,7 @@ public partial class Funeral : NetworkBehaviour
         var s=S;
         (string cue,int i)=Target(player,input==1);
         if(FieldAction(cue) && input<=1)return;
-        if(s.Heist && !s.CanRun(slot))return;
+        if(s.Heist && (!s.CanRun(slot) || s.Job!=0 && input!=8))return;
         if(s.Flame(slot)>=0 && input!=8)return;
         if(input==10){
             if(!s.CanAnswer(slot) || s.callSerial!=ticket || s.round!=round || Held(id)>=0 || Act(slot)!=0)return;
@@ -429,6 +433,7 @@ public partial class Funeral : NetworkBehaviour
         }
         if(mapOpen)return;
         PerformKeys();
+        if(S.Job!=0){if(k.vKey.wasPressedThisFrame)UseRpc(8);else WorkKeys(k);return;}
         if(S.Heist && HeistKeys(k))return;
         if(PactKeys(k) || FieldKeys(k))return;
         RelayInput(k);

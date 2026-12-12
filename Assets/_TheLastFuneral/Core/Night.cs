@@ -66,6 +66,7 @@ public partial class Funeral
         float dt=Mathf.Clamp(Time.time-simulationAt,.04f,.12f);
         simulationAt=Time.time+.05f;
         var s=S;
+        if(s.Odd)OddStep(ref s);
         if(s.Heist)Hunt(ref s);
         if(s.rush>0){
             var lead=Seat(s.caller-1);

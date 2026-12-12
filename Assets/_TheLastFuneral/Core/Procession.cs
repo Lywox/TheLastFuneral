@@ -127,8 +127,8 @@ public partial class Funeral
             Shader.SetGlobalFloat("_ParishMist",weather);
         }
         bool working=S.phase==Shift.Active && !Intro;
-        ShowField(working,t);PactView(t,working);ShowHunt(working,t);
-        shipment.SetActive(working && FieldAt(S.errand)<0);
+        ShowField(working,t);PactView(t,working);ShowHunt(working,t);ShowJobs(working,t);
+        shipment.SetActive(working && S.Job==0 && FieldAt(S.errand)<0);
         shipment.transform.position=stops[S.errand]+Vector3.up*(1.1f+.06f*Mathf.Sin(t*2.7f));
         shipment.transform.rotation=Quaternion.Euler(0,60*t,0);
         shipment.transform.localScale=Vector3.one*2;
@@ -150,7 +150,7 @@ public partial class Funeral
                 }
             }
             if(armShade!=Look(mineSlot))Wear(arms,roleKey,armShade=Look(mineSlot));
-            arms.SetActive(working && !showFull);
+            arms.SetActive(working && !showFull && S.Job==0);
             bool occupied=Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
             bool digging=stroke;
             bool cast=Time.time<swingUntil;
@@ -302,7 +302,7 @@ public partial class Funeral
                 staffTools[seat]=Prop(roleTools[key],Undertaking.Grip(actor),Vector3.zero);
                 staffTools[seat].transform.localRotation=Quaternion.Euler(key==0?-58:0,0,-16);
             }
-            staffTools[seat].SetActive((!carrying || scooping) && act==0);
+            staffTools[seat].SetActive(S.Job==0 && (!carrying || scooping) && act==0);
             if(scooping)WorkStroke(actor,staffTools[seat],seat,false);
             else if(key==2){
                 staffTools[seat].transform.localPosition=Vector3.zero;

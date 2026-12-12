@@ -3,6 +3,10 @@ using UnityEngine.InputSystem;
 
 public partial class Funeral {
     string HeistStation(int stop){
+        if(S.Job!=0){
+            if(S.Job==Shift.Portrait)for(int j=0;j<3;j++)if(S.Plate(j)==stop && !S.Printed(j))return "Photo "+(j+1);
+            return "";
+        }
         if(S.ActIndex==Shift.EscapeRun)return stop==8?"Exit":S.stolenSeal==0 && S.Vault(3)==stop?"Seal":"";
         for(int i=0;i<3;i++)if(S.Relic(i) && S.Vault(i)==stop && S.Get(i).onGround==0 && S.Get(i).courier==0)return "Light "+(char)('A'+i);
         return "";
@@ -56,6 +60,8 @@ public partial class Funeral {
         int seat=Slot(Local);if(seat<0)return;
         if(!eyes)eyes=Local.GetComponentInChildren<Camera>(true);
         float mid=width*.5f;
+        if(S.Odd && !typing && Keyboard.current?.tabKey.isPressed==true){JobLedger(mid);return;}
+        if(S.Job!=0){JobHud(mid,seat);return;}
         int act=S.ActIndex,light=S.Flame(seat),hand=Held(Local.OwnerClientId),bone=S.Carry(seat);
         var r=S.Stats(seat);
         var p=Local.transform.position;
@@ -66,9 +72,9 @@ public partial class Funeral {
         Stamp(darkBottom,0,529,width,198-top,Fade(Ink,.83f));
         Cut(27,26,329,103,Fade(Ink,.89f),false);
         Cut(40,38,48,44,Poppy);
-        Type(40,39,48,44,"0"+(act+1),22,Color.white,true);
+        Type(40,39,48,44,"0"+(S.PageNumber+1),22,Color.white,true);
         Text(103,33,242,42,acts[act],29,Chalk,false,true);
-        for(int i=0;i<4;i++)RectFill(105+i*57,77,52,3,i<act?Jade:i==act?Poppy:Fade(Chalk,.25f));
+        ChapterLine(105,77);
         Type(44,88,309,32,tasks[act],16,Pulp);
         if(!escape){
             for(int i=0;i<3;i++){
@@ -154,7 +160,7 @@ public partial class Funeral {
         if(r.snared>0 || S.tell==seat+1 || stageFlash>Time.time){
             bool panic=r.snared>0 || S.tell==seat+1;
             Cut(mid-195,163,390,43,panic?Poppy:Pulp);
-            Type(mid-194,164,388,42,r.snared>0?"SNARED     /     "+r.snared+"s   ·   Ask for help":panic?"MOVE!    /    Pass or dash":acts[act].ToUpperInvariant(),19,panic?Color.white:Soot,true);
+            Type(mid-194,164,388,42,r.snared>0?"SNARED     /     "+r.snared+"s   ·   Ask for help":panic?"MOVE!    /    Pass or dash":(S.Odd?jobPages[S.PageNumber]:acts[act]).ToUpperInvariant(),19,panic?Color.white:Soot,true);
         }else if(settings.captions && noteUntil>Time.time && note.Length>0){
             Stamp(bloom,mid-404,83,808,130,Ink);Text(mid-306,124,612,37,note,17,Chalk,true);
         }

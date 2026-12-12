@@ -42,6 +42,7 @@ public partial class Funeral
         }
         if(kind==1 && !LobbyOpen)PingRpc(pos+Vector3.up*1.8f,seat);
         PerformRpc(seat,kind,t,pos,duo);
+        OnStage(seat,kind,pos);
     }
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void PerformRpc(int seat,int kind,double start,Vector3 p,bool duo){

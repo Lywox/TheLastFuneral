@@ -16,7 +16,7 @@ public partial class Funeral
     bool starting;
     static readonly string[] duties={"Shields the ritual","Speeds up every carrier","Prepares a plot at once","Reveals and stuns runaways"};
     static readonly string[] badge={"book","candle","spade","net"};
-    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell","Steal the lights. Escape the Collector."};
+    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell","Steal the lights. Escape the Collector.","7 chapters   ·   Photos, poses & football"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
         lamp.transform.SetParent(root,false);lamp.transform.localPosition=pos;

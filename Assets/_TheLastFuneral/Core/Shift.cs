@@ -51,7 +51,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
     public int sanctuary,convoy,tracked,called;
     public int Wishes => bankWishes+ (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
     public int Relays => bankRelays+ (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
-    public int Bonus => Wishes*20+Relays*10+Extras*15+paid*award+(Heist && phase==Won && stolenSeal!=0?HeistPrize:0);
+    public int Bonus => Wishes*20+Relays*10+Extras*15+paid*award+JobPay+(Heist && phase==Won && stolenSeal!=0?HeistPrize:0);
     public static int Recharge(int role)=>role switch{0=>36,1=>28,2=>24,_=>26};
     public bool InvokeSkill(int seat,int role,int target=-1,int visible=0){
         if(phase!=Active || seat<0 || seat>3 || role<0 || role>3 || Carry(seat)>=0)return false;

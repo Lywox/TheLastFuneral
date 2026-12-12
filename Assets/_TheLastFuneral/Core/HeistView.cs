@@ -48,7 +48,7 @@ public partial class Funeral {
     }
     void ShowHunt(bool playing,float t){
         if(Application.isBatchMode)return;
-        bool play=playing && S.Heist, final=play && S.ActIndex==Shift.EscapeRun;
+        bool play=playing && S.Heist && S.Job==0, final=play && S.ActIndex==Shift.EscapeRun;
         bool show=play && ChaseAct(S.ActIndex);
         if(show && !collectorBody){
             collectorBody=Undertaking.Make("Bones");

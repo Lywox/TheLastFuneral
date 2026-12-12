@@ -16,6 +16,7 @@ public partial class Funeral
         yield return ExpectPact(()=>Local && Slot(Local)==0,"solo");
         yield return new WaitForSeconds(1.1f);NightShot("HeistCrew");
         yield return Tap(Key.Y);NightShot("HeistEmotes");yield return Tap(Key.Escape);
+        if(!JobsTrial)difficulty.Value=Shift.HeistMode;
         Begin();yield return new WaitForSeconds(1.1f);yield return Tap(Key.Space);
         yield return HeistExercise(0);
     }
@@ -26,7 +27,7 @@ public partial class Funeral
         void Check(bool ok,string m){
             if(!ok)throw new Exception($"Heist {m} seat={seat} act={S.ActIndex} phase={S.phase} light={S.Flame(seat)} bone={S.Carry(seat)} held={Held(Local.OwnerClientId)} tags={S.tags} target={Target(Local,false)} street={StreetTarget(Local)}");
         }
-        Check(S.Heist && S.ActIndex==0,"default");
+        Check(S.Heist && S.ActIndex==0 && S.Odd==JobsTrial,"default");
         bool solo=Alone;
         Debug.Log("QA HEIST START "+seat);
         if(seat==0){
@@ -68,6 +69,7 @@ public partial class Funeral
             }
             Check(S.ActIndex==Shift.Theft,"theft");
             Debug.Log("QA THREE LIDS PASS");
+            if(S.Odd)yield return TestPortraits();
             yield return Visit(LightPoint(0)+Vector3.back*1.6f);
             yield return Tap(Key.E);
             Check(S.Flame(0)==0,"steal");
@@ -106,6 +108,7 @@ public partial class Funeral
                 yield return Visit(dock+Vector3.back*1.75f);yield return Tap(Key.E);
                 Check(S.Has(i,Shift.Blessed),"deliver "+i);
             }
+            if(S.Odd)yield return TestRehearsal(0);
             Check(S.ActIndex==2,"funeral");
             for(int i=0;i<3;i++){
                 var dock=Dock(i);dock.y=0;
@@ -117,10 +120,17 @@ public partial class Funeral
                 if(i==0)NightShot("DigDown");else if(i==1)NightShot("CrewDig");
                 yield return new WaitForSeconds(.25f);
                 if(i==0)NightShot("DigUp");
-                yield return new WaitForSeconds(3.35f);Keys();yield return new WaitForSeconds(.25f);
+                float end=Time.time+5.8f;int keyUps=0;
+                while(S.Count==i && Time.time<end){
+                    if(!pad[Key.E].isPressed){keyUps++;Keys(Key.E);}
+                    yield return null;
+                }
+                Debug.Log($"QA PLOT {i} dig={S.Get(i).dig} fill={S.Get(i).fill} keyUps={keyUps} target={Target(Local,false)}");
+                Keys();yield return new WaitForSeconds(.25f);
                 if(i==1)yield return Tap(Key.T);
                 Check(S.Count==i+1,"bury "+i);
             }
+            if(S.Odd)yield return TestCup();
             Check(S.ActIndex==3 && S.phase==Shift.Active,"heart stage");
             Debug.Log("QA HEIST THREE BURIALS PASS");
             yield return Visit(stage+Vector3.back*1.85f);
@@ -135,7 +145,15 @@ public partial class Funeral
             Check(S.phase==Shift.Won && S.Bonus==bonus+(solo?0:120),"crossing");
             if(!Application.isBatchMode)Debug.Log($"QA HEIST FPS {(Time.frameCount-frame)/(Time.realtimeSinceStartup-begin):F1} {Screen.width}x{Screen.height} {Time.realtimeSinceStartup-begin:F2}s");
         }else if(seat==1){
-            yield return ExpectPact(()=>S.ActIndex==1,"roundup",55);
+            if(S.Odd){
+                yield return ExpectPact(()=>S.Job==Shift.Portrait,"portrait start",70);
+                yield return Visit(Subject(0)+Vector3.left*.83f);
+                float stop=Time.time+19;
+                while(!S.Printed(0) && S.Job==Shift.Portrait && Time.time<stop)yield return Tap(Key.X,1.29f);
+                yield return ExpectPact(()=>S.tips>=10,"photobomb");
+                Debug.Log("QA PHOTOBOMB PASS");
+            }
+            yield return ExpectPact(()=>S.ActIndex==1 && S.Job==0,"roundup",95);
             yield return Visit(new Vector3(-5,0,-8));
             StreetRpc(Pick,0,S.round,1,-5);
             yield return ExpectPact(()=>S.Flame(1)==0,"receive");
@@ -145,9 +163,11 @@ public partial class Funeral
             yield return Visit(new Vector3(-5,0,-6.7f));yield return Tap(Key.E);
             yield return ExpectPact(()=>S.Has(0,Shift.Blessed),"deposit");
             Debug.Log("QA GUEST RECOVERED PASS");
+            if(S.Odd)yield return TestRehearsal(1);
         }
-        yield return ExpectPact(()=>S.phase==Shift.Won,"win",100);
+        yield return ExpectPact(()=>S.phase==Shift.Won,"win",175);
         Check(S.Count==3 && S.stolenSeal==(solo?0:1) && (solo || S.rescues==1 && S.Stats(1).lamps==1),"end");
+        if(S.Odd){Check(S.contracts==3 && S.JobPay>=90,"fees");Debug.Log("QA SEVEN CHAPTERS PASS");}
         Debug.Log("QA HEIST WIN seal="+S.stolenSeal);
         if(seat==0){yield return new WaitForSeconds(4.4f);NightShot("HeistReport");yield return new WaitForSeconds(.55f);ReturnToLobby();}
         yield return ExpectPact(()=>LobbyOpen,"lobby");

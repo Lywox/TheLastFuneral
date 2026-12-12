@@ -47,7 +47,7 @@ public partial class Funeral
         float now=Time.time;
         float dt=Mathf.Clamp(now-lastStep,0,.13f);lastStep=now;
         Vector3 p=keeper.Value;
-        if(!ChaseAct(s.ActIndex)){
+        if(s.Job!=0 || !ChaseAct(s.ActIndex)){
             s.tell=s.pursuit=lockedOn=0;
             // At the funeral he withdraws to the chapel entrance to guard the heart.
             if(s.ActIndex==Shift.Procession){keeper.Value=new Vector3(0,0,10);decideAt=0;cornerCount=0;}
@@ -159,7 +159,7 @@ public partial class Funeral
     }
     [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
     void StreetRpc(int op,int arg,int round,int chapter,int stamp,RpcParams rpc=default){
-        if(!S.Heist || S.phase!=Shift.Active || Intro || S.round!=round || chapter!=S.ActIndex ||
+        if(!S.Heist || S.Job!=0 || S.phase!=Shift.Active || Intro || S.round!=round || chapter!=S.ActIndex ||
            !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client) || !client.PlayerObject)return;
         var actor=client.PlayerObject;
         int seat=Slot(actor);

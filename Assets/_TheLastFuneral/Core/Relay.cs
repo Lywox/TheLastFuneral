@@ -91,7 +91,7 @@ public partial class Funeral
         if(seat<0 || seat>3 || Time.time<nextAction[seat] || Act(seat)!=0)return;
         var s=S;
         int i=s.Carry(seat),role=Role(seat);
-        if(i!=requested || s.Heist && (!s.CanRun(seat) || s.Flame(seat)>=0))return;
+        if(s.Job!=0 || i!=requested || s.Heist && (!s.CanRun(seat) || s.Flame(seat)>=0))return;
         Vector3 pos=actor.transform.position;
         if(i>=0){
             if(target<0 || target>CoffinReceiver || Receiver(actor,i)!=target)return;

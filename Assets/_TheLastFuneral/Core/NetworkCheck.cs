@@ -9,6 +9,7 @@ public partial class Funeral
 {
     partial void SmokeStart() {
         string[] args=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(args,"-walkJobs")>=0){StartCoroutine(WalkingTrial());return;}
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
         else if(Array.IndexOf(args,"-parishJoin")>=0) StartCoroutine(Exercise(false));
@@ -251,7 +252,7 @@ public partial class Funeral
         bool wager=Array.IndexOf(args,"-pact")>=0;
         bool hunt=Array.IndexOf(args,"-heist")>=0;
         bool full=wager || Array.IndexOf(args,"-longNight")>=0;
-        if(host){difficulty.Value=hunt?Shift.HeistMode:full?Shift.LongMode:0; JobRpc(1);}
+        if(host){difficulty.Value=JobsTrial?Shift.OddMode:hunt?Shift.HeistMode:full?Shift.LongMode:0; JobRpc(1);}
         if(seat==2)SelectOutfit(1);
         if(seat==1){
             yield return new WaitUntil(()=>Request(0)==1);

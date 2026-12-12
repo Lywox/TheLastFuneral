@@ -5,9 +5,9 @@ using Unity.Netcode;
 
 public partial class Funeral
 {
-    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition","Long Night","Soul Heist"};
-    static readonly int[] limits={480,360,300,360,720,1440,960};
-    readonly NetworkVariable<int> difficulty=new(Shift.HeistMode);
+    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition","Long Night","Soul Heist","Odd Jobs"};
+    static readonly int[] limits={480,360,300,360,720,1440,960,1320};
+    readonly NetworkVariable<int> difficulty=new(Shift.OddMode);
     static readonly Vector3[] plots={
         new(-5,0,7),new(0,0,7),new(5,0,7),new(-12,0,7),new(12,0,7),
         new(-22,0,7),new(22,0,7),new(-22,0,-7),new(22,0,-7)

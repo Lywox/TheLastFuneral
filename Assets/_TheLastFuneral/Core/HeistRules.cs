@@ -6,14 +6,14 @@ public partial struct Shift
     public const int HeistMode=6, Roundup=0, Theft=1, Procession=2, EscapeRun=3;
     public int pursuit, mark, feint, dazed, tell, tags, stolenSeal;
     public Vector3 decoy;
-    public bool Heist=>level==HeistMode;
+    public bool Heist=>level==HeistMode || Odd;
     int Number(int flag)=>(Has(0,flag)?1:0)+(Has(1,flag)?1:0)+(Has(2,flag)?1:0);
     public int Locked=>Number(Sealed);
     public int Lit=>Number(Blessed);
     public int ActIndex=>Locked<3?Roundup:Lit<3?Theft:Count<3?Procession:EscapeRun;
     public int Vault(int i)=>(siteOffset+i*stride)%9;
     public const int HeistPrize=120;
-    public bool Relic(int i)=>Heist && phase==Active && i>=0 && i<3 &&
+    public bool Relic(int i)=>Heist && Job==0 && phase==Active && i>=0 && i<3 &&
         (ActIndex==Theft && !Has(i,Blessed) || ActIndex==EscapeRun && i==0);
     public bool CanRun(int seat)=>Heist && phase==Active && seat>=0 && seat<4 && Stats(seat).snared==0;
     public bool LiftLight(int i,int seat){
@@ -68,6 +68,7 @@ public partial struct Shift
         SetRecord(seat,r);return true;
     }
     void HeistTick(){
+        if(Odd)TickJobs();
         for(int j=0;j<4;j++){
             var r=Stats(j);
             if(r.boost>0)r.boost--;
