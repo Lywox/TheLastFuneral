@@ -124,3 +124,9 @@ InitTestScene*.unity*
 **/Resources/AI-Game-Developer-Config.json*
 **/Resources/Unity-MCP-Config.json*
 *.blend1
+
+# IvanMurzak editor dependencies are restored from the pinned UPM package.
+/Assets/Plugins/NuGet/
+/Assets/Plugins/NuGet.meta
+/Assets/Resources/PerformanceTestRun*.json*
+/*.zip

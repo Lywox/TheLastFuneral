@@ -4,6 +4,10 @@
 
 A five-minute first-person co-op comedy set in a moonlit churchyard. Host a shift on Windows, bring up to three friends on your LAN and bury three unusually mobile customers. Hosting alone works for practice.
 
+![A shift outside the chapel in the Unity player](Docs/Screenshots/Shift.png)
+
+[Reception](Docs/Screenshots/Reception.png) · [Blessing](Docs/Screenshots/Bless.png) · [Escaped skeleton](Docs/Screenshots/Escape.png) · [Blender characters](Tools/Gameplay/Parade.png)
+
 ## Play
 
 Use the Windows build when available under Releases. Extract the whole ZIP and open TheLastFuneral.exe. Click **Host a shift** and share the host's LAN IPv4 address. Friends enter it in the address box and click **Join**. Use a trusted local network with UDP 7777 available. Pick a post, then the host starts. The original sample's cloud scenes are retained separately. The Parish uses direct IP without a cloud account or voice chat.
