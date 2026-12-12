@@ -34,16 +34,12 @@ public partial class Funeral : NetworkBehaviour
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
     public static bool BlockInput => Instance && (Instance.paused || Instance.S.phase!=Shift.Active);
-    public float SpeedFactor => Local && Held(Local.OwnerClientId)>=0 ? (Role(Slot(Local))==1?.48f:.31f) : .52f;
+    public float SpeedFactor => Local && Held(Local.OwnerClientId)>=0 ? (Role(Slot(Local))==1 ? .48f : .31f) : .52f;
     void Awake() { Instance=this; Application.runInBackground=true; Application.targetFrameRate=90; }
     void Start() {
         net.OnClientStopped+=Stopped;
         net.OnTransportFailure+=Failed;
         SetupView();
-        if(!GameObject.Find("Midnight parish")) {
-            var ground=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ground.transform.position=Vector3.down*.5f; ground.transform.localScale=new Vector3(34,1,42);
-        }
         SmokeStart();
     }
     void Stopped(bool _) { if(!leaving && connecting) Failed(); }
@@ -180,7 +176,7 @@ public partial class Funeral : NetworkBehaviour
         }
         bool skilled=(role==0 && cue=="bless") || (role==1 && (cue=="pickup"||cue=="seal")) ||
                      (role==2 && (cue=="dig"||cue=="bury")) || (role==3 && cue=="catch");
-        nextAction[slot]=Time.time+(skilled?.12f:.46f);
+        nextAction[slot]=Time.time+(skilled ? .12f : .46f);
         CueRpc(cue,i);
         if(s.phase==Shift.Won) CueRpc("win",i);
     }
@@ -240,7 +236,8 @@ public partial class Funeral : NetworkBehaviour
             _ => ""
         });
     }
-    partial void SetupView();    partial void UpdateView();
+    partial void SetupView();
+    partial void UpdateView();
     partial void Effect(string cue,Vector3 point);
     partial void SmokeStart();
 }
