@@ -127,7 +127,7 @@ public partial class Funeral
             Shader.SetGlobalFloat("_ParishMist",weather);
         }
         bool working=S.phase==Shift.Active && !Intro;
-        ShowField(working,t);
+        ShowField(working,t);PactView(t,working);
         shipment.SetActive(working && FieldAt(S.errand)<0);
         shipment.transform.position=stops[S.errand]+Vector3.up*(1.1f+.06f*Mathf.Sin(t*2.7f));
         shipment.transform.rotation=Quaternion.Euler(0,60*t,0);
@@ -177,9 +177,11 @@ public partial class Funeral
             bool open=free || (!S.Has(i,Shift.Sealed|Shift.Sleeping) && S.phase==Shift.Active);
             if(hinge[i]) hinge[i].localRotation=Quaternion.Slerp(hinge[i].localRotation,
                 Quaternion.Euler(0,0,open?-102:0),Time.deltaTime*9);
-            ghosts[i].SetActive(lost || (open && !done));
+            bool riding=riderIndex==i && !free && !done && !lost;
+            ghosts[i].SetActive(lost || riding || (open && !done));
             if(i==2 && !ghosts[i].activeSelf)disguise.SetActive(false);
-            if(ghosts[i].activeSelf) {
+            if(riding)Ride(i,t);
+            else if(ghosts[i].activeSelf) {
                 var tr=ghosts[i].transform;
                 if(free && v.carrier==0 && Distance(tracks[i,trailIndex[i]],Bones(i))>.78f){
                     trailIndex[i]=(trailIndex[i]+1)%6;
@@ -218,18 +220,19 @@ public partial class Funeral
                     NightAudio.At(dancing?"laugh":"rattle",here+Vector3.up);
                 }
             }
-            bool shaking=!done && v.warning>0;
+            bool shaking=!done && (v.warning>0 || riderIndex==i);
             float shake=shaking?Mathf.Pow(Mathf.Max(0,Mathf.Sin(2*t+i)),6):0;
             lids[i].transform.localRotation=Quaternion.Euler(0,0,shake*7*Mathf.Sin(t*29));
         }
+        Vector3 focus=S.distraction>0?bellPoint:Local.transform.position;
+        if(S.distraction==0)for(int k=0;k<3;k++)if(ghosts[k].activeSelf && Witness(ghosts[k].transform.position))focus=ghosts[k].transform.position;
         for(int i=0;i<guests.Length;i++) {
             Transform guest=guests[i].transform;
             bool standing=lost || S.suspicion>64;
             Vector3 exit=new Vector3((i%2==0?-1:1)*(guest.position.z>12?.64f:2+i*.4f),0,guest.position.z>12?11.8f:6+i*.44f);
             guest.position=lost?Vector3.MoveTowards(guest.position,exit,Time.deltaTime*2.6f):guestHome[i]-Vector3.up*(standing?0:.14f);
             Undertaking.Pose(guests[i],lost?"panic":standing?"alert":S.suspicion>32 && i%2==0?"whisper":"sit",t+i*.27f);
-            Vector3 watch=S.distraction>0?bellPoint:Local.transform.position;
-            if(S.distraction==0) for(int k=0;k<3;k++) if(ghosts[k].activeSelf && Witness(ghosts[k].transform.position)) watch=ghosts[k].transform.position;
+            Vector3 watch=focus;
             if(lost)watch=exit; watch.y=guest.position.y;
             var delta=watch-guest.position;
             if(delta.sqrMagnitude>.1f) guest.rotation=Quaternion.Slerp(guest.rotation,Quaternion.LookRotation(delta)*Quaternion.Euler(0,0,Mathf.Sin(t*(1+S.suspicion/20f)+i)*(1+S.suspicion/13f)),Time.deltaTime*3);

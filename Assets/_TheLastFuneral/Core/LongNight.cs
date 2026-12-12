@@ -8,6 +8,7 @@ public partial class Funeral
     static readonly string[] chapters={"Midnight","Lost names","Home fires","Last toll"};
     int Chapter=>S.LastCall?3:S.watch;
     void PrepareWatch(ref Shift s){
+        DealRoute(ref s);
         s.nextEvent=55-s.watch*9;
         int wish=Random.Range(0,3);
         for(int i=0;i<3;i++){

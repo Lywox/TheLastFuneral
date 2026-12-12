@@ -1,6 +1,9 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$LongNight,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$LongNight,[switch]$Pact,[switch]$PactSolo,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
+if(($Pact -or $PactSolo) -and ($Crew -ne 2 -or $LobbyOnly -or $Tour -or $Encore -or $Relay -or $LongNight -or ($Pact -and $PactSolo))){
+    throw "Use -Pact or -PactSolo alone with the default crew setting"
+}
 $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $report=Join-Path $root "EvidenceLocal"
 New-Item -ItemType Directory -Force $report | Out-Null
@@ -11,6 +14,15 @@ if($build.ExitCode -ne 0){throw "Build failed, see $report\check.log"}
 $exe=Join-Path $root "Builds\QA\TheLastFuneral.exe"
 $players=@()
 try {
+    if($PactSolo){
+        $soloLog=Join-Path $report "pactSolo.log"
+        $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -pactSolo -logFile `"$soloLog`"" -PassThru
+        if(!$players[0].WaitForExit(90000) -or $players[0].ExitCode -ne 0){throw "Solo pact did not finish"}
+        $text=Get-Content -Raw $soloLog
+        if($text -match "Exception" -or $text -notmatch "QA SOLO LANTERN PASS" -or $text -notmatch "QA FOOTWORK" -or $text -notmatch "QA SOLO RESCUE PASS"){throw "Inspect pactSolo.log"}
+        Write-Output "Braking, solo pact, pause and rescue passed"
+        return
+    }
     if($Tour){
         $tourLog=Join-Path $report "tour.log"
         $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -tour -logFile `"$tourLog`"" -PassThru
@@ -33,6 +45,7 @@ try {
         if($Crew -ne 2 -or $LobbyOnly -or $Encore -or $Relay){throw "LongNight needs two players and a full start"}
         $size+=" -longNight"
     }
+    if($Pact){$size+=" -pact"}
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
         $mode=if($i -eq 0){"Host"}else{"Join"}
@@ -49,6 +62,12 @@ try {
         if($i -eq 0 -and $log -notmatch "QA READY CANCEL PASS"){throw "Ready cancellation failed"}
         if($i -eq 0 -and $log -notmatch "PARISH ROUTES 19/19"){throw "Unreachable district"}
         if(($Crew -eq 4 -or $Encore) -and $log -notmatch "QA LOBBY EMOTES PASS"){throw "Missing shared lobby emote"}
+        if($Pact){
+            if($log -notmatch "QA PACT LIGHT ANSWER SAVE PASS 30" -or $log -notmatch "QA TIMEOUT PASS" -or $log -notmatch "QA RESTART EXPOSURE PASS"){throw "Pact failed on $mode"}
+            if($log -match "QA PACT SPAWN 0" -and ($log -notmatch "QA PAIRED LIFT PASS" -or $log -notmatch "QA DISCONNECT RECOVERY PASS")){throw "Missing paired recovery"}
+            if($log -match "QA PACT SPAWN 1" -and ($log -notmatch "QA BLOCKED LANTERN PASS" -or $log -notmatch "QA CLIENT LED PASS")){throw "Missing block or lead"}
+            continue
+        }
         if($LongNight){
             if($log -notmatch "QA NINE WIN 9" -or $log -notmatch "QA NIGHT RESTART PASS" -or $log -notmatch "QA TOWER PASS" -or $log -notmatch "QA FIELD PASS"){throw "Night failed on $mode"}
             if($i -eq 0 -and ($log -notmatch "QA CHAPEL TURN" -or $log -notmatch "QA PICKERS PASS")){throw "Controls or guidance failed"}
@@ -70,7 +89,7 @@ try {
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}
         if($mode -eq "Host" -and ($log -notmatch 'HOST SAW CLIENT PICKUP' -or $log -notmatch 'HOST SAW CLIENT DROP')){throw "Host did not see both item transitions"}
     }
-    if($LongNight){Write-Output "Nine burials, field tasks, towers, final toll and restart passed"}elseif($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
+    if($Pact){Write-Output "Lantern, duet, rescue, losses and restart passed"}elseif($LongNight){Write-Output "Nine burials, field tasks, towers, final toll and restart passed"}elseif($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
 } finally {
     foreach($player in $players){if(!$player.HasExited){$player.Kill()}}
 }

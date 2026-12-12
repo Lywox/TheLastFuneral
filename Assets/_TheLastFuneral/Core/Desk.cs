@@ -56,6 +56,8 @@ public partial class Funeral
     }
     void Hud() {
         labels.Clear();
+        labels.Add(new Rect(0,top,316,178-top));
+        if(S.pact!=0)labels.Add(new Rect(width*.5f-222,180,444,74));
         if(!eyes) eyes=Local.GetComponentInChildren<Camera>(true);
         int slot=Slot(Local); if(slot<0) return;
         int held=Held(Local.OwnerClientId);
@@ -118,11 +120,15 @@ public partial class Funeral
         bool ledger=!typing && Keyboard.current?.tabKey.isPressed==true;
         var (action,index)=Target(Local,false);
         FieldHud(mid,action,index,ledger);
+        PactHud(mid,slot,held,ledger);
         if(!ledger && S.platform>0 && held<0 && !FieldAction(action) && S.Flame(slot)<0 && (slot+1==S.reader || Distance(Local.transform.position,stage)<7)){
             Panel(mid-290,469,580,90);
             Text(mid-290,481,580,28,"1   Left candle      2   Water      3   Right candle      4   Bell",17,Brass,true);
             string verse="Ask "+Worker(Mathf.Max(0,S.reader-1))+" for the order";
-            if(slot+1==S.reader && bookOrder>=0) verse="Your book     "+string.Join("   ›   ",Orders[bookOrder]);
+            if(slot+1==S.reader && bookOrder>=0) {
+                verse="Your book    ";
+                for(int j=0;j<4;j++)verse+=j<S.step?"·   ":j==S.step?"[ "+Orders[bookOrder][j]+" ]   ":Orders[bookOrder][j]+"   ";
+            }
             if(S.called!=0)verse="Called    "+S.called+"    "+signNames[S.called];
             else if(slot+1==S.reader && bookOrder>=0)verse+="     V  Call";
             Text(mid-290,512,580,32,verse+"     /     "+S.step+" of 4",18,Teal,true);
@@ -138,13 +144,20 @@ public partial class Funeral
         if(action=="supply")hint="E    Collect shipment   /   "+places[S.errand];
         if(action=="organ")hint="E    Play the organ to distract the guests";
         if(action=="bury")hint="Hold E   Lower and fill  "+names[index]+"    "+S.Get(index).fill+"%";
-        if(action.StartsWith("rite"))hint="E    "+signNames[action[4]-'0'];
-        if(action=="stage") hint="E    Put coffin on ritual platform";
+        if(action.StartsWith("rite")){
+            int aim=action[4]-'0';
+            int required=slot+1==S.reader && bookOrder>=0?Orders[bookOrder][S.step]:S.called;
+            hint=required!=0 && aim!=required?required+"    "+signNames[required]+"     /     Aiming at "+signNames[aim]:"E    "+signNames[aim];
+        }
+        if(action=="stage") hint=S.rush>0 && index==S.pact-1?"E    Cancel pact and stage normally":
+            S.trouble>0 && index==S.pact-1?"E    Stage now   /   +6 suspicion":"E    Put coffin on ritual platform";
         if(action=="refill") hint="E    Refill holy water";
+        int response=PactAction(Local);
+        if(response>0)hint=response==LightIt?"E    Light the pact lantern":"E    Settle the stowaway";
         if(held>=0){
             Stamp(bloom,mid-245,518,490,78,Ink);
             var v=S.Get(held);
-            Text(mid-200,542,400,33,(v.helper>0?"Pair":"Solo")+"   /   Stability "+v.stability+"%",16,v.stability<35?Red:Teal,true);
+            Text(mid-200,542,400,33,(v.helper>0?"Pair carry":"Carrying alone")+"   /   Stability "+v.stability+"%",16,v.stability<35?Red:Teal,true);
         }
         var (carry,n)=Target(Local,true);
         if(carry!="") hint+="      /      F   "+(carry==Return?"Return flame":carry=="release"?"Release":carry=="assist"?"Assist":held>=0?"Drop":"Carry "+names[n]);
@@ -156,7 +169,7 @@ public partial class Funeral
         int gear=Gear(slot);
         Glyph(badge[gear],48,658,32,Brass);
         Text(77,640,313,32,jobs[Role(slot)]+"    /    "+gearNames[gear],20,Chalk,false,true);
-        Text(78,674,299,25,"Q    Holy water",15,Chalk);
+        Text(78,674,299,25,Eligible(Local,held)?"Q    Take pact":"Q    Holy water",15,Chalk);
         for(int i=0;i<3;i++)Glyph("drop",210+i*22,687,17,i<S.bottles?Teal:Fade(Dim,.39f));
         if(S.water>0)Text(276,672,69,30,S.water+"s",15,Brass);
         if(jobUntil>Time.time)Text(width-310,264,280,30,"Side job complete    +$15",18,Teal,true);

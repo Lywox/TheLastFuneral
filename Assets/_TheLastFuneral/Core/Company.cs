@@ -162,11 +162,11 @@ public partial class Funeral
         for(int j=0;j<4;j++){
             if(!Seat(j))continue;
             var r=S.Stats(j);
-            string award=r.errors>=2?"Worst Priest of the Month":r.dropped>=2?"Professional Coffin Dropper":r.paired>5?"Partner of the Night":r.caught>=2?"Certified Skeleton Hunter":r.dug>=2?"Fastest Gravedigger":r.rituals>0?"Ritual Reader":r.supplied>0?"Quartermaster":r.distracted>0?"Guest Relations":r.buried>0?"Last Responder":"On duty";
+            string award=r.saves>0?"Stowaway Wrangler":r.lamps>=2?"Keeper of the Flame":r.errors>=2?"Worst Priest of the Month":r.dropped>=2?"Professional Coffin Dropper":r.paired>5?"Partner of the Night":r.caught>=2?"Certified Skeleton Hunter":r.dug>=2?"Fastest Gravedigger":r.rituals>0?"Ritual Reader":r.supplied>0?"Quartermaster":r.distracted>0?"Guest Relations":r.buried>0?"Last Responder":"On duty";
             Text(x+26,y,455,25,Worker(j)+"    /    "+award,16,Brass);
             Text(x+26,y+25,455,23,$"Caught {r.caught}    Carried {r.carried}    Drops {r.dropped}    Rituals {r.rituals}    Errors {r.errors}",14,Chalk);
             Text(x+26,y+47,455,22,$"Dug {r.dug}    Buried {r.buried}    Speeches {r.distracted}    Supplies {r.supplied}    Carry {r.seconds}s",14,Dim);
-            Text(x+26,y+69,455,20,$"Lantern skills {r.skills}    Passes {r.passes}    Field jobs {r.errands}",14,Teal);
+            Text(x+26,y+69,455,20,$"Skills {r.skills}   Passes {r.passes}   Jobs {r.errands}   Lights {r.lamps}   Saves {r.saves}   Replies {r.answers}",14,Teal);
             y+=97;
         }
     }

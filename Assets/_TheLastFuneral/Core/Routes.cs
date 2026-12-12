@@ -121,7 +121,9 @@ public partial class Funeral
                 float d=Distance(t,p);
                 if(d<near && Clear(p,t)){near=d;threat=t;}
             }
-            bool flee=near<7 && type!=4;
+            bool heard=Interloper()==i;
+            bool flee=!heard && near<7 && type!=4;
+            if(heard && Distance(p,Wick)<.7f){corners[i]=null;steer[i]=now+.25f;return;}
             if(flee)restUntil[i]=0;
             steer[i]=now+(flee?.48f:1.6f);
             if(!flee && now<restUntil[i])return;
@@ -131,11 +133,12 @@ public partial class Funeral
             for(int k=0;k<6;k++){
                 var direction=Quaternion.Euler(0,Random.Range(0,360),0)*Vector3.forward;
                 var target=p+direction*Random.Range(3f,9f);
-                if(!flee && (type==1 || type==4 || type==5)){
+                if(heard)target=Wick;
+                else if(!flee && (type==1 || type==4 || type==5)){
                     target=stage+Vector3.right*(type==4?1.6f:0);
                     if(Distance(p,target)<1.1f){restUntil[i]=now+2;break;}
                 }else if(type==3 && S.stolen==0 && !flee)target=new Vector3(4,0,-14);
-                if(S.level==0 || (S.Long && S.watch==0)){
+                if(!heard && (S.level==0 || (S.Long && S.watch==0))){
                     target.x=Mathf.Clamp(target.x,-7.5f,7.5f);
                     target.z=Mathf.Clamp(target.z,-8,10);
                     if(type==1 && !flee)target=stage;
@@ -158,7 +161,7 @@ public partial class Funeral
                 pathLength[i]=length; waypoints[i]=1;
                 if(!flee)break;
             }
-            travel[i]=Vector3.forward*(type==2?1.2f:type==4?1.35f:flee?(S.level==0?1.8f:S.level==2?3.4f:2.7f):1.32f);
+            travel[i]=Vector3.forward*(heard?procession.lureSpeed:type==2?1.2f:type==4?1.35f:flee?(S.level==0?1.8f:S.level==2?3.4f:2.7f):1.32f);
             if(!found)steer[i]=now+.26f;
         }
         if(now<restUntil[i] || corners[i]==null || waypoints[i]>=pathLength[i])return;

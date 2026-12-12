@@ -9,17 +9,21 @@ public partial struct Shift : INetworkSerializeByMemcpy
     public struct Client {
         public int carrier, helper, stun, stability, warning, seen, dig, plot, kind, fill;
         public double lowered;
+        public int deal, lamp;
         public int wish, outcome, capturedAt, relay, courier, splashed, melody, notes, tuned;
         public double revealUntil, struck;
     }
     public struct Record {
-        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes, errands;
+        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes, errands, lamps, saves, answers;
     }
     Record r0,r1,r2,r3;
     public Record Stats(int slot)=>slot==0?r0:slot==1?r1:slot==2?r2:r3;
     public void Credit(int slot,string action){
         var r=Stats(slot);
         switch(action){
+            case "lamp":r.lamps++;break;
+            case "save":r.saves++;break;
+            case "answer":r.answers++;break;
             case "field":r.errands++;break;
             case "pass":r.passes++;break;
             case "catch":r.caught++;break;
@@ -44,7 +48,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
     public int sanctuary,convoy,tracked,called;
     public int Wishes => bankWishes+ (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
     public int Relays => bankRelays+ (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
-    public int Bonus => Wishes*20+Relays*10+Extras*15;
+    public int Bonus => Wishes*20+Relays*10+Extras*15+paid*award;
     public static int Recharge(int role)=>role switch{0=>36,1=>28,2=>24,_=>26};
     public bool InvokeSkill(int seat,int role,int target=-1,int visible=0){
         if(phase!=Active || seat<0 || seat>3 || role<0 || role>3 || Carry(seat)>=0)return false;
@@ -112,6 +116,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         cases=(cases & ~((Blessed|Sealed)<<(6*i))) | (Loose<<(6*i));
         if(platform==i+1) platform=step=called=0;
         var v=Get(i); if(v.relay==1)v.relay=0; v.carrier=v.stun=v.warning=0; v.stability=80; Set(i,v);
+        if(pact==i+1)Dismiss();
         escapes++;
     }
     public string Tick() {
@@ -180,14 +185,19 @@ public partial struct Shift : INetworkSerializeByMemcpy
         else if(Has(i,Loose)) return false;
         else if(cue=="seal" && !Has(i,Sealed)) {add=Sealed; v.stability=100; v.warning=0;if(v.relay==1)v.relay=2;}
         else if(cue=="stage" && platform==0 && Has(i,Sealed) && !Has(i,Blessed)){
-            platform=i+1; lit=step=called=0;
+            if(pact==i+1){
+                if(trouble>0)Alert(6);
+                Dismiss();
+            }
+            platform=i+1;lit=called=echoUsed=0;
+            step=v.deal==LitPact?3:v.deal==Saved?2:0;
             if(v.wish==Express && v.outcome==0)v.outcome=v.capturedAt>0 && v.capturedAt-remaining<=Deadline?Met:Missed;
         }
         else if(cue.StartsWith("rite") && platform==i+1 && Has(i,Sealed) && !Has(i,Blessed)){
             if(expected<1 || expected>4) return false;
             if(cue!="rite"+expected){
                 if(sanctuary>0){sanctuary=0;return true;}
-                mistakes++;lit=step=called=0;Alert(15);dance=10;
+                mistakes++;lit=called=0;step=Math.Max(0,step-1);Alert(15);dance=10;
                 if(v.wish==Flawless){v.outcome=Missed;Set(i,v);}
                 return true;
             }
@@ -207,7 +217,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         else if(cue=="bury" && Has(i,Blessed) && Has(i,Sealed) && Has(i,Dug)) {
             v.fill=Math.Min(100,v.fill+(role==2?50:34));
             if(v.fill<100){Set(i,v);return true;}
-            add=Buried; Alert(-15);
+            add=Buried;if(v.deal==LitPact){paid++;bottles=Math.Min(3,bottles+1);} Alert(-15);
         }
         else return false;
         Set(i,v);

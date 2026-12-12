@@ -128,17 +128,18 @@ public partial class Funeral
         Panel(x,42,470,636);
         Text(x+23,60,350,44,"Your first night",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
-        string[] headings={"Find the missing clients","Bring them home","Read the signs","Lay them to rest","The Long Night"};
+        string[] headings={"Find the missing clients","Bring them home","Read the signs","Lay them to rest","The Long Night","The pact"};
         string[] hints={
             "Aim and click to cast. Q stuns a runaway. L tracks.\nRight click or H uses your role skill. Hold Tab for wishes.",
             $"Match the letter on the coffin. Press {Interact} to place.\nRight click to pass. Lock with {Interact}. Lift or help with {CarryKey}.",
-            $"Stage the coffin with {Interact}. The reader uses V to call\nthe next sign. Aim and use {Interact} or press its number.",
+            $"Stage the coffin with {Interact}. The reader uses V to call\na sign. A free friend can press V to answer once.",
             $"Take the blessed coffin to its matching plot. Hold {Interact}\nto dig, lower and cover. R distracts the guests.",
-            "M marks echoes and flames. Repeat echoes with 1–4.\nDeliver flames, tune three towers and ring the chapel bell."
+            "M marks echoes and flames. Repeat echoes with 1–4.\nDeliver flames, tune three towers and ring the chapel bell.",
+            $"Q while carrying offers a shortcut. Light with {Interact}.\nMissed it? A friend can use {Interact} on the stowaway."
         };
-        for(int j=0;j<5;j++){
-            Text(x+23,127+j*101,426,30,(j+1)+"   "+headings[j],18,Brass);
-            Text(x+23,160+j*101,426,52,hints[j],15,Chalk);
+        for(int j=0;j<6;j++){
+            Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);
+            Text(x+23,144+j*82,426,52,hints[j],15,Chalk);
         }
         Text(x+22,620,428,23,"I  Tools    Y  Emotes    Alt  Cursor    T  View    V  Ping",15,Teal,true);
         Text(x+22,643,428,22,"Wheel  Cycle     G  Drop     B  Take     Enter  Chat",14,Dim,true);
@@ -184,6 +185,7 @@ public partial class Funeral
             Dot(boxes[i].transform.position,letter,Brass,0);
             if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)Dot(Bones(i),letter,Red);
         }
+        if(S.rush>0)Dot(Wick,"!",Teal);
         for(int j=0;j<stops.Length;j++)Dot(stops[j],(j+1).ToString(),FieldAt(j)>=0?Brass:j==S.errand?Teal:Chalk);
         for(int i=0;i<4;i++){
             var player=Seat(i);if(!player)continue;
@@ -211,7 +213,7 @@ public partial class Funeral
         Text(d,511,100,27,"Graves",16,Teal);
         Text(d+85,511,98,27,"Coffins",16,Brass);
         Text(d+171,511,111,27,"Runaways",16,Red);
-        Text(d,549,293,44,S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
+        Text(d,549,293,44,S.rush>0?"Pact    /    "+wickNames[S.wick]+"    "+S.rush+"s":S.Long && S.watch>0?FieldObjective():"The active supply stop replenishes water\nand calms the guests.",15,Dim);
         Text(d,604,282,33,"M    Close map",17,Brass);
     }
 }

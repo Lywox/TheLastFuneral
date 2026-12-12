@@ -21,7 +21,7 @@ public partial struct Shift
     public bool Advance(){
         if(!Long || phase!=Active || Count!=3 || watch>=2)return false;
         bankWishes=Wishes;bankRelays=Relays;
-        watch++;register=(firstRegister+watch)%4;
+        Dismiss();watch++;register=(firstRegister+watch)%4;
         cases=lit=platform=called=step=dance=stolen=storm=eventKind=0;
         bottles=3;water=bell=0;nextEvent=36;
         for(int i=0;i<3;i++){

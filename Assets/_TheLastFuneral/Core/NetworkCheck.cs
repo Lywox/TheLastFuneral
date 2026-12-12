@@ -12,6 +12,7 @@ public partial class Funeral
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
         else if(Array.IndexOf(args,"-parishJoin")>=0) StartCoroutine(Exercise(false));
+        else if(Array.IndexOf(args,"-pactSolo")>=0)StartCoroutine(SoloPactExercise());
         else if(Array.IndexOf(args,"-tour")>=0)StartCoroutine(Tour());
         else if(Array.IndexOf(args,"-parishShots")>=0) StartCoroutine(Photos());
     }
@@ -246,7 +247,8 @@ public partial class Funeral
         yield return new WaitUntil(()=>CrewCount()==crew);
         yield return new WaitForSeconds(1);
         RegisterRpc(new Unity.Collections.FixedString64Bytes(new[]{"Rowan","Mira","Felix","Nora"}[seat]));
-        bool full=Array.IndexOf(args,"-longNight")>=0;
+        bool wager=Array.IndexOf(args,"-pact")>=0;
+        bool full=wager || Array.IndexOf(args,"-longNight")>=0;
         if(host){if(!full)difficulty.Value=0; JobRpc(1);}
         if(seat==2)SelectOutfit(1);
         if(seat==1){
@@ -296,6 +298,7 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
+        if(wager){yield return PactExercise(seat);yield break;}
         if(full){yield return NightExercise(seat);yield break;}
         if(Array.IndexOf(args,"-relay")>=0){
             yield return RelayExercise(seat);yield break;

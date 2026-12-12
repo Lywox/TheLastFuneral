@@ -17,7 +17,9 @@ public partial class Funeral
         Glyph("book",x+43,151,31,Brass);
         Text(x+74,126,296,46,"Night ledger",32,Chalk,false,true);
         Text(x+379,137,227,29,"Bonus earned     $"+S.Bonus,17,Teal);
-        Text(x+30,176,578,26,"Each wish pays $20 at burial. Pass to a teammate and seal for $10.",16,Dim);
+        string totals=S.offers>0?$"Pacts  ${S.paid*S.award}     Wishes  ${20*S.Wishes}     Relays  ${10*S.Relays}     Jobs  ${15*S.Extras}":
+            "Each wish pays $20 at burial. Pass to a teammate and seal for $10.";
+        Text(x+30,176,578,26,totals,16,Dim);
         for(int i=0;i<3;i++){
             var v=S.Get(i);float y=216+i*68;
             RectFill(x+28,y,570,1,Rule);
@@ -77,7 +79,10 @@ public partial class Funeral
             cost=effort;target=point;label=text;
         }
         int light=S.Flame(Slot(Local));
-        if(S.LastCall && S.Bells==3)Aim(bellPoint,"Final bell",0);
+        int seat=Slot(Local);
+        if(ToLantern(seat) && bone<0 && light<0 && (held<0 || held==S.pact-1))Aim(Wick,wickNames[S.wick],0);
+        else if(S.trouble>0 && S.caller!=seat+1 && held<0 && bone<0 && light<0)Aim(boxes[S.pact-1].transform.position,"Rescue "+names[S.pact-1][0],0);
+        else if(S.LastCall && S.Bells==3)Aim(bellPoint,"Final bell",0);
         else if(light>=0)Aim(Plot(light),"Light plot "+names[light][0],0);
         else if(bone>=0)Aim(boxes[bone].transform.position,"Coffin "+names[bone][0],0);
         else if(held>=0){
@@ -154,7 +159,9 @@ public partial class Funeral
         for(int i=0;i<3;i++){
             var v=S.Get(i);
             string status=v.warning>0?"Lid "+v.warning+"s":v.outcome==Shift.Met || (v.wish==Shift.Express && v.capturedAt!=0 && v.outcome==0)?WishState(i):"";
-            if(status!="")Text(235,68+i*25,82,24,status,15,v.warning>0?Red:Teal);
+            if(v.deal==Shift.LitPact && S.Has(i,Shift.Buried))
+                status="+$"+S.award+(v.outcome==Shift.Met?" +20":"");
+            if(status!="" && !S.LastCall)Text(235,68+i*25,82,24,status,15,v.warning>0?Red:Teal);
         }
         float y=155;
         void Buff(int clock,string name){

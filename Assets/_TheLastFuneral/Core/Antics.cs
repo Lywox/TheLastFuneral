@@ -12,7 +12,8 @@ public partial class Funeral
     readonly bool[] inAir=new bool[4];
     static readonly float[] durations={0,1.65f,4.1f,3.2f,2.5f};
     static readonly string[] stageActs={"idle","wave","dance","slip","laugh"};
-    bool follow,showFull;
+    float cameraReach;
+    bool follow,showFull,wasFront;
     Camera chaseView;
     Camera MainView=>chaseView && chaseView.enabled?chaseView:eyes;
     double duoAfter;
@@ -104,7 +105,11 @@ public partial class Funeral
                 }
                 chaseView.GetUniversalAdditionalCameraData().renderPostProcessing=settings.post;
                 var tr=chaseView.transform;
-                tr.position=focus+direction.normalized*length;
+                // Retract immediately at a wall, ease back out without overshooting it.
+                if(!showFull || wasFront!=front)cameraReach=length;
+                cameraReach=Mathf.Min(length,Mathf.Lerp(cameraReach,length,1-Mathf.Exp(-8*Time.deltaTime)));
+                wasFront=front;
+                tr.position=focus+direction.normalized*cameraReach;
                 tr.LookAt(front?focus:focus+eyes.transform.forward*4.8f);
                 chaseView.fieldOfView=front?43:Mathf.Clamp(settings.fov-9,54,85);
             }

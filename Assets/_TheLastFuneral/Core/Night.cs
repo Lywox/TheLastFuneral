@@ -41,7 +41,7 @@ public partial class Funeral
         return delta.magnitude<1.35f || Vector3.Dot(delta.normalized,actor.transform.forward)>.56f;
     }
     void StartNight(ref Shift s){
-        Assign(ref s);
+        Assign(ref s);if(!s.Long)DealRoute(ref s);
         s.reader=Reader();
     }
     int Reader(){
@@ -66,6 +66,14 @@ public partial class Funeral
         float dt=Mathf.Clamp(Time.time-simulationAt,.04f,.12f);
         simulationAt=Time.time+.05f;
         var s=S;
+        if(s.rush>0){
+            var lead=Seat(s.caller-1);
+            if(!lead || !Lead(s.pact-1,lead)){
+                var at=boxes[s.pact-1].transform.position;
+                if(!lead)s.Dismiss();
+                else {s.Trouble(procession.rescueSeconds);pactTickAt=Time.timeAsDouble+1;PactSoundRpc(0,s.caller-1,s.pact-1,at);}
+            }
+        }
         int reader=Reader();
         if(reader!=s.reader){s.reader=reader; if(s.platform!=0) SendBook(reader);}
         for(int i=0;i<3;i++){
@@ -117,9 +125,15 @@ public partial class Funeral
             if(axis.sqrMagnitude>.1f){forward=axis.normalized; reach=axis.magnitude*.5f;}
             anchor.y=(lead.position.y+other.transform.position.y)*.5f-.23f;
         }
-        var rotation=Quaternion.LookRotation(forward);
+        // Use the smoothed axis for both overlap checks and presentation.
+        // The pose that reaches the network has passed the same clearance test.
+        var rotation=Quaternion.RotateTowards(box.transform.rotation,Quaternion.LookRotation(forward),Time.deltaTime*550);
+        forward=rotation*Vector3.forward;
         for(int j=0;j<4;j++){
             var target=anchor+forward*(reach-.29f*j);
+            var before=box.transform.position;
+            if(Distance(before,target)<2.5f)
+                target=Vector3.Lerp(before,target,1-Mathf.Exp(-27*Time.deltaTime));
             if(!Clear(lead.position,target))continue;
             int n=Physics.OverlapBoxNonAlloc(target,new Vector3(.47f,.31f,1.01f),overlaps,rotation,~0,QueryTriggerInteraction.Ignore);
             bool blocked=false;
@@ -155,14 +169,14 @@ public partial class Funeral
                 }
             } else if(s.platform!=i+1){
                 bool unsealed=!s.Has(i,Shift.Sealed);
-                if(!unsealed && s.convoy>0){v.stability=100;v.warning=0;}
+                if(!unsealed && (s.convoy>0 || s.pact==i+1)){v.stability=100;v.warning=0;}
                 else if(v.warning>0) {
                     if(!unsealed && v.stability>50) v.warning=0;
                     else if(--v.warning==0){
                         if(Witness(boxes[i].transform.position) && s.distraction==0)s.Alert(15);
                         s.Escape(i);MoveBone(i,boxes[i].transform.position);CueRpc("escape",i);continue;
                     }
-                } else if(unsealed || v.stability<25 || (!s.Has(i,Shift.Blessed) && s.remaining%53==12+i)){
+                } else if(unsealed || v.stability<25){
                     v.stability=20;v.warning=5; CueRpc("warning",i);
                 }
             }
@@ -178,12 +192,12 @@ public partial class Funeral
         }
         if(s.storm==1){
             if(s.eventKind==1 && s.platform>0 && s.step>0){if(s.sanctuary>0){s.sanctuary=0;CueRpc("guard",s.platform-1);}
-                else{s.lit=s.step=s.called=0;CueRpc("blackout",s.platform-1);}}
+                else{s.called=0;s.step--;CandleMask(ref s);CueRpc("blackout",s.platform-1);}}
             if(s.eventKind==2){s.dance=12;CueRpc("dance",1);}
             if(s.eventKind==3 || s.eventKind==5){s.storm=13;s.eventKind+=10;}
             if(s.eventKind==4 && s.convoy==0){
                 for(int j=0;j<3;j++){
-                    if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried|Shift.Sleeping) || s.platform==j+1)continue;
+                    if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried|Shift.Sleeping) || s.platform==j+1 || s.pact==j+1 || !s.Has(j,Shift.Sealed))continue;
                     var v=s.Get(j);v.stability=24;v.warning=6;s.Set(j,v);CueRpc("warning",j);break;
                 }
             }

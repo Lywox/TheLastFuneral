@@ -190,6 +190,7 @@ public partial class Funeral
         Text(x,316,144,116,grade,95,reward,true,true);
         Text(x+155,316,295,119,$"{S.Total} of {S.Goal} buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
         Text(x,439,458,33,$"Wishes {S.Wishes}/{S.Goal}     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
+        Text(x,260,490,26,$"Pacts paid {S.paid}/{S.offers}     Crew rescues {S.rescues}",16,Teal);
         if(IsServer && KeyButton(new Rect(x,480,429,56),"Back to lobby",true))ReturnToLobby();
         if(!IsServer)Text(x,481,430,54,"Waiting for the host to return to the lobby.",17,Dim);
         if(Bare(x,556,158,"Leave session","back","back"))confirmLeave=true;

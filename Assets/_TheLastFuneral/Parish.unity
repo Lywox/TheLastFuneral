@@ -448,6 +448,17 @@ MonoBehaviour:
   - {fileID: 2043262147}
   - {fileID: 590738255}
   net: {fileID: 214327377}
+  procession:
+    crewSeconds: 9
+    soloGrace: 4
+    tighterPerChapter: 1
+    rescueSeconds: 6
+    burialBonus: 30
+    reach: 2.4
+    blockRadius: 1.7
+    hauntedSpeed: 0.64
+    lureSpeed: 3.2
+    hearing: 14
   coffinArt: {fileID: 100000, guid: ce6d4c2abe9425381ba7d212a72e2e9b, type: 3}
   roleTools:
   - {fileID: 100000, guid: f4a0e97ec4f5b53f66ede9252ae6efbc, type: 3}
