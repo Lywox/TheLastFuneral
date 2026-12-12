@@ -1,3 +1,7 @@
+# The Pallbearers’ Pact 0.8.0 · 13 December 2026
+
+Use **codex/pallbearers** with Unity 6000.3.5f2. The [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.8.0-pact) requires protocol 8 across the crew. See the [audit](GAMEPLAY_AUDIT.md), [tests](Docs/TEST_RESULTS.md) and [human playtest](Docs/Handoff/04_PACT.md). Earlier entries are historical.
+
 # The Long Night 0.7.0 · 12 December 2026
 
 Use **codex/lantern-relay**. This includes the three chapters, nine burials, tool belt, emote menu, three optional jobs, 0.5 Lamplighters, ritual calls, role skills, cooperative passing, last wishes and the live HUD. See [the implementation prompt](Docs/Handoff/03_LONG_NIGHT.md), [test results](Docs/TEST_RESULTS.md) and [Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.7.0-night). Earlier milestones below are historical.

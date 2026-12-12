@@ -49,3 +49,12 @@ Choose the pact. Let a carrier ask for help, make a choice visible before commit
 ## Validation plan
 
 Policy Riverhill.Pact v1, 0.8 Long Night. Primary measurement is completed shortcut burials per offer, split by solo and crew size. Also count distinct contributors, saves, abandoned offers and time to first burial. Compare regular and shortcut routes on the same register. Fail if a duplicate payment, blocked victory or lost input lock occurs. Revisit if uncoached players never opt in, always take the same route or fail to identify the rescuer. Automated fixtures establish feasibility. Observe people before making a balance or fun claim.
+
+## What changed after testing
+
+1. Exercised the host rules in isolation. An offer is spent when taken, the receipt lives on the coffin and the payout requires burial. Tested an early stage, a duplicate, an empty bottle and a missed rescue. Training keeps its simple route.
+2. Ran a host and a guest. The guest could clear a guarded lantern with water, light the lantern, finish a verse remotely and rescue a different coffin. The owner of the carry still had to deliver the client. Screens showed that the aimed sign could disagree with the book.
+3. Separated sprint timing from the global tick, exposed the correct sign when aiming at a different one, restored the right candles after a skip or rollback and gave one splash back at burial. Adjusted braking, camera return, air speed, grip lag and action cooldowns. The solo route, short match, nine stops and all nine burials passed their respective fixtures.
+4. A combined $50 result exposed an ambiguous reward label. The ledger now separates the $30 pact and $20 wish. Removed repeated stowaway activation, kept an empty-handed solo crew from facing a guard with no water, checked a guest-led pair and reclaimed its coffin after disconnect.
+
+See the [test matrix](Docs/TEST_RESULTS.md) for the extent of automated coverage and the [human checklist](Docs/Handoff/04_PACT.md) for the claims that remain open. No live players have rated this build.

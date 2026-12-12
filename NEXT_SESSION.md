@@ -1,9 +1,9 @@
 # Continue The Last Funeral
 
-Start with [the gameplay work orders](Docs/Handoff/03_LONG_NIGHT.md) and [the test log](Docs/TEST_RESULTS.md). Open the public branch in a fresh checkout. Unity 6000.3.5f2 is the version used for this release.
+Start with [the playtest plan](Docs/Handoff/04_PACT.md) and [the test log](Docs/TEST_RESULTS.md). Open the public branch in a fresh checkout. Unity 6000.3.5f2 is the version used for this release.
 
 ```powershell
-git clone --branch codex/lantern-relay https://github.com/Lywox/TheLastFuneral.git
+git clone --branch codex/pallbearers https://github.com/Lywox/TheLastFuneral.git
 Set-Location TheLastFuneral
 ```
 
@@ -11,7 +11,7 @@ Open Assets/_TheLastFuneral/Parish.unity in Unity after package restore. The wor
 
 ## Prompt for the next working session
 
-Continue from this branch. Read AGENTS.md, README.md, Docs/FEATURE_STATUS.md, Docs/TEST_RESULTS.md and Docs/BUG_TRACKER.md. Preserve the functioning 0.7.0 three-chapter shift, tool and gesture menus, side jobs, relay, wishes, sign calls, base loop, role selector and Blender sources. Verify incoming changes before editing. Start by testing paired carries through the crypt and the chapel, disconnects at a staged ritual and rematches on physically separate LAN PCs if available. Check each role’s grip, hat and foot contact at different FOVs. Confirm settings and coat purchases after relaunch. Extend testing to full Expedition, Chaos and Nightmare wins and losses, player collisions and a long memory profile. Improve guest avoidance and accessory-specific skeleton silhouettes, refine rain and performance settings as justified by the measurements. Keep voice and Internet play separate until service ownership and deployment settings are supplied. Publish only validated changes and document remaining issues.
+Continue from this branch. Read AGENTS.md, README.md, Docs/FEATURE_STATUS.md, Docs/TEST_RESULTS.md and Docs/BUG_TRACKER.md. Preserve the functioning 0.8.0 pact, duet, rescue, three-chapter shift, tool and gesture menus, side jobs, relay, wishes, sign calls, base loop, role selector and Blender sources. Verify incoming changes before editing. Start by testing paired carries through the crypt and the chapel, disconnects at a staged ritual and rematches on physically separate LAN PCs if available. Check each role’s grip, hat and foot contact at different FOVs. Confirm settings and coat purchases after relaunch. Extend testing to full Expedition, Chaos and Nightmare wins and losses, player collisions and a long memory profile. Improve guest avoidance and accessory-specific skeleton silhouettes, refine rain and performance settings as justified by the measurements. Keep voice and Internet play separate until service ownership and deployment settings are supplied. Publish only validated changes and document remaining issues.
 
 ## Authoring
 

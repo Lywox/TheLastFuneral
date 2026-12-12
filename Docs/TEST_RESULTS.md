@@ -1,3 +1,22 @@
+# The Pallbearers’ Pact · 0.8.0 · 12–13 December 2026
+
+Gameplay source **18e43cc** on codex/pallbearers. One Windows PC, Unity 6000.3.5f2, separate player processes over loopback. [Recorded markers](PactChecks.md) · [Analysis](../GAMEPLAY_AUDIT.md) · [Human checklist and rerun commands](Handoff/04_PACT.md).
+
+| Iteration | Experiment | Observation |
+|---|---|---|
+| Baseline | Fresh 0.7.0 two-player Training | Three burials, then restart. The [results screen](Screenshots/BeforePact.jpg) shows the host doing every catch, ceremony and burial. |
+| 1 | Unity editor and rule checks | Rejected invalid offers and self-assists. Exercised single payout, early stage, rescue expiry, missing water, escape, solo light and reset. Final Shift size 872 bytes in memory. Long Night, Relay and base checks passed. |
+| 2 | Two Windows processes with the new choice | A host kept carrying. A remote E request was rejected. A loose client obstructed the lantern. The second employee cleared it with Q, lit it, answered a call and rescued B after a drop. Both recorded one payment and one rescue. The first run earned $30. |
+| 3 | Movement, independent clocks and ordinary routes | Solo moved 2.615 m in a scripted 0.55 s press with 0.138 m further travel after release. Walked from the dock to the west light with 10 seconds left, paused during the sprint and recovered B for one splash. A separate walking tour reached 9/9 stops and passed gear, outfit, chat and pause. |
+| 3 | Four-player Training and two-player Long Night | All four saw sign calls, three burials, victory and restart. The host observed the guest grab and drop a coffin. Long Night reached nine burials, all three towers, the final toll and restart on both processes. The crew also exercised the tool and gesture pickers, remote laugh and chapel route. |
+| 4 | Payout detail, paired lift, disconnect and recovery | Both seats recorded $30 for the pact and $50 total with one wish. See [ledger](Screenshots/PactLedger.jpg). Both saw timeout, then exposure on restart. On the third shift the guest led the pair and exited. The host reclaimed the coffin and staged a regular ceremony. The first automated guest reloaded the menu after exit. Fixed that QA-only teardown and reran Tools/Verify.ps1 -Pact and -PactSolo to normal exit. |
+| 4 | Four-player relay | Four skills, pass to a teammate, pass to a coffin, seal and $10 on all four players. A wall blocked the pass arc and the open portal allowed it. |
+| 4 | Frame sample | The visible host averaged 59.9 FPS at 1600×900 over 20.42 seconds of one scripted pact segment. The other player ran without rendering. This short sample includes screenshots and has no frame-time percentile or hardware comparison. |
+
+Training and the village tour drive movement with injected keyboard input. The pact and Long Night scripts reposition players and set up skeletons to test interactions. The loss fixture sets the clock to one second, then puts a witness target in sight at 99 suspicion on the next round. The four-player relay places one stunned target. These fixtures cannot establish natural completion time or human enjoyment. The full ordinary matches ran before the final ledger, no-water guard and disconnect-test changes. Final checks repeated solo and two-player pact scenarios. No physical LAN, simulated high latency, multi-hour profile or human group test was performed.
+
+The Windows build and ZIP integrity checks passed. The QA-only command strings are present in the test assembly and absent from the release assembly. Unity logged compiler analyzer warning AD0001 while inspecting the existing HudUI event unsubscription and additional static state and package warnings. The analyzer trace is confined to compilation. The checked gameplay logs had no runtime exception. ZIP SHA-256 `c8b16cee9bb9e9fc207065843c00465d7f7e23f9c21ccf3d7d68415df11e8100`.
+
 # The Long Night · 0.7.0 · 12 December 2026
 
 Source 246e2cd. Unity 6000.3.5f2 on one Windows PC. The final player excludes QA automation. All network tests used loopback.

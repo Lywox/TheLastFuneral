@@ -1,3 +1,9 @@
+# 0.8 playtest
+
+An early design used the global one-second tick for a fresh sprint. It could charge the first second immediately. The host now starts an independent timer and the solo check exercises pause. The first payroll probe also treated the total as the pact's price. The new ledger and test distinguish a $30 pact from a simultaneous $20 wish. An intentional disconnect initially reloaded the automated guest via the normal menu path. Only the QA exit now suppresses a reload.
+
+Open checks include real latency, collision during long paired hauls, movement through crowded rooms, unusual aspect ratios, fatigue over repeated shifts and reactions from uncoached players. See the [checklist](Handoff/04_PACT.md).
+
 # Reproduction list
 
 |ID|Reproduction at b698423|Priority|

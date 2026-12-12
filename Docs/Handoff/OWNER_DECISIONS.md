@@ -1,5 +1,7 @@
 # Direction
 
+The developer selected the optional pact, one answer per ceremony, a $30 payment, a six-second rescue and decreasing chapter timers for the 0.8.0 playtest. The owner asked for a cooperative gameplay overhaul. Validate these initial tuning choices with real crews before locking them.
+
 The longer default was requested. The 24-minute ceiling, an estimated 10–18 minute first run, assisted recovery of abandoned flames, the three $15 jobs, Y for gestures and I for gear are initial implementation choices. Playtest with new crews before treating that duration as measured.
 
 Gameplay improvements were requested without specific tuning. The 0.6 playtest uses a shared pass and skill input, assisted receiving and optional crew rewards. Ranges and timers are initial tuning values. The existing solo route and five shift modes stay available.

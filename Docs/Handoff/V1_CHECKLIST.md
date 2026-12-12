@@ -1,5 +1,7 @@
 # Before a full release
 
+- Run the [pact checklist](04_PACT.md) across physical LAN computers. Record offers, completed pact burials, recoveries and unprompted reactions.
+
 - Time at least three untutored Long Night sessions with one, two and four people. Record early exits, time to first burial, and whether the team understands the memory, flame and timing tasks. Test a live courier disconnect and delayed tower strikes on separate PCs.
 
 - Try moving passes on separate PCs at 50–150 ms latency. Check for clipped props inside doorways, a receiving player disconnecting during the half-second animation and bonus progress after an escape.

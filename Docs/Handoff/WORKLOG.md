@@ -1,3 +1,7 @@
+# The Pallbearers’ Pact · 0.8.0
+
+Audited a03872c and compared three routes in the [design report](../../GAMEPLAY_AUDIT.md). Added the optional lantern shortcut, guard, recoverable stowaway, answers and per-seat credit. Adjusted movement, camera recovery, carry clearance, action feedback and mistaken signs. Follow the [test results](../TEST_RESULTS.md) and [human plan](04_PACT.md). Start on codex/pallbearers with protocol 8.
+
 # 12 December 2026 · The Long Night
 
 - L1–L2. The new default keeps three physical coffins and rotates three client registers through nine plots. A shared timer and ledger survive both transitions. Echoes, lights and timed bells require trips to all nine stops. [Prompt and targets](03_LONG_NIGHT.md).
