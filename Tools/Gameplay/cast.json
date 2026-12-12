@@ -1,0 +1,110 @@
+{
+  "Priest": {
+    "height": 1.99,
+    "bones": 15,
+    "vertices": 28062,
+    "triangles": 17180
+  },
+  "Undertaker": {
+    "height": 1.96,
+    "bones": 15,
+    "vertices": 23791,
+    "triangles": 16638
+  },
+  "Gravedigger": {
+    "height": 1.69,
+    "bones": 15,
+    "vertices": 20551,
+    "triangles": 14664
+  },
+  "Hunter": {
+    "height": 1.88,
+    "bones": 15,
+    "vertices": 22316,
+    "triangles": 13140
+  },
+  "Bones": {
+    "height": 1.7,
+    "bones": 16,
+    "vertices": 18166,
+    "triangles": 12428
+  },
+  "Runner": {
+    "height": 1.51,
+    "bones": 16,
+    "vertices": 15236,
+    "triangles": 10970
+  },
+  "Guest0": {
+    "height": 1.746,
+    "bones": 15,
+    "vertices": 21783,
+    "triangles": 13812
+  },
+  "Guest1": {
+    "height": 1.782,
+    "bones": 15,
+    "vertices": 17930,
+    "triangles": 11432
+  },
+  "Guest2": {
+    "height": 1.818,
+    "bones": 15,
+    "vertices": 18779,
+    "triangles": 11588
+  },
+  "Guest3": {
+    "height": 1.854,
+    "bones": 15,
+    "vertices": 21471,
+    "triangles": 14126
+  },
+  "Guest4": {
+    "height": 1.71,
+    "bones": 15,
+    "vertices": 19793,
+    "triangles": 13238
+  },
+  "Guest5": {
+    "height": 1.746,
+    "bones": 15,
+    "vertices": 20187,
+    "triangles": 12522
+  },
+  "Guest6": {
+    "height": 1.782,
+    "bones": 15,
+    "vertices": 16533,
+    "triangles": 10198
+  },
+  "Guest7": {
+    "height": 1.818,
+    "bones": 15,
+    "vertices": 23136,
+    "triangles": 13984
+  },
+  "Arms0": {
+    "height": 0,
+    "bones": 5,
+    "vertices": 3254,
+    "triangles": 1936
+  },
+  "Arms1": {
+    "height": 0,
+    "bones": 5,
+    "vertices": 3254,
+    "triangles": 1936
+  },
+  "Arms2": {
+    "height": 0,
+    "bones": 5,
+    "vertices": 3254,
+    "triangles": 1936
+  },
+  "Arms3": {
+    "height": 0,
+    "bones": 5,
+    "vertices": 3254,
+    "triangles": 1936
+  }
+}

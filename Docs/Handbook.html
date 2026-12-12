@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Funeral • Riverhill employee handbook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131e;color:#f9edd6;font:clamp(15px,1.48vw,32px)/1.45 system-ui}
+main{display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;max-width:1800px;margin:auto;padding:4vh 4vw}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.76em;color:#efbd76;border-bottom:1px solid #bd955b;padding-bottom:1rem;letter-spacing:.13em;text-transform:uppercase}
+section{display:grid;grid-template-columns:33% 63%;gap:4%;align-items:center;padding:3.5vh 0}
+h1{font: bold 2.65em/1.02 Georgia,serif;margin:.4em 0;letter-spacing:-.03em}
+p{color:#cedae0}small{color:#82dfc4}img,video{width:100%;height:auto;display:block;box-shadow:0 1em 3em #0006}figure{margin:0}
+figcaption{font-size:.72em;color:#d4bf9d;margin-top:1em}
+footer{border:0;border-top:1px solid #906f45;padding:1em 0 0}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:.5em}
+button:hover,button:focus{background:#ffcc81;color:#0a1925}
+@media(max-width:820px){section{display:block}h1{font-size:2.2em}figure{margin-top:1.5rem}header,footer{font-size:.68em}}
+</style>
+<main><header><span>Riverhill Funeral Company</span><span>Employee handbook</span></header>
+<section aria-live="polite"><div><small id="part"></small><h1></h1><p></p></div><figure></figure></section>
+<footer><button id="back">← Previous</button><span id="count"></span><button id="next">Next →</button></footer></main>
+<script>
+const pages=[
+["First shift","The Last Funeral","Four employees. Three coffins. Zero peace.","Menu","Windows PC • 2–4 players • 5–12 minutes"],
+["Company history","The midnight curse","A priest once read the wrong words over a grave. Now the dead wake at midnight. The last crew quit, and tonight the families are already waiting.","Overlook","The new crew arrives just before midnight."],
+["Staff directory","Meet the crew","The Priest reads the book. The Undertaker carries faster. The Gravedigger needs fewer strokes. The Bone Hunter casts a longer net.","CrewLobby","Short two employees? Everyone can perform the essential tasks."],
+["Company uniform","A little colour","Open Wardrobe in the lobby to try a different colour. The original and amethyst styles are free. Buy other colours with funds earned from burials, deliveries and wins.","Coat","The crew can see your outfit during a shift."],
+["Site tour","Follow the red carpet","Pick up tools behind the starting lane. Bring each sealed coffin past the three graves and through the open doors. The platform stands between the pews.","Chart","M opens the map. Green marks graves and the active shipment."],
+["Customer service","Check the name twice","Catch a runaway and return them to the matching coffin. Seal the lid before carrying it inside. After the ceremony, dig at the matching letter and finish the burial.","Net","Customer names change each shift. The letters stay the same."],
+["Ceremonies","Only one person has the order","The reader calls out the signs. Anyone near the platform can use the candles, water and bell. A wrong sign adds 15 suspicion points and resets the rite.","Book","Call the four signs over team chat with Enter."],
+["Professional conduct","Act natural","Wave with Z, dance with X or play dead with C. Dance with a friend near the runaway dancer to distract everyone and give the hunter an opening.","Antics","The company has no comment."],
+["Guest relations","Dance break","Ringing the bell freezes the runners and makes the dancer perform. Distract the guests while a teammate gets the net. At 100% suspicion the families leave.","Dig","A quiet burial buys back 15 suspicion points."],
+["Training film","The night shift","Watch the crew bring the first customer through the chapel doors.","film","39 seconds • Footage from a four-player test"],
+["Multiplayer","One host keeps the records","Unity 6 runs the shift over a local network. The host checks each action and shares the clock, suspicion and burial states. Use V to ping, Enter for chat or M for the map.","Midnight","Automated tests used two, three and four game processes on one PC."],
+["Clocking out","Ready for your first shift?","Choose Create lobby, then Invite friends to copy your address. Friends use Join a lobby or a saved entry. Pick a role and select Ready. Choose the mode and press Ready. A solo host can also practise.","Victory","One successful shift saved the company. Something is still knocking."]
+];
+let i=0;
+function show(n){
+i=(n+pages.length)%pages.length;
+const [part,title,copy,media,caption]=pages[i];
+document.querySelector('#part').textContent=part;
+document.querySelector('h1').textContent=title;
+document.querySelector('p').textContent=copy;
+const figure=document.querySelector('figure');
+const visual=document.createElement(media==='film'?'video':'img');
+if(media==='film'){visual.controls=true;visual.src='Riverhill.mp4';visual.poster='Screenshots/Chapel.jpg'}
+else {visual.src='Screenshots/'+media+(['FriendsMenu','CrewLobby'].includes(media)?'.png':'.jpg');visual.alt=caption}
+const note=document.createElement('figcaption');note.textContent=caption;
+figure.replaceChildren(visual,note);
+document.querySelector('#count').textContent=(i+1)+' / '+pages.length;
+}
+document.querySelector('#back').onclick=()=>show(i-1);
+document.querySelector('#next').onclick=()=>show(i+1);
+document.onkeydown=e=>{if(e.target.tagName==='VIDEO')return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};
+show(0);
+</script></html>
