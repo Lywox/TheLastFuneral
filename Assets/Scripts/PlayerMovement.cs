@@ -128,6 +128,10 @@ public class PlayerMovement : MonoBehaviour
 
         var delta = _lookAction.ReadValue<Vector2>() * _settings.lookSensitivity;
 
+        if(Funeral.Instance){
+            delta*=Funeral.Instance.sensitivity;
+            if(Funeral.Instance.inverted)delta.y=-delta.y;
+        }
         transform.Rotate(0f, delta.x, 0f);
         _cameraPitch = Mathf.Clamp(_cameraPitch - delta.y, -80f, 80f);
         _cameraPoint.localEulerAngles = new Vector3(_cameraPitch, 0f, 0f);
@@ -139,7 +143,14 @@ public class PlayerMovement : MonoBehaviour
 
         bool grounded = _cc.isGrounded;
         float speed = (_sprintAction != null && _sprintAction.IsPressed()) ? _settings.sprintSpeed : _settings.walkSpeed;
-        if(Funeral.Instance) speed *= Funeral.Instance.SpeedFactor;
+        if(Funeral.Instance){
+            speed *= Funeral.Instance.SpeedFactor;
+            if(Keyboard.current?.leftCtrlKey.isPressed==true)speed*=.48f;
+            float eye=Keyboard.current?.leftCtrlKey.isPressed==true?.27f:.8f;
+            float bob=grounded && _horizontalVelocity.magnitude>.25f?Mathf.Sin(Time.time*10)*.028f*Funeral.Instance.bob:0;
+            _cameraPoint.localPosition=Vector3.Lerp(_cameraPoint.localPosition,new Vector3(0,eye+bob,0),Time.deltaTime*13);
+            _playerCamera.fieldOfView=Funeral.Instance.fov;
+        }
         Vector3 inputDir = ReadMoveInput();
 
         UpdateJumpTimers(grounded);

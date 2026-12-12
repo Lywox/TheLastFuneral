@@ -17,6 +17,7 @@ public static class ParishBuild
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var player=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Multiplayer Controller.prefab"));
         player.name="Employee";
+        player.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled=false;
         player.transform.localScale=Vector3.one;
         Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         Object.DestroyImmediate(player.GetComponent<PlayerInteraction>());
@@ -82,6 +83,14 @@ public static class ParishBuild
     static void Run(bool qa) {
         if(!System.IO.File.Exists(ScenePath)) Prepare();
         var scene=EditorSceneManager.OpenScene(ScenePath);
+        var game=Object.FindFirstObjectByType<Funeral>();
+        const string props=Root+"World/InteractiveProps/Prefabs/";
+        GameObject Art(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(props+name+".prefab") ?? throw new Exception("Missing prop "+name);
+        game.coffinArt=Art("Coffin");game.moundArt=Art("DirtMound");
+        game.roleTools=new[]{Art("RitualBook"),Art("Lantern"),Art("Shovel"),Art("CatchingNet")};
+        game.altarArt=Art("Altar"); game.bookArt=Art("RitualBook");
+        game.candleArt=Art("Candles"); game.waterArt=Art("HolyWaterBottle");
+        EditorUtility.SetDirty(game);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         RuleTest();
@@ -95,17 +104,36 @@ public static class ParishBuild
     }
     public static void RuleTest() {
         void Expect(bool ok) { if(!ok) throw new Exception("Shift test failed"); }
+        Expect(Funeral.Orders.Length==24 && Funeral.Orders.Select(r=>string.Join("",r)).Distinct().Count()==24);
+        foreach(var row in Funeral.Orders)Expect(row.OrderBy(x=>x).SequenceEqual(new[]{1,2,3,4}));
         Shift s=default; s.Begin();
         Expect(!s.Apply(0,"bury",0,2));
-        for(int i=0;i<3;i++) foreach(var cue in new[]{"dig","bless","seal","bury"}) Expect(s.Apply(i,cue,i,i));
-        Expect(s.phase==Shift.Won && s.Count==3);
-        s.Begin(); Expect(s.Count==0 && s.round==2);
-        for(int i=0;i<13;i++) s.Tick();
-        Expect(s.Has(0,Shift.Loose) && !s.Apply(0,"bless",1,0) && s.Apply(0,"catch",1,3));
-        Expect(s.Apply(0,"bell",0,0) && !s.Apply(0,"bell",0,0));
+        for(int j=0;j<20;j++)s.Tick();
+        Expect(s.suspicion==0 && s.Has(0,Shift.Loose));
+        Expect(s.Apply(0,"bell",0,0) && !s.Apply(0,"bell",0,0) && s.Get(0).stun>0 && s.dance>0);
+        for(int i=0;i<3;i++) {
+            Expect(s.Apply(i,"catch",0,3) && !s.Apply(i,"catch",1,3));
+            Expect(!s.Apply((i+1)%3,"place",0,0) && !s.Apply(i,"place",1,0));
+            Expect(s.Apply(i,"place",0,3) && !s.Apply(i,"stage",1,0));
+            Expect(s.Apply(i,"seal",0,1) && !s.Apply(i,"bless",0,0));
+            Expect(s.Apply(i,"stage",1,0) && s.Apply(i,"rite2",0,0,1) && s.step==0);
+            Expect(s.Apply(i,"dig",1,2) && s.Apply(i,"dig",1,2));
+            for(int j=1;j<=4;j++){
+                Expect(!s.Apply(i,"bury",1,2));
+                Expect(s.Apply(i,"rite"+j,j%2,0,j));
+            }
+            Expect(s.Apply(i,"bury",1,2) && !s.Has(i,Shift.Buried) && s.Get(i).fill==50);
+            Expect(s.Apply(i,"bury",1,2) && !s.Apply(i,"bury",1,2));
+        }
+        Expect(s.phase==Shift.Won && s.Count==3 && s.mistakes==3);
+        s.Begin(); Expect(s.Count==0 && s.round==2 && s.mistakes==0);
+        Expect(s.Apply(0,"catch",1,3)); s.Escape(0);
+        Expect(s.Carry(1)<0 && s.Has(0,Shift.Loose));
         s.remaining=1; s.Tick(); Expect(s.phase==Shift.Expired);
-        s.Begin(); for(int i=0;i<300;i++) s.Tick();
-        Expect(s.phase==Shift.Exposed);
+        s.Begin(); s.Alert(100); Expect(s.phase==Shift.Exposed);
+        s.Begin();s.Credit(2,"catch");s.Credit(1,"pair");
+        Expect(s.Stats(2).caught==1 && s.Stats(1).paired==1 && s.Stats(1).seconds==1);
+        s.Begin(); Expect(s.Stats(2).caught==0 && s.Stats(1).paired==0);
         Debug.Log("PARISH RULES PASS");
     }
 }

@@ -1,0 +1,10 @@
+# Baseline b698423 • 12 December 2026
+Unity 6000.3.5f2. Production Windows player launched and responded on the RTX 3050 Laptop GPU. Shutdown reproduced ComputeBuffer, GraphicsBuffer and JobTempAlloc warnings even at the title screen. No direct allocations of these types in Parish gameplay. Isolate render pipeline settings and packages before attributing ownership.
+
+The launch scene uses a static Churchyard, three PickupItems, replicated Shift and four seats. Player movement is owner driven, interaction requests are host checked. The map was blocked at ±16 by ±20 and the out-of-bounds recovery triggered inside those limits. Single carry overwrote its collision test. Sight projected all rays to one floor. Escape state included church-only clamping. Bell ritual feedback could play while the stun was suppressed. No PlayerPrefs hierarchy for display/input. Number-key ritual only. Each tool swing destroyed and recreated the previous model. Guests repeated one static mesh. Basic LAN, ready gate, capture, sealing, three burials and replay already worked. The cloud demo is separate and cannot be treated as a working online Parish service.
+
+## Riverhill changes
+
+Parish.unity keeps the gameplay objects. Churchyard generates static scenery and the navigation sources, while Routes builds the server NavMesh and places clients. Motion uses shared skinned meshes and sampled Blender actions. The new state layout uses protocol 4. All clients need this release. Crew votes, chat, ping, gear, temporary assists and progression effects are resolved through the host. Movement remains owner controlled. Preferences, contacts and cosmetic balances use per-profile local storage. Use trusted networks only.
+
+See [test evidence](TEST_RESULTS.md) and [issues](BUG_TRACKER.md) for what has been verified. The build process requires Unity to import assets before running ParishBuild. The source repo retains scene and prefab references, Blender files and runtime payloads. No Library cache, local MCP configuration or user data belongs in source control.

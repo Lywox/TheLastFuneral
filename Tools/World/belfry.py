@@ -70,6 +70,13 @@ def finish(name):
     for face,col in zip(mesh.polygons,cols):
         face.material_index = palette.index(col)
     mesh.update()
+    # Real-world scale box projection for retouching or texture bakes.
+    uv=mesh.uv_layers.new(name="Riverhill")
+    for face in mesh.polygons:
+        axis=max(range(3),key=lambda i:abs(face.normal[i]))
+        for j in face.loop_indices:
+            pt=mesh.vertices[mesh.loops[j].vertex_index].co
+            uv.data[j].uv=(pt[(axis+1)%3]/2,pt[(axis+2)%3]/2)
     mesh.calc_loop_triangles()
     objects.append(mesh)
     report[name] = {"triangles":len(mesh.loop_triangles), "materials":len(palette),
@@ -95,9 +102,63 @@ def cross(x,y,z,s,c):
     block(c,(x,y+s*.65,z),(.23*s,.23*s,.17*s),roll=.785)
 
 # Slate roof and limestone nave
-block(dark,(0,3.25,20),(13,6.5,10))
+block(dark,(0,5.9,20),(13,1.2,10))
+# Rear arcade
+block(dark,(0,2.65,20.24),(6.2,5.3,.48))
+block(dark,(0,4.38,20.24),(13,1.84,.48))
+
+for s in (-1,1):
+    block(dark,(s*6.16,2.65,20.24),(.68,5.3,.48))
+    for j in (3.07,5.85):
+        block(trim,(s*j,1.72,20),(.26,3.45,.62))
+    block(wood,(s*4.48,3.51,20),(3.04,.24,.82))
+    # Shallow vault to frame the bell tower and the organ
+    for j in range(8):
+        block("b69971",(s*(1.12+j*.28),3.82+j*.024,17.84),(.12,.19,5.85))
+# Pipe organ, pedalboard and layered ivory keys
+block("492837",(-3.4,1.08,19.75),(2.3,2.16,.49))
+block(wood,(-3.4,.62,19.39),(2.1,1.24,.62))
+for i in range(15):
+    x=-3.4+(i-7)*.139
+    h=1.12+.91*abs(i-7)/7+.16*math.cos(i*2.25)
+    cone("bc9363",x,1.31,19.375,.061,h,.057,8)
+    cone(gold,x,1.26+h,19.375,.071,.1,.071,8)
+    block(iron,(x,1.4,19.315),(.058,.12,.028))
+for i in range(24):
+    x=-4.18+.068*i
+    block("e6ddcb",(x,1.1,18.99),(.065,.062,.35))
+    if i%7 not in (2,6):
+        block(iron,(x+.039,1.15,19.045),(.051,.075,.24))
+for i in range(8):
+    block("c8a46c",(-4.08+.19*i,.15,18.91),(.13,.13,.38))
+# Hanging bronze ring and wax candles
+for i in range(12):
+    a=i*pi/6
+    p=(1.05*sin(a),3.85,17.54+1.05*cos(a))
+    pole(gold,p,(1.05*sin(a+pi/6),3.85,17.54+1.05*cos(a+pi/6)),.067)
+    cone(trim,p[0],3.9,p[2],.055,.19,.049)
+    cone(glow,p[0],4.09,p[2],.052,.113)
+    if i%4==0:pole(iron,p,(0,5,17.5),.027)
+
+block("726863",(0,.016,17.2),(12.8,.06,5.6))
+block("8d3440",(0,.054,16.64),(3.4,.024,6.5))
+block(wood,(0,.105,16.5),(2.2,.11,2.85))
+for side in (-1,1):
+    block(gold,(side*1.61,.07,16.64),(.054,.02,6.5))
+    block(dark,(side*6.3,2.65,17.6),(.4,5.3,5.6))
+    window(side*1.23,1.85,19.94,.68,1.8)
+    for z in (15.8,17.35):
+        block(wood,(side*4,.49,z),(3.3,.15,.52))
+        block(wood,(side*4,.84,z-.27),(3.3,.58,.12))
+        for dx in (-1.53,1.53):
+            block(wood,(side*4+dx,.43,z),(.18,.86,.5))
+    for z in (15,17.4,19.7):
+        block(wood,(side*5.86,2.7,z),(.35,5.4,.38))
+        block(wood,(side*4.58,4.56,z),(3.4,.32,.34),roll=-side*.48)
+cross(0,2.2,19.56,2.5,gold)
 for j in range(15):
     for i in range(-6,7):
+        if abs(i+(j%2)*.5)<2.3 and j<11: continue
         block(pick(stone),(i+(j%2)*.5,.22+j*.426,15+u(-.025,.025)),(.99,.41,.26))
 for side in (-1,1):
     a = side*math.atan(4/7)
@@ -125,8 +186,8 @@ for side in (-1,1):
     for j in range(8):
         block(pick(stone),(side*3.29,6.52+j*.28,15.14),(max(.1,6.5-j*.94),.26,.32))
 # belfry
-block(dark,(0,4.74,16.67),(4.83,9.5,5.36))
-for y in (.4,5.42,8.61,9.05,12.17,12.47):
+block(dark,(0,7.16,16.67),(4.83,4.66,5.36))
+for y in (4.85,5.42,8.61,9.05,12.17,12.47):
     block(trim,(0,y,16.67),(5.26,.24,5.85))
 for side in (-1,1):
     for j in range(13):
@@ -148,28 +209,44 @@ for i in range(12):
     block(iron,(.95*cos(a),7.02+.95*sin(a),13.53),(.19,.048,.06),roll=a)
 for a,h in [(1.77,.84),(.72,.54)]:
     pole(iron,(0,7.02,13.48),(cos(a)*h,7.02+sin(a)*h,13.48),.065,.025)
-# portal
-for i,c in enumerate((trim,dark,iron,wood)):
-    arch(c,0,0,13.99-i*.112,1.81-i*.177,2.63,.46)
-for i in range(-5,6):
-    h=4.28-abs(i)*.24
-    block(pick(["794e3a","693e32"]),(i*.216,h*.5,13.396),(.19,h,.13))
+# Open doors flank the processional lane
 for side in (-1,1):
-    for y in (.76,2.56):
-        block(iron,(side*.72,y,13.3),(1,.119,.11))
-    block(gold,(side*.24,1.54,13.29),(.105,.32,.11))
-block(iron,(0,1.97,13.28),(.06,3.94,.08))
-for i in range(3):
-    block(pick(stone),(0,.06+i*.135,13.66+i*.25),(4.1-i*.22,.15,1.58))
+    for j in range(8):
+        block(wood,(side*1.97,2,13.74-j*.21),(.17,4,.2))
+    for y in (.64,3.14):
+        block(iron,(side*1.85,y,13),(.08,.16,1.63))
+    block(gold,(side*1.8,1.48,12.5),(.14,.25,.12))
 # brass service bell with oak suspension
 for side in (-1,1):
-    block(wood,(side*.83,1.23,12),(.19,2.46,.22))
-    block(iron,(side*.83,.26,12),(.26,.52,.27))
-block(wood,(0,2.49,12),(2.23,.24,.32))
+    block(wood,(3.35+side*.83,1.23,18.9),(.19,2.46,.22))
+    block(iron,(3.35+side*.83,.26,18.9),(.26,.52,.27))
+block(wood,(3.35,2.49,18.9),(2.23,.24,.32))
 for y,r,h,t in [(1.14,.64,.12,.63),(1.26,.63,.17,.46),(1.43,.46,.56,.34),(1.99,.34,.21,.12),(2.2,.12,.21,.08)]:
-    cone(gold,0,y,12,r,h,t,16)
-cone(iron,0,1,12,.13,.16,.09)
-cone(iron,0,1.48,12,.465,.056,.46,16)
+    cone(gold,3.35,y,18.9,r,h,t,16)
+cone(iron,3.35,1,18.9,.13,.16,.09)
+cone(iron,3.35,1.48,18.9,.465,.056,.46,16)
+# North cloister stands on paired cross-braced pillars. The crypt lane passes beneath.
+for side in (-1,1):
+    for x in (2.61,6.14):
+        x*=side
+        block(dark,(x,3.16,24.98),(.61,6.32,.68))
+        blockers.append((x,3.2,24.98,.76,6.4,.76))
+        for y in (.37,2.91,5.36):
+            block(trim,(x,y,24.98),(.86,.27,.97))
+        for q in (-1,1):
+            block(wood,(x+q*.66,5.38,24.98),(2.14,.27,.42),roll=q*.79)
+    for x in (2.61,6.14):
+        block(wood,(x*side,5.95,22.74),(.36,.43,5.29))
+    for y in (4.1,4.92):
+        block(wood,(side*4.41,y,24.98),(4.13,.16,.26))
+    for j in range(7):
+        block("9c6645",(side*(2.92+j*.475),4.49,24.98),(.14,.9,.15))
+    for j in range(8):
+        block(pick(stone),(side*3.29,6.52+j*.28,24.82),(max(.1,6.5-j*.94),.26,.32))
+    block(wood,(side*3.53,8.32,25.86),(8.4,.37,.34),roll=-side*math.atan(4/7))
+block(wood,(0,5.92,24.98),(13.2,.31,.4))
+block("8c6748",(0,4.01,22.55),(12.8,.245,4.96))
+blockers.append((0,4.01,22.55,12.8,.245,4.96))
 finish("Midnight chapel")
 
 def lantern(x,z,h=2.24):
@@ -194,15 +271,34 @@ for k in (-1,1):
     for z in (-6.3,6.8):
         lantern(k*2.54,z,.04)
     lantern(k*3,-17.6)
+# Covered receiving bay and tool stores
+for side in (-1,1):
+    lantern(side*2.14,19.3)
+    lantern(side*6,-13.3)
+    x=side*4
+    for j in range(18):
+        block(wood,(x-2.55+.3*j,1.6,-16),(.285,3.2,.16))
+    for dx in (-2.62,2.62):
+        for z in (-16,-13):
+            block(dark,(x+dx,1.6,z),(.26,3.2,.28))
+        block(wood,(x+dx*.5,3.65,-14.55),(3.06,.23,4),roll=-.32*(1 if dx>0 else -1))
+    block(wood,(x,.87,-15.3),(4.7,.18,1))
+    for dx in (-1.95,1.95):
+        block(wood,(x+dx,.42,-15.3),(.27,.84,.85))
 # walls and iron finials
 for side in (-1,1):
     for i in range(-5,6):
         for a,x,z in [(0,i*4,side*20.3),(pi/2,side*16.3,i*4)]:
             if not a and abs(i)>4: continue
+            # Four processional crossings and a clear north and south exit
+            if not a and ((side>0 and abs(i)<=3) or (side<0 and i==0)): continue
+            if a and abs(i) in (0,3): continue
             block(stone[0],(x,1.1,z),(.73,2.2,.73))
             block(trim,(x,2.2,z),(.92,.19,.92))
             cone(dark,x,2.29,z,.47,.74,.04,4)
             if i==(5 if a else 4): continue
+            if (a and i in (-4,-1,2)) or (not a and (side>0 or i==-1)):continue
+            blockers.append((x+2*cos(a),1.43,z+2*sin(a),.72 if a else 4.4,2.86,4.4 if a else .72))
             def post(t,y):
                 return (x+t*cos(a),y,z+t*sin(a))
             block(dark,post(2,.48),(4,.96,.47),yaw=-a)
@@ -215,7 +311,9 @@ for side in (-1,1):
 finish("Lamplighters wall")
 
 # Paths of broken flagstones
-block("46604b",(0,-.22,0),(72,.43,76))
+# Dry deck, interrupted by the river bed and the open crypt trench
+for x,z,w,d in [(0,-5.25,120,64.5),(-32,37,56,20),(32,37,56,20),(0,53.5,120,13),(0,-51.25,120,17.5)]:
+    block("46604b",(x,-.22,z),(w,.43,d))
 for i in range(-12,13):
     for j in range(-17,15):
         x=i*.83+(.38 if j%2 else 0)
@@ -229,6 +327,7 @@ for i in range(-12,13):
 for _ in range(3050):
     x,z=u(-15.9,15.9),u(-19.6,14.8)
     if min(abs(x),abs(abs(x)-5))<1.4 or min(abs(z+.2),abs(z+8),abs(z-10.74))<1.4: continue
+    if abs(z)<1.8 or abs(abs(z)-10.5)<1.5 or abs(abs(x)-12)<1.38:continue
     h=u(.09,.27)
     if abs(x)>9: h*=1.68
     for j in (-1,0,1):
@@ -238,7 +337,10 @@ for side in (-1,1):
     for i in range(3):
         for j in range(10):
             x,z=side*(9.6+i*2.15)+u(-.52,.52),-15+j*3.15+u(-.48,.48)
+            if min(abs(z),abs(abs(z)-10.5))<1.72 or abs(abs(x)-12)<1.5: continue
+            if abs(z-7)<2.4:continue
             s=u(.67,1.25)
+            blockers.append((x,.71,z,.98*s,1.42,.52))
             block(dark,(x,.12,z),(1.27*s,.24,.6))
             if rnd.random()<.3:
                 cross(x,.2,z,1.45*s,pick(stone))
@@ -263,18 +365,11 @@ def branch(p,d,r,k):
             turn=Vector((u(.34,.88)*side,u(.07,.67),u(-.7,.7)))
             branch(q,(d.normalized()*.73+turn).normalized()*d.length*u(.56,.84),r*.675,k-1)
 for side in (-1,1):
-    for x,z in [(8.9,10),(12,-2),(9.6,-10),(5.5,-16),(15,16)]:
+    for x,z in [(8.9,13),(9.2,-2.2),(14,-6.1),(7,-16),(15,16)]:
         branch(Vector((x*side,0,z)),Vector((u(-.67,.67),u(2.32,3.23),u(-.64,.64))),.48,5)
         blockers.append((x*side,1.1,z,.68,2.2,.68))
-for i in range(132):
-    x,z=u(-42,42),u(-42,42)
-    if abs(x)<18 and abs(z)<22: continue
-    h=u(7,19)
-    if abs(x)<10 and z>0: h*=.6
-    cone("303039",x,-.6,z,.42,h*.72,.1)
-    for k in range(4):
-        cone(pick(["1c3740","1a3440","203a43"]),x,h*(.11+.17*k),z,h*(.24-.031*k),h*.42,.02,8)
-finish("Whispering wood")
+finish("Hawthorns")
+exec(compile((here/"village.py").read_text(encoding="utf8"),"village.py","exec"))
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(here/'Midnight.blend'), compress=True)
 # Deterministic unindexed flat-shaded vertex stream for a single draw.
@@ -283,11 +378,12 @@ with (out/'Midnight.bytes').open("wb") as fp:
     for p in lights: fp.write(struct.pack("<3f",*p))
     fp.write(struct.pack("<i",len(blockers)))
     for p in blockers: fp.write(struct.pack("<6f",*p))
-    fp.write(struct.pack("<i",sum(len(m.loop_triangles)*3 for m in objects)))
+    fp.write(struct.pack("<i",len(objects)))
     for mesh in objects:
+        fp.write(struct.pack("<i",len(mesh.loop_triangles)*3))
         for tri in mesh.loop_triangles:
             col=mesh.materials[tri.material_index].name
-            rgb=bytes.fromhex(col[:6])+bytes([255 if col.endswith("!") else 0])
+            rgb=bytes.fromhex(col[:6])+bytes([255 if col.endswith("!") else 128 if col.endswith("~") else 0])
             for i in tri.vertices:
                 x,y,z=mesh.vertices[i].co
                 fp.write(struct.pack("<3f", -x,z,y)+rgb)

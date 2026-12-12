@@ -7,3 +7,7 @@
 | IvanMurzak MCP, referenced by package manifest | [Unity MCP](https://github.com/IvanMurzak/Unity-MCP) | Apache 2.0, editor only | 2026-12-12 |
 
 Unity Package Manager dependencies are referenced by version and retain their respective terms. Windows fonts are requested from the operating system at runtime. No font files are shipped here.
+
+## Riverhill additions
+
+The village architecture, character meshes, skeletons, actions and generated music and effects were made for this project. See Tools/World, Tools/Gameplay and Tools/Media for authoring scripts, source files and checks. Village signs use the Blender built-in typeface. The transparent title in Core/Resources derives from Docs/TheLastFuneral-Logo.png. No paid downloads are needed to rebuild the player.

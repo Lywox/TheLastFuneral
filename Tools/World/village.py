@@ -1,0 +1,429 @@
+# Riverhill outer districts. Called by belfry.py using the same indexed Blender helpers.
+def solid(c,p,size):
+    block(c,p,size)
+    blockers.append((*p,*size))
+
+def sign(label,x,y,z,width,front=True):
+    # Bake Bfont contours onto an inlaid timber plaque. The runtime needs no fonts.
+    face=-1 if front else 1
+    block("492834",(x,y,z),(width,.81,.15))
+    for i in (-1,1):
+        block("e0ab5a",(x,y+.356*i,z+face*.078),(width,.044,.047))
+        block(gold,(x+i*(width*.5-.081),y,z+face*.078),(.052,.69,.03))
+        for k in (-1,1):
+            block(gold,(x+i*(width*.5-.178),y+k*.251,z+face*.11),(.093,.093,.046),roll=.785)
+    font=bpy.data.curves.new('Inscription','FONT')
+    font.body=label
+    font.align_x='CENTER'
+    font.align_y='CENTER'
+    font.resolution_u=3
+    obj=bpy.data.objects.new("Carving",font)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    mesh=obj.to_mesh()
+    mesh.calc_loop_triangles()
+    scale=min((width-.65)/obj.dimensions.x,.43/max(obj.dimensions.y,.01))
+    # Centre using the evaluated outline to avoid clipping on ascenders.
+    off=(min(pt.co.y for pt in mesh.vertices)+max(pt.co.y for pt in mesh.vertices))*.5
+    pts=[(x-face*pt.co.x*scale,y+(pt.co.y-off)*scale,z+face*.093) for pt in mesh.vertices]
+    part(pts,[tuple(t.vertices) for t in mesh.loop_triangles],"ebc280!")
+    obj.to_mesh_clear()
+    bpy.data.objects.remove(obj,do_unlink=True)
+    bpy.data.curves.remove(font)
+
+def paving(x,z,w,d):
+    # The second level of the road sits above the first at junctions, preventing z fighting.
+    rise=.012 if w>d else 0
+    if w>70:rise=.018
+    if x==0 and z==25.9:rise=.003
+    block("746e67",(x,.006+rise,z),(w,.021,d))
+    stride=max(1,int(max(w,d)/1.63))
+    for j in range(stride):
+        t=(j+.5)/stride-.5
+        for side in (-1,1):
+            dx,dz=(w*t,side*d*.49) if w>d else (w*.49*side,d*t)
+            block(pick(stone),(x+dx,.018+rise,z+dz),
+                  (w/stride-.07,.06,.17) if w>d else (.17,.06,d/stride-.07),yaw=u(-.04,.04))
+    for _ in range(int(w*d*.42)):
+        dx,dz=x+u(-w*.44,w*.44),z+u(-d*.44,d*.44)
+        block(pick(["877f71","81786f","5e5b59"]),(dx,u(.019,.022)+rise,dz),
+              (u(.17,.5),.012,u(.10,.39)),yaw=u(-.28,.28))
+
+for s in (-1,1):
+    for z in (-10.5,0,10.5):
+        paving(27*s,z,35,3.16)
+    for x in (12,22,39):
+        paving(s*x,-4.5 if x!=12 else -11,2.68,16 if x!=12 else 12)
+        paving(s*x,17 if x!=12 else 24,2.68,17 if x!=12 else 27)
+    for z in (-8,2.28,12.72):
+        lantern(s*18,z)
+    for z in (-12.6,2.43,8,22.4):
+        lantern(s*37,z)
+    for x in (12,22,39):
+        paving(s*x,-27.3,2.8,5.3)
+paving(0,-18,2.3,18.5)
+paving(0,-31.95,86,11)
+paving(0,23.8,29,3.3)
+paving(0,25.9,4.1,2)
+paving(0,-45,67,3.65)
+finish("Riverhill cobbled lanes")
+
+def cask(x,z):
+    cone("714833",x,.06,z,.34,.56,.42,10)
+    cone("875639",x,.62,z,.42,.56,.34,10)
+    for y,r in ((.19,.37),(.57,.431),(1.03,.38)):
+        cone(iron,x,y,z,r,.087,r,10)
+    blockers.append((x,.62,z,.73,1.24,.73))
+
+def case(x,z,w=1):
+    solid("9c6742",(x,w*.5,z),(w,w,w))
+    for s in (-1,1):
+        for q in (-1,1):
+            block(wood,(x+s*w*.44,.5*w,z+q*w*.44),(.14,w+.04,.14))
+            block(wood,(x,w*.5*(1+s*.86),z+q*w*.49),(w,.133,.09))
+        block(wood,(x,.5*w,z+w*.51*s),(1.23*w,.1,.075),roll=.785)
+
+def roof(x,z,y,w,d,palette):
+    for side in (-1,1):
+        block(palette[0],(x+side*w*.25,y+.154*w,z),(.61*w,.21,d),roll=-side*.55)
+        for j in range(6):
+            for k in range(4):
+                block(pick(palette),(x+side*(.5+j)*w/12,y+(.5+5-j)*w*.051+.11,z+d*((k+.5)/4-.5)),
+                      (w*.114,.115,d*.247),roll=-side*.5)
+        for end in (-1,1):
+            block("704632",(x+side*w*.25,y+.154*w,z+end*d*.5),(.63*w,.29,.31),roll=-side*.55)
+            block("976a45",(x+side*w*.25,y+.154*w+.16,z+end*d*.5),(.64*w,.081,.33),roll=-side*.55)
+    block("65402b",(x,y+.313*w,z),(.34,.34,d+.58),roll=.7)
+
+def painted_window(x,y,z,face):
+    block("412e2f",(x,y,z),(1.31,1.68,.2))
+    block(pick(["ffbe69!","e9925a!","ffc980!"]),(x,y,z+face*.12),(1.05,1.43,.07))
+    block(wood,(x,y,z+face*.17),(.08,1.49,.09))
+    block(wood,(x,y+.19,z+face*.17),(1.09,.088,.1))
+    block("ab8462",(x,y-.82,z+face*.078),(1.52,.16,.46))
+
+def workplace(x,z,name,pigment,tiles,open_hall=True):
+    # Timbers and stucco infill. The wide central doors connect two streets.
+    if not open_hall:
+        solid(pigment,(x,2.71,z),(7.56,5.43,7.12))
+    if open_hall:
+        block("895942",(x,.04,z),(7.39,.07,7.08))
+    for side in (-1,1):
+        if open_hall:
+            solid(pigment,(x+side*3.72,2.8,z),(.25,5.6,7))
+
+        for i in (-1,0,1):
+            block(wood,(x+side*3.76,2.77,z+3.52*i),(.29,5.54,.31))
+        for h in (.23,3.47,5.38):
+            block(wood,(x+side*3.75,h,z),(.28,.24,7.27))
+    for face in (-1,1):
+        front=z+face*3.5
+        if open_hall:
+            for side in (-1,1):
+                solid(pigment,(x+side*2.65,1.68,front),(2.3,3.36,.21))
+            block(pigment,(x,4.46,front),(7.54,2.26,.21))
+            block(wood,(x,3.28,front+face*.1),(3.39,.24,.25))
+        else:
+            block("5d352c",(x,1.4,front+face*.11),(2.66,2.8,.19))
+        for side in (-1,1):
+            for dx in (1.47,3.61):
+                block("51343a",(x+dx*side,2.76,front+face*.12),(.21,5.5,.24))
+            painted_window(x+side*2.57,1.82,front+face*.16,face)
+            for j in range(2):
+                block("543434",(x+side*2.52,4.4,front+face*.14),(2.64,.124,.157),roll=(1-j*2)*.65)
+        for h in (3.39,5.43):
+            block("603935",(x,h,front+face*.13),(7.74,.23,.28))
+        for j in range(9):
+            block(pigment,(x,5.64+j*.254,front),(7.53-.833*j,.26,.228))
+        painted_window(x,6.16,front+face*.13,face)
+        if open_hall:
+            sign(name,x,3.99,front+face*.19,3.53,face<0)
+            lantern(x+face*1.97,front+face*.81)
+    roof(x,z,5.28,8.39,8.32,tiles)
+    block("836352",(x+2,7.4,z-.9),(.91,3.9,.83))
+    for j in range(3):
+        block(pick(stone),(x+2,9.15-.18*j,z-.9),(1.12,.14,1.02))
+    if open_hall:
+        # Counter and wall racks flank a through aisle.
+        solid("6e422e",(x-2.71,.53,z),(1.12,1.06,3.93))
+        block("b98b5e",(x-2.71,1.11,z),(1.29,.13,4.12))
+        for j in range(4):
+            block("654033",(x+3.18,.52+j*.61,z),(.75,.114,4.08))
+        blockers.append((x+3.18,1.22,z,.75,2.5,4.08))
+        for j in range(3):
+            for k in range(7):
+                q=z+.49*(k-3)
+                if name=="OFFICE" or name=="MORGUE":
+                    block(pick(["486773","9c5045","605e43","b79e79"]),(x+3.1,.78+j*.61,q),(.51,.4,.37))
+                    block("e8d7aa",(x+2.835,.78+j*.61,q),(.033,.107,.22))
+                else:
+                    cone("507b68",x+3.14,.59+j*.61,q,.108,.26,.12)
+                    cone("507b68",x+3.14,.85+j*.61,q,.12,.13,.046)
+                    cone(gold,x+3.14,.98+j*.61,q,.047,.08,.047)
+        if name=="OFFICE":
+            for j in range(6):
+                block("eee1b9",(x-2.57,1.2+j*.025,z+u(-.12,.12)),(.63,.02,.42),yaw=u(-.23,.23))
+            cone(iron,x-2.52,1.18,z+.8,.18,.09,.18)
+            cone(gold,x-2.52,1.27,z+.8,.16,.16,.051)
+            sign("NO REFUNDS",x,3.1,z-2.08,3.1,False)
+            block(wood,(x,3.64,z-2.08),(7.22,.34,.22))
+        elif name=="MORGUE":
+            block("433037",(x-2.71,1.24,z),(.95,.16,2.28))
+            for side in (-1,1):
+                block("754638",(x-2.71+side*.43,1.46,z),(.11,.55,2.28))
+                block("754638",(x-2.71,1.46,z+side*1.09),(.81,.55,.098))
+                block(gold,(x-2.71+side*.5,1.48,z),(.12,.12,.64))
+        elif name=="WORKSHOP":
+            for j in range(4):
+                block("996c41",(x-2.81,1.98,z+j-1.5),(.1,1.58,.1))
+                block("958d83",(x-2.8,1.51,z+j-1.5),(.095,.52,.38))
+                block(gold,(x-2.81,2.66,z+j-1.5),(.13,.115,.28))
+        else:
+            for j in range(3):
+                cone("ccb38a",x-2.24,1.18,z+j-1,.148,.26,.15)
+                cone("fff5d0",x-2.24,1.43,z+j-1,.156,.07,.155)
+            for j in (-1,1):
+                cask(x+2.79,z+j*2.56)
+        lights.append((x,2.6,z))
+        block(wood,(x,3.51,z),(7.5,.23,.24))
+        pole(iron,(x,3.6,z),(x,2.91,z),.04)
+        cone(glow,x,2.55,z,.19,.4,.23)
+        cone(iron,x,2.91,z,.31,.23)
+    finish(name+" house "+str(x)+" "+str(z))
+
+russet=["86413a","984539","a45442","763439"]
+green=["3c6161","426c5a","48716a","365751"]
+for pos,name,tone,tiles in [(-30,"OFFICE","dfba87",russet),(-21,"MORGUE","bdbaaa",slate),
+                            (21,"WORKSHOP","b0b999",green),(30,"TAVERN","ce946d",russet)]:
+    workplace(pos,-22,name,tone,tiles)
+for s in (-1,1):
+    for x,z in ((41,-21),(41,17),(30,30),(21,32)):
+        workplace(x*s,z,"COTTAGE",pick(["ddad78","ccb48d","c3aa9f","b49e8d"]),pick([russet,green,slate]),False)
+
+# Cemetery gates and paired mausoleums
+for s in (-1,1):
+    x=s*30
+    z=15
+    solid("707579",(x,2,18.9),(7.53,4,.3))
+    for dx in (-3.55,3.55):
+        solid(dark,(x+dx,2,15.7),(.38,4,6.45))
+        for j in range(6):
+            block(trim,(x+dx,.36+j*.673,12.67),(.72,.633,.76))
+        cross(x+dx,4,12.67,.84,gold)
+    for j in (-1,1):
+        solid(pick(stone),(x+j*2.65,2,12.75),(1.7,4,.41))
+        block("6d4342",(x+j*2.47,.62,16),(.97,1.22,2.63))
+        block(trim,(x+j*2.47,1.28,16),(1.05,.23,2.72))
+        blockers.append((x+j*2.47,.7,16,1,1.42,2.68))
+        lantern(x+j*2.57,12.04)
+    for j in range(4):
+        block(slate[j],(x,4.14+j*.42,15.51),(8.33-j*1.76,.43,7.36-j*1.56))
+    cone(gold,x,5.92,15.51,.33,.44,.13)
+    cross(x,6.3,15.51,1.32,trim)
+    block(dark,(x,3.62,12.75),(3.87,.82,.44))
+    sign("MAUSOLEUM" if s==1 else "EVERMORE",x,3.62,12.44,3.86)
+    window(x,1,18.79,.76,1.41)
+    lights.append((x,1.85,17.5))
+    for lane in (19,25,29,33):
+        for j in (-2,-1,1,2):
+            x=lane*s+u(-.25,.25)
+            z=j*3.65+u(-.42,.42)
+            h=u(.78,1.26)
+            solid("73777a",(x,.14,z),(1.3,.28,.74))
+            if rnd.random()>.32:
+                arch(pick(stone),x,.24,z,.48,h,.31)
+                cross(x,.48,z-.19,h*.91,trim)
+                for k in range(2):
+                    block(dark,(x,.4+k*.095,z-.163),(.41,.046,.025))
+            else:cross(x,.19,z,h*1.34,trim)
+            blockers.append((x,.82,z,.94,1.64,.42))
+            if lane==29:
+                cone("cab797",x-.43,.25,z-.45,.08,.24,.08)
+                cone(glow,x-.43,.49,z-.45,.043,.123)
+    finish(("East" if s==1 else "West")+" family tombs")
+# Market well and half-timbered stalls
+for i in range(16):
+    a=i*tau/16
+    block(pick(stone),(1.12*sin(a),.54,-32+1.12*cos(a)),(.45,1.08,.33),yaw=a)
+    block(trim,(1.12*sin(a),1.09,-32+1.12*cos(a)),(.49,.14,.41),yaw=a)
+cone("396074",0,.68,-32,1.12,.04,1.12,16)
+blockers.append((0,1.63,-32,2.86,3.26,2.16))
+for s in (-1,1):
+    block(wood,(1.31*s,1.76,-32),(.21,3.52,.23))
+    lantern(2.23*s,-32)
+roof(0,-32,3.06,4.2,3.4,green)
+sign("RIVERHILL",0,2.64,-33.48,3.22)
+sign("MARKET",0,2.64,-30.52,3.22,False)
+pole(wood,(-1.71,2.04,-32),(1.71,2.04,-32),.131)
+pole(gold,(0,1.27,-32),(0,2.14,-32),.035)
+cone(wood,0,.92,-32,.26,.41,.31)
+for s in (-1,1):
+    for index in range(3):
+        x=(10+7*index)*s
+        z=-31.9
+        solid(wood,(x,.52,z),(4.318,1.04,1.38))
+        block("ae7952",(x,1.1,z),(4.38,.12,1.49))
+        for dx in (-2.08,2.08):
+            block(wood,(x+dx,1.67,z),(.18,3.34,.17))
+        for j in range(11):
+            c=["98474b","526274","578070"][index] if j%2 else "e7bf87"
+            block(c,(x+(j-5)*.466,3.13,z),(.47,.12,2.84))
+            for dz in (-1.41,1.41):
+                block(c,(x+(j-5)*.466,2.96,z+dz),(.46,.32,.113))
+        case(x-2.99*s,z,.85)
+        cask(x+2.72*s,z-.21)
+        for k in range(3):
+            block("795038",(x-1.11+k*1.11,1.23,z),(.94,.22,1.12))
+            for j in range(8):
+                cone(["c85532","adb958","e0ab53"][k],x-1.11+k*1.11+u(-.32,.32),1.29,z+u(-.42,.42),.116,.19,.14,5)
+        lights.append((x,2.47,z))
+        cone(glow,x,2.41,z,.18,.46,.117,6)
+    # Small hand cart
+    x=33*s
+    solid(wood,(x,.69,-32),(1.48,.32,3.51))
+    for side in (-1,1):
+        for j in range(3):
+            block("9b673d",(x+side*.71,1.01+j*.19,-32),(.13,.168,3.53))
+        for k in range(12):
+            a=k*pi/6
+            def rim(t):return(x+side*.92,.72+.72*sin(t),-32+.72*cos(t))
+            pole(iron,rim(a),rim(a+pi/6),.096)
+            pole("996c4a",(x+side*.92,.72,-32),rim(a),.051)
+        block(wood,(x+side*.55,.71,-34.61),(.1,.139,2.14))
+    # Street lamps
+    for dx in (7,20,30,43):
+        lantern(dx*s,-35.85)
+finish("Market square")
+# Southern river and three footbridges
+block("42748a",(0,-.68,-40),(121,.12,5.42))
+for _ in range(152):
+    block("6ca3b2",(u(-49,49),-.613,-40+u(-2.3,2.3)),(u(.41,1.78),.019,.055))
+for x in (0,-30,30):
+    for i in range(19):
+        block(pick(["906043","a8754c","754c38"]),(x,.012,-42.79+i*.31),(4.63,.11,.294))
+    for side in (-1,1):
+        for h in (.44,1.18):
+            block("714635",(x+side*2.11,h,-40),(.14,.16,6.28))
+        blockers.append((x+side*2.11,1.2,-40,.2,2.6,5.98))
+        for i in (-1,0,1):
+            block(wood,(x+side*2.11,.76,-40+i*3),(.26,1.56,.24))
+        lantern(x+side*2.11,-42.96,1.66)
+for x,w in [(-41,18),(-15,26),(15,26),(41,18)]:
+    for side in (-1,1):
+        z=-40+2.5*side
+        block(dark,(x,-.26,z),(w,1.54,.42))
+        block(trim,(x,.55,z),(w,.21,.53))
+        block(iron,(x,1.41,z),(w,.17,.16))
+        for i in range(int(w)):
+            block(iron,(x-w*.5+i+.5,.93,z),(.095,1.26,.1))
+    blockers.append((x,1.46,-40,w,5.46,5.25))
+finish("River and footbridges")
+# Underground ossuary. Entry at z=27, flat hall at -3.25 and second exit at z=47.
+for side in (-1,1):
+    solid(dark,(4.17*side,-.11,37),(.38,6.87,20))
+    block(trim,(4.17*side,3.34,37),(.61,.24,20.54))
+    for end in (-1,1):
+        z=37+end*9.88
+        solid("78757b",(side*2.95,1.6,z),(2.18,3.6,.57))
+        lantern(side*2.71,z+end*.85)
+        for j in range(4):
+            block(trim,(side*1.97,.38+j*.81,z),(.48,.74,.86))
+    for q in (33.8,36.94,40.14):
+        solid("837f7e",(side*3.56,-1.55,q),(.83,3.4,.61))
+        block(trim,(side*3.56,-.24,q),(1.08,.21,.74))
+        for j in range(4):
+            y=-3.21+j*.7
+            block("867a6a",(side*3.54,y,q+1.42),(.94,.13,2.27))
+            if j<3:
+                block("744e39",(side*3.64,y+.29,q+1.42),(.74,.39,1.95))
+                block(gold,(side*3.21,y+.29,q+1.42),(.15,.15,.22))
+    blockers.append((side*3.51,-1.7,37.55,.97,3.73,9.28))
+    for z in (33.66,36.97,40.1):
+        for dx in range(3):
+            h=u(.2,.67)
+            x=side*(2.48+dx*.14)
+            cone(trim,x,-3.25,z,.065,h,.065)
+            cone(glow,x,-3.25+h,z,.048,.13)
+        lights.append((side*2.5,-2.13,z))
+    front=side<0
+    z=37+side*9.88
+    solid(dark,(0,3.64,z),(8.21,.85,.58))
+    sign("OSSUARY",0,3.64,z+side*.38,3.97,front)
+    sign("OLD CRYPT",0,-.07,37+side*4.67,3.31,front)
+    for i in range(26):
+        block(pick(stone),(0,-3.25+i*.125-.07,37+side*(3.5+i*.25+.125)),(8,.13,.26))
+    for i in range(6):
+        z=37+side*(4.8+i*.91)
+        block(slate[i%4],(0,.34+.375*i,z),(8.4,.14,1.03))
+for i in range(14):
+    block(pick(stone),(0,-3.31,33.75+i*.5),(8,.122,.489))
+solid(dark,(0,.26,37),(8.68,.59,9.27))
+for j in range(6):
+    block(pick(moss),(0,.61+j*.26,37),(8.36-j*1.28,.34,9.4-j*.64))
+finish("The underground ossuary")
+
+# Pilgrims' shrine
+for s in (-1,1):
+    lantern(12+s*2.1,39)
+    solid(pick(stone),(12+s*1.84,1.58,41),(.56,3.18,.56))
+    block(trim,(12+s*1.84,3.14,41),(.83,.29,.83))
+block(dark,(12,3.49,41),(4.5,.64,.76))
+sign("THE GROVE",12,3.48,40.51,3.72)
+cross(12,3.85,41,1.83,gold)
+solid("7a868d",(12,.56,41),(2.43,1.12,.88))
+for i in range(6):
+    cone(glow,11.2+i*.31,1.13,41,.09,u(.13,.46),.04)
+finish("Grove shrine")
+
+def pine(x,z,h):
+    cone("43373b",x,-.23,z,.042*h,h*.73,.016*h,7)
+    for k in range(4):
+        cone(pick(["284947~","254e42~","24403f~","36604f~"]),x,h*(.255+.157*k),z,h*(.23-.033*k),h*.38,.028*h,7)
+    if abs(x)<48 and abs(z)<48:
+        blockers.append((x,h*.31,z,.067*h,.62*h,.067*h))
+for side in (-1,1):
+    for x in (-1,1):
+        for _ in range(24):
+            # Forest margins
+            pine(x*u(45.4,49),side*u(0,35),u(6.7,11.4))
+        for i in range(47):
+            dx,dz=(u(7,44),u(35.7,47.7)) if i%2 else (u(7,17),u(27.1,42.7))
+            if abs(dx-12)<3.25 or abs(dz-44.7)<1.4: continue
+            if side>0:pine(x*dx,dz,u(6.7,14.2))
+        for q in range(16):
+            dx=x*u(4,46)
+            dz=side*u(46.94,49.94)
+            cone("5b6672",dx,-.28,dz,u(.76,1.8),u(.68,2.5),.47,6)
+        for i in range(44):
+            dx=x*u(49.7,67)
+            dz=side*u(0,57)
+            if i%2:dx,dz=dz,dx
+            pine(dx,dz,u(7.1,18.64))
+        finish("Forest "+str(x)+" "+str(side))
+    # Rock escarpments beyond the walkable margin
+    for k in range(2):
+        for j in range(28):
+            x=-54+j*4
+            z=side*u(53,54)
+            if k:x,z=z,x
+            cone(pick(["575c6d","586576","485664"]),x,-1,z,5.8,u(5.8,10),2.2,7)
+            x1,z1=x*1.57,z*1.57
+            h=u(19.73,42)
+            cone("495875",x1,-2,z1,u(12,24),h,.65,6)
+            cone("a9bbc8",x1,h*.79-2,z1,3.92,h*.21,.69,6)
+        blockers.append((0 if not k else 51*side,4.4,51*side if not k else 0,104 if not k else 2,11,2 if not k else 104))
+    finish("Mountain ridge "+str(side))
+for j in range(4):
+    for _ in range(1190):
+        x,z=u(-49,49),u(-37,49)
+        if abs(x)<16 and abs(z)<20:continue
+        if -37<z<-26 or (z>26 and abs(x)<4.6):continue
+        if abs(z)<1.81 or abs(abs(z)-10.5)<1.81 or abs(abs(x)-12)<1.6:continue
+        if min(abs(abs(x)-22),abs(abs(x)-39))<1.6:continue
+        if abs(z+22)<4.36 and (15<abs(x)<35 or abs(x)<1.9):continue
+        if 11<z<20 and abs(abs(x)-30)<4:continue
+        h=u(.15,.52)
+        for k in (-1,0,1):
+            dx=x+k*.081
+            part([(dx-.07,0,z),(dx+h*k*.51,h*u(.57,1.43),z+u(-.14,.14)),(dx+.06,0,z+.05)],[(0,1,2)],pick(moss)+"~")
+    finish("Wild meadow "+str(j))

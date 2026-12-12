@@ -67,6 +67,10 @@ class Sound:
         x *= .5/np.max(np.abs(x))
         if self.loop:
             x *= .075/np.std(x)
+            if key in ('yardAir','hearth'):
+                # Put the joint of the wind loops on a quiet low-slope sample.
+                pivot=np.argmin(np.abs(x[:hz])+np.abs(np.roll(x,1)[:hz]))
+                x=np.roll(x,-pivot)
         assert np.isfinite(x).all() and np.max(abs(x)) < .95
         with wave.open(str(out/(key+'.wav')), 'wb') as w:
             w.setparams((1,2,hz,0,'NONE','not compressed'))
@@ -153,6 +157,10 @@ for name,notes in [('bless',[62,69,74,77,81]),('start',[50,57,62]),
             if name=='win':
                 a.chime(s+.02,m-12,.66,.53)
     a.save(name,.29)
+
+# Keep the old cues byte-stable by adding all new sounds after the original render.
+from riverhill import produce
+produce(Sound,pitch,hz,rng)
 
 # Stable GUIDs for generated files, including parent folders. Unity fills in import defaults.
 for p in [media,media/'Resources',out,media/'NightAudio.cs',*out.glob('*.wav')]:

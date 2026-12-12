@@ -30,6 +30,7 @@ public class PlayerNetworkBridge : NetworkBehaviour
             return;
         }
 
+        if(Funeral.Instance) GetComponent<PlayerInput>().enabled=true;
         GameManager.OnGameStarted += _movement.StartPlaying;
 
         // Already playing (e.g. reconnect or late spawn).
