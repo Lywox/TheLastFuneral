@@ -1,0 +1,83 @@
+{
+  "Priest": {
+    "triangles": 8052,
+    "vertices": 7668,
+    "xyzUnity": [
+      0.876,
+      1.8,
+      0.684
+    ]
+  },
+  "Undertaker": {
+    "triangles": 7848,
+    "vertices": 7699,
+    "xyzUnity": [
+      0.852,
+      1.8,
+      0.698
+    ]
+  },
+  "Gravedigger": {
+    "triangles": 7664,
+    "vertices": 7118,
+    "xyzUnity": [
+      0.909,
+      1.8,
+      0.748
+    ]
+  },
+  "Hunter": {
+    "triangles": 7836,
+    "vertices": 7101,
+    "xyzUnity": [
+      0.854,
+      1.8,
+      0.675
+    ]
+  },
+  "Mourner": {
+    "triangles": 7624,
+    "vertices": 6959,
+    "xyzUnity": [
+      0.875,
+      1.8,
+      0.766
+    ]
+  },
+  "Bones": {
+    "triangles": 7176,
+    "vertices": 8336,
+    "xyzUnity": [
+      0.985,
+      1.6,
+      0.565
+    ]
+  },
+  "Casket": {
+    "triangles": 3772,
+    "vertices": 7251,
+    "xyzUnity": [
+      0.952,
+      0.66,
+      2.048
+    ]
+  },
+  "Plot": {
+    "triangles": 3336,
+    "vertices": 7708,
+    "xyzUnity": [
+      1.694,
+      1.105,
+      2.99
+    ]
+  },
+  "Filled": {
+    "triangles": 8926,
+    "vertices": 9779,
+    "xyzUnity": [
+      1.694,
+      1.105,
+      2.99
+    ]
+  }
+}
