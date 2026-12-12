@@ -10,7 +10,7 @@ A five-minute first-person co-op comedy set in a moonlit churchyard. Host a shif
 
 ## Play
 
-Use the Windows build when available under Releases. Extract the whole ZIP and open TheLastFuneral.exe. Click **Host a shift** and share the host's LAN IPv4 address. Friends enter it in the address box and click **Join**. Use a trusted local network with UDP 7777 available. Pick a post, then the host starts. The original sample's cloud scenes are retained separately. The Parish uses direct IP without a cloud account or voice chat.
+[Download the Windows playtest ZIP](https://github.com/Lywox/TheLastFuneral/releases/download/v0.1.0-test/TheLastFuneral-Windows-test.zip). Extract the whole ZIP and open TheLastFuneral.exe. Click **Host a shift** and share the host's LAN IPv4 address. Friends enter it in the address box and click **Join**. Use a trusted local network with UDP 7777 available. Pick a post, then the host starts. The original sample's cloud scenes are retained separately. The Parish uses direct IP without a cloud account or voice chat.
 
 | Key | Job |
 |---|---|
