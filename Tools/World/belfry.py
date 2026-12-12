@@ -1,0 +1,295 @@
+"""Run blender -b --factory-startup -P Tools/World/belfry.py. Units are metres."""
+import bpy, random, math, struct, json
+from math import pi, cos, sin, sqrt
+from pathlib import Path
+from mathutils import Vector
+
+here = Path(__file__).resolve().parent
+out = here.parents[1]/"Assets/_TheLastFuneral/World/Resources"
+out.mkdir(parents=True, exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+rnd = random.Random(3741)
+u, pick = rnd.uniform, rnd.choice
+tau = 2*pi
+stone = ["92969a", "848894", "858f91", "969a9b", "898e91"]
+dark, trim, iron, wood, gold = "5e6975", "bebaa9", "242331", "603f35", "e4ad5d"
+slate = ["374359", "324259", "43526a", "47546a"]
+glow, amber = "ffdb86!", "ff912c!"
+moss = ["3c6351", "597148", "497358", "75824c"]
+v, f, cols, mats, report, objects = [], [], [], {}, {}, []
+lights, blockers = [], []
+def part(pts,faces,c):
+    i = len(v)
+    v.extend((-x,z,y) for x,y,z in pts)
+    f.extend(tuple(i+j for j in face) for face in faces)
+    cols.extend([c]*len(faces))
+
+def block(c, p, size, yaw=0, roll=0):
+    x,y,z = p
+    w,h,d = [q*.5 for q in size]
+    pos = []
+    for i,j,k in [(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)]:
+        a,b = i*w*cos(roll)-j*h*sin(roll), i*w*sin(roll)+j*h*cos(roll)
+        pos.append((x+a*cos(yaw)+k*d*sin(yaw), y+b, z-a*sin(yaw)+k*d*cos(yaw)))
+    part(pos, [(3,2,1,0),(4,5,6,7),(0,1,5,4),(3,7,6,2),(0,4,7,3),(1,2,6,5)],c)
+
+def pole(c,a,b,r,s=None,n=8,phase=0):
+    s = r if s is None else s
+    a,b = Vector(a),Vector(b)
+    axis = (b-a).normalized()
+    dx = axis.cross(Vector((0,0,1)) if abs(axis.z)<.95 else Vector((1,0,0))).normalized()
+    dz = axis.cross(dx)
+    ring = [dx*cos(i*tau/n+phase)+dz*sin(i*tau/n+phase) for i in range(n)]
+    pos = [a+r*e for e in ring]+[b+s*e for e in ring]
+    sides = [(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
+    part(pos,sides+[tuple(reversed(range(n))),tuple(range(n,n*2))],c)
+
+def cone(c,x,y,z,r,h,s=.01,n=8):
+    pole(c,(x,y,z),(x,y+h,z),r,s,n,pi/n)
+
+def arch(c,x,y,z,r,h,d):
+    # Narrow lancet, flat bottom, two-centred arch
+    pts = [(-r,0),(r,0),(r,h),(.86*r,h+.6*r),(.52*r,h+1.1*r),(0,h+1.55*r),
+           (-.52*r,h+1.1*r),(-.86*r,h+.6*r),(-r,h)]
+    pos = [(x+a,y+b,z+e) for e in (-d*.5,d*.5) for a,b in pts]
+    part(pos,[tuple(reversed(range(9))),tuple(range(9,18))]+[(i,(i+1)%9,9+(i+1)%9,9+i) for i in range(9)],c)
+
+def finish(name):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(v,[],f)
+    assert not mesh.validate(), name
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    palette = list(dict.fromkeys(cols))
+    for col in palette:
+        if col not in mats:
+            mat = bpy.data.materials.new(col)
+            mat.diffuse_color = [float(n/255)**2.2 for n in bytes.fromhex(col[:6])] + [1.]
+            mats[col] = mat
+        mesh.materials.append(mats[col])
+    for face,col in zip(mesh.polygons,cols):
+        face.material_index = palette.index(col)
+    mesh.update()
+    mesh.calc_loop_triangles()
+    objects.append(mesh)
+    report[name] = {"triangles":len(mesh.loop_triangles), "materials":len(palette),
+                    "bounds":[[round(fn(p[i] for p in v),3) for i in range(3)] for fn in (min,max)]}
+    v.clear()
+    f.clear()
+    cols.clear()
+
+def window(x,y,z,r,h):
+    arch(trim,x,y-.15,z,r+.17,h+.1,.32)
+    arch(iron,x,y-.08,z-.15,r+.07,h,.25)
+    arch(amber,x,y,z-.29,r,h,.1)
+    for side in (-1,1):
+        arch(glow,x+side*r*.48,y+.05,z-.36,.4*r,h-.08,.05)
+    block(iron,(x,y+h*.5,z-.4),(.07,h*1.25,.07))
+    for j in (.33,.76):
+        block(iron,(x,y+h*j,z-.41),(2*r,.05,.06))
+    block(trim,(x,y-.15,z-.12),(r*2+.64,.26,.74))
+
+def cross(x,y,z,s,c):
+    block(c,(x,y+s*.5,z),(.142*s,s,.148*s))
+    block(c,(x,y+s*.65,z),(.66*s,.128*s,.154*s))
+    block(c,(x,y+s*.65,z),(.23*s,.23*s,.17*s),roll=.785)
+
+# Slate roof and limestone nave
+block(dark,(0,3.25,20),(13,6.5,10))
+for j in range(15):
+    for i in range(-6,7):
+        block(pick(stone),(i+(j%2)*.5,.22+j*.426,15+u(-.025,.025)),(.99,.41,.26))
+for side in (-1,1):
+    a = side*math.atan(4/7)
+    block(pick(slate),(side*3.46,8.43,19.9),(8.18,.35,11.9),roll=-a)
+    for j in range(11):
+        for k in range(12):
+            block(pick(slate),(side*(.35+j*.64),10.65-j*.366,14.4+k),(.86,.14,.99),roll=-a+.04*side)
+    block(wood,(side*3.53,8.32,13.82),(8.4,.37,.34),roll=-a)
+    block(trim,(side*3.54,8.48,13.75),(8.45,.11,.38),roll=-a)
+    for i in (2.6,6.13):
+        x=side*i
+        block(dark,(x,3.5,14.66),(.65,7,1.06))
+        for j in range(8):
+            block(pick(stone),(x,.4+j*.82,14.47),(.7-j*.018,.78,1.12-j*.045))
+        for y in (.45,1.12,4.55,6.44):
+            block(trim,(x,y,14.5),(.87,.21,1.24))
+        cone(slate[1],x,6.55,14.5,.66,2,.04,4)
+        cone(gold,x,8.51,14.5,.097,.32)
+    window(side*4.32,2.12,14.78,.91,2.45)
+    block(trim,(side*4.29,.44,14.84),(4.31,.88,.55))
+    block(trim,(side*4.29,6.3,14.84),(4.31,.28,.55))
+    for j in range(8):
+        block(dark,(side*(2.86+j*.42),6.03,14.76),(.19,.37,.5))
+    # infill under eaves
+    for j in range(8):
+        block(pick(stone),(side*3.29,6.52+j*.28,15.14),(max(.1,6.5-j*.94),.26,.32))
+# belfry
+block(dark,(0,4.74,16.67),(4.83,9.5,5.36))
+for y in (.4,5.42,8.61,9.05,12.17,12.47):
+    block(trim,(0,y,16.67),(5.26,.24,5.85))
+for side in (-1,1):
+    for j in range(13):
+        block(pick(stone),(side*2.18,.39+j*.68,13.99),(.59,.65,.64))
+    for z in (14,19.41):
+        block(stone[0],(side*2.08,10.62,z),(.62,3.25,.68))
+        block(trim,(side*2.08,11.83,z),(.78,.33,.83))
+        block(trim,(side*2.08,9.52,z),(.78,.33,.83))
+    window(side*.86,9.45,14.13,.56,1.56)
+for j in range(8):
+    cone(pick(slate),0,12.58+j*.7,16.63,(3.98-j*.44),.87,max(.05,3.37-j*.44),4)
+cone(gold,0,18.18,16.63,.29,.49,.08)
+cross(0,18.56,16.63,1.52,gold)
+# Clock, gold hands and twelve markers
+for i,(r,c) in enumerate([(1.37,trim),(1.27,iron),(1.16,amber),(1.08,glow)]):
+    pole(c,(0,7.02,13.95-i*.09),(0,7.02,13.83-i*.09),r,r,32)
+for i in range(12):
+    a = i*tau/12
+    block(iron,(.95*cos(a),7.02+.95*sin(a),13.53),(.19,.048,.06),roll=a)
+for a,h in [(1.77,.84),(.72,.54)]:
+    pole(iron,(0,7.02,13.48),(cos(a)*h,7.02+sin(a)*h,13.48),.065,.025)
+# portal
+for i,c in enumerate((trim,dark,iron,wood)):
+    arch(c,0,0,13.99-i*.112,1.81-i*.177,2.63,.46)
+for i in range(-5,6):
+    h=4.28-abs(i)*.24
+    block(pick(["794e3a","693e32"]),(i*.216,h*.5,13.396),(.19,h,.13))
+for side in (-1,1):
+    for y in (.76,2.56):
+        block(iron,(side*.72,y,13.3),(1,.119,.11))
+    block(gold,(side*.24,1.54,13.29),(.105,.32,.11))
+block(iron,(0,1.97,13.28),(.06,3.94,.08))
+for i in range(3):
+    block(pick(stone),(0,.06+i*.135,13.66+i*.25),(4.1-i*.22,.15,1.58))
+# brass service bell with oak suspension
+for side in (-1,1):
+    block(wood,(side*.83,1.23,12),(.19,2.46,.22))
+    block(iron,(side*.83,.26,12),(.26,.52,.27))
+block(wood,(0,2.49,12),(2.23,.24,.32))
+for y,r,h,t in [(1.14,.64,.12,.63),(1.26,.63,.17,.46),(1.43,.46,.56,.34),(1.99,.34,.21,.12),(2.2,.12,.21,.08)]:
+    cone(gold,0,y,12,r,h,t,16)
+cone(iron,0,1,12,.13,.16,.09)
+cone(iron,0,1.48,12,.465,.056,.46,16)
+finish("Midnight chapel")
+
+def lantern(x,z,h=2.24):
+    if h>1:
+        cone(iron,x,0,z,.096,h,.058)
+        for y,r,s in [(0,.25,.34),(.36,.14,.32),(h-.48,.124,.11)]:
+            cone(dark,x,y,z,r,s,r*.8)
+        cone(iron,x,h-.27,z,.095,.2,.31)
+    cone(iron,x,h-.06,z,.35,.08,.35,4)
+    cone(glow,x,h,z,.233,.55,.285,4)
+    for i in (-1,1):
+        for k in (-1,1):
+            pole(iron,(x+i*.17,h,z+k*.17),(x+i*.209,h+.55,z+k*.209),.024,n=5)
+    cone(iron,x,h+.55,z,.397,.26,.06,4)
+    cone(gold,x,h+.81,z,.075,.14)
+    lights.append((x,h+.25,z))
+
+for k in (-1,1):
+    lantern(k*2.24,12.94)
+    for z in (-12,-5,1.4,7.1,12.2):
+        lantern(k*8.15,z)
+    for z in (-6.3,6.8):
+        lantern(k*2.54,z,.04)
+    lantern(k*3,-17.6)
+# walls and iron finials
+for side in (-1,1):
+    for i in range(-5,6):
+        for a,x,z in [(0,i*4,side*20.3),(pi/2,side*16.3,i*4)]:
+            if not a and abs(i)>4: continue
+            block(stone[0],(x,1.1,z),(.73,2.2,.73))
+            block(trim,(x,2.2,z),(.92,.19,.92))
+            cone(dark,x,2.29,z,.47,.74,.04,4)
+            if i==(5 if a else 4): continue
+            def post(t,y):
+                return (x+t*cos(a),y,z+t*sin(a))
+            block(dark,post(2,.48),(4,.96,.47),yaw=-a)
+            block(stone[0],post(2,.99),(4,.19,.57),yaw=-a)
+            block(iron,post(2,1.75),(4,.087,.054),yaw=-a)
+            for j in range(1,10):
+                p=post(.4*j,1.51)
+                block(iron,p,(.055,1.08,.055))
+                cone(iron,p[0],2,p[2],.094,.28,.004,4)
+finish("Lamplighters wall")
+
+# Paths of broken flagstones
+block("46604b",(0,-.22,0),(72,.43,76))
+for i in range(-12,13):
+    for j in range(-17,15):
+        x=i*.83+(.38 if j%2 else 0)
+        z=j*.89
+        if abs(x)>1.18 and abs(z+.2)>1.2 and abs(z+8)>1.01 and abs(z-10.74)>1.1:
+            if abs(abs(x)-5)>1.11 or z>5.42 or z<-8.7: continue
+        if abs(x)<1.44 and 5.4<z<8.45: continue
+        if u(0,1)<.048: continue
+        r=pick(["797b78","6e706d","7f827c","858886","757471"])
+        block(r,(x,u(-.046,-.023),z),(u(.67,.8),.1,u(.73,.85)),u(-.066,.066))
+for _ in range(3050):
+    x,z=u(-15.9,15.9),u(-19.6,14.8)
+    if min(abs(x),abs(abs(x)-5))<1.4 or min(abs(z+.2),abs(z+8),abs(z-10.74))<1.4: continue
+    h=u(.09,.27)
+    if abs(x)>9: h*=1.68
+    for j in (-1,0,1):
+        a=x+j*.06
+        part([(a-.04,0,z),(a+h*j*.6,h*u(.7,1.34),z+u(-.06,.06)),(a+.04,0,z+.029)],[(0,1,2)],pick(moss))
+for side in (-1,1):
+    for i in range(3):
+        for j in range(10):
+            x,z=side*(9.6+i*2.15)+u(-.52,.52),-15+j*3.15+u(-.48,.48)
+            s=u(.67,1.25)
+            block(dark,(x,.12,z),(1.27*s,.24,.6))
+            if rnd.random()<.3:
+                cross(x,.2,z,1.45*s,pick(stone))
+            else:
+                arch(pick(stone),x,.21,z,.43*s,.83*s,.26)
+                cross(x,.66*s,z-.14,.55*s,dark)
+                for k in range(2):
+                    block(dark,(x,.39*s+k*.084,z-.146),(.46*s,.034,.04))
+            if rnd.random()<.4:
+                for k in range(3):
+                    h=u(.16,.42)
+                    cone(trim,x+k*.13,0,z-.48,.056,h,.056)
+                    cone(glow,x+k*.13,h,z-.48,.035,.13)
+finish("Old cemetery")
+
+# Bent, forked hawthorns and layered spruce silhouettes
+def branch(p,d,r,k):
+    q=p+d
+    pole("44343a",p,q,r,r*.68,7)
+    if k:
+        for side in (-1,1):
+            turn=Vector((u(.34,.88)*side,u(.07,.67),u(-.7,.7)))
+            branch(q,(d.normalized()*.73+turn).normalized()*d.length*u(.56,.84),r*.675,k-1)
+for side in (-1,1):
+    for x,z in [(8.9,10),(12,-2),(9.6,-10),(5.5,-16),(15,16)]:
+        branch(Vector((x*side,0,z)),Vector((u(-.67,.67),u(2.32,3.23),u(-.64,.64))),.48,5)
+        blockers.append((x*side,1.1,z,.68,2.2,.68))
+for i in range(132):
+    x,z=u(-42,42),u(-42,42)
+    if abs(x)<18 and abs(z)<22: continue
+    h=u(7,19)
+    if abs(x)<10 and z>0: h*=.6
+    cone("303039",x,-.6,z,.42,h*.72,.1)
+    for k in range(4):
+        cone(pick(["1c3740","1a3440","203a43"]),x,h*(.11+.17*k),z,h*(.24-.031*k),h*.42,.02,8)
+finish("Whispering wood")
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(here/'Midnight.blend'), compress=True)
+# Deterministic unindexed flat-shaded vertex stream for a single draw.
+with (out/'Midnight.bytes').open("wb") as fp:
+    fp.write(struct.pack("<i",len(lights)))
+    for p in lights: fp.write(struct.pack("<3f",*p))
+    fp.write(struct.pack("<i",len(blockers)))
+    for p in blockers: fp.write(struct.pack("<6f",*p))
+    fp.write(struct.pack("<i",sum(len(m.loop_triangles)*3 for m in objects)))
+    for mesh in objects:
+        for tri in mesh.loop_triangles:
+            col=mesh.materials[tri.material_index].name
+            rgb=bytes.fromhex(col[:6])+bytes([255 if col.endswith("!") else 0])
+            for i in tri.vertices:
+                x,y,z=mesh.vertices[i].co
+                fp.write(struct.pack("<3f", -x,z,y)+rgb)
+(here/'audit.json').write_text(json.dumps(report,indent=2)+"\n")
+print(report)
