@@ -153,4 +153,3 @@ for at,key,gain in [
     n=round(at*HZ)
     mix[n:n+len(y)]+=gain*y
 write(HERE/'Preview.wav',.76*norm(shape(mix,.04,1.5)))
-
