@@ -4,7 +4,8 @@ using UnityEngine;
 /// <summary>Local score, ambience and pooled sound emitters. No network or game state.</summary>
 public static class NightAudio
 {
-    static readonly string[] Beds = { "waltz", "suspense", "chase", "chaos", "ceremony", "payday", "overtime", "yardAir", "hearth" };
+    static readonly string[] Beds = { "waltz", "suspense", "chase", "chaos", "ceremony", "payday", "overtime", "yardAir", "hearth", "foyer" };
+    const int Yard=7, Hearth=8, Foyer=9;
     static readonly AudioSource[] loops = new AudioSource[Beds.Length];
     static readonly float[] blends = new float[Beds.Length];
     static readonly AudioSource[] voices = new AudioSource[16];
@@ -18,7 +19,7 @@ public static class NightAudio
     static bool muted;
     static float master=1, music=1, effects=1;
     static int voiceIndex;
-    static float crowAt, duckUntil;
+    static float crowAt, duckUntil, hoverAfter;
 
     public static void Begin()
     {
@@ -39,7 +40,7 @@ public static class NightAudio
         bus=new GameObject("Riverhill score and effects");
         voiceIndex=0;
         crowAt=Time.unscaledTime+7;
-        duckUntil=0;
+        duckUntil=hoverAfter=0;
         for(int i=0;i<voices.Length;i++)
         {
             var source=NewSource("Voice "+i);
@@ -57,7 +58,7 @@ public static class NightAudio
             loops[i]=source;
             source.loop=true;
             source.priority=80;
-            blends[i]=i==0?.29f:i==7?.16f:0;
+            blends[i]=i==Foyer?.21f:i==Hearth?.082f:0;
             source.volume=LoopGain(i);
             if (clips.TryGetValue(Beds[i],out var bed))
             {
@@ -78,7 +79,7 @@ public static class NightAudio
         return source;
     }
 
-    static float LoopGain(int i)=>master*blends[i]*(i>=7?effects:music);
+    static float LoopGain(int i)=>master*blends[i]*(i is Yard or Hearth?effects:music);
 
     public static void Levels(float master,float music,float sfx)
     {
@@ -106,15 +107,16 @@ public static class NightAudio
         int active=mood switch
         {
             "suspense"=>1, "chase"=>2, "chaos"=>3, "ceremony"=>4,
-            "win"=>5, "lose"=>6, _=>0
+            "win"=>5, "lose"=>6, "foyer"=>Foyer, _=>0
         };
+        indoors|=active==Foyer;
         float now=Time.unscaledTime;
         float ease=1-Mathf.Exp(-Time.unscaledDeltaTime*(now<duckUntil?7:2.7f));
         for(int i=0;i<loops.Length;i++)
         {
-            float target=i==7?(indoors?.025f:.16f):i==8?(indoors?.13f:0):
-                i==active?(active is 2 or 3?.35f:.29f):0;
-            if(now<duckUntil && i<7)target*=.38f;
+            float target=i==Yard?(indoors?.012f:.11f):i==Hearth?(indoors?.082f:0):
+                i==active?(active==Foyer?.21f:active is 2 or 3?.31f:.27f):0;
+            if(now<duckUntil && i==active)target*=.38f;
             blends[i]=Mathf.Lerp(blends[i],target,ease);
             if (Mathf.Abs(blends[i]-target)<.0001f)blends[i]=target;
             loops[i].volume=LoopGain(i);
@@ -139,6 +141,7 @@ public static class NightAudio
         Begin();
         if(!bus)return;
         float now=Time.unscaledTime;
+        if(cue=="hover" && now<hoverAfter)return;
         if(!spatial && lastPlayed.TryGetValue(cue,out var when) && now-when<.085f)return;
         AudioClip clip;
         if(variants.TryGetValue(cue,out var bank))
@@ -149,9 +152,8 @@ public static class NightAudio
             clip=bank[index];
         }
         else if (!clips.TryGetValue(cue,out clip))return;
-        if(!spatial)lastPlayed[cue]=now;
         bool step=cue is "stepWood" or "stepStone" or "stepMud" or "boneStep";
-        if(cue is "win" or "lose" or "bless" or "bell" or "mistake")duckUntil=now+1.45f;
+        bool transient=step || cue=="hover";
 
         // Reserve a separate range for local UI and result sounds. Recycle a
         // playing voice only on saturation, never let a footstep steal a bell.
@@ -163,7 +165,13 @@ public static class NightAudio
             if(!voices[k].isPlaying){slot=k;break;}
             if(voices[k].priority>=128 && (slot<0 || voices[k].priority>voices[slot].priority))slot=k;
         }
-        if(slot<0 || (step && voices[slot].isPlaying))return;
+        if(slot<0 || (transient && voices[slot].isPlaying))return;
+        if(!spatial)
+        {
+            lastPlayed[cue]=now;
+            hoverAfter=now+.145f;
+        }
+        if(cue is "win" or "lose" or "bless" or "bell" or "mistake" or "depart")duckUntil=now+1.45f;
         voiceIndex=(slot-first+1)%count;
         var source=voices[slot];
         source.Stop();
@@ -171,13 +179,16 @@ public static class NightAudio
         if (spatial)source.transform.position=point;
         source.clip=clip;
         source.maxDistance=step?12:cue is "bell" or "crow" or "organ"?40:21;
-        source.priority=step?200:cue is "win" or "lose" or "bell"?64:128;
+        source.priority=transient?200:cue is "win" or "lose" or "bell" or "depart"?64:128;
         source.pitch=bank==null?1:.948f+.104f*(float)random.NextDouble();
-        voiceGains[slot]=step?.23f:cue switch
+        voiceGains[slot]=step?.28f:cue switch
         {
-            "click" or "guest" or "crow" => .25f,
+            "hover" => .22f,
+            "guest" or "crow" => .25f,
+            "click" or "select" or "back" or "paper" or "cancel" => .31f,
+            "ready" or "accept" => .35f,
             "rattle" or "creak" or "net" or "laugh" => .34f,
-            "bell" or "win" or "lose" or "escape" => .62f,
+            "bell" or "win" or "lose" or "escape" => .51f,
             _=>.46f
         };
         source.volume=voiceGains[slot]*master*effects;
