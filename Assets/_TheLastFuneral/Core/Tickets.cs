@@ -5,7 +5,7 @@ public partial class Funeral {
     static readonly Color Poppy=new(.93f,.233f,.164f),Pulp=new(1,.881f,.666f),Soot=new(.094f,.06f,.079f),
         Jade=new(.45f,.951f,.799f),Slate=new(.093f,.117f,.151f),Wine=new(.31f,.094f,.091f);
     Texture2D ticketMask,sheetMask,noise;
-    Font print;
+    Font ticketFont;
     float pickerAt;
     Texture2D CutStock(bool punch){
         const int n=64;
@@ -21,7 +21,7 @@ public partial class Funeral {
     }
     void MakeStock(){
         ticketMask=CutStock(true);sheetMask=CutStock(false);
-        print=Font.CreateDynamicFontFromOSFont(new[]{"Bahnschrift","Franklin Gothic Medium","Segoe UI Semibold","Arial"},22);
+        ticketFont=Font.CreateDynamicFontFromOSFont(new[]{"Bahnschrift","Franklin Gothic Medium","Segoe UI Semibold","Arial"},22);
         var rng=new System.Random(303);
         var data=new Color32[256*128];
         for(int j=0;j<data.Length;j++)data[j]=new Color32(255,251,234,(byte)rng.Next(12,220));
@@ -41,7 +41,7 @@ public partial class Funeral {
     }
     void Type(float x,float y,float w,float h,string s,int size,Color color,bool center=false){
         if(Event.current.type!=EventType.Repaint || string.IsNullOrEmpty(s))return;
-        textStyle.font=print;textStyle.fontSize=size;textStyle.fontStyle=FontStyle.Normal;
+        textStyle.font=ticketFont;textStyle.fontSize=size;textStyle.fontStyle=FontStyle.Normal;
         textStyle.normal.textColor=color;textStyle.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
         GUI.Label(new Rect(x,y,w,h),s,textStyle);
     }
