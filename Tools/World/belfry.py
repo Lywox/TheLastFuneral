@@ -95,9 +95,27 @@ def cross(x,y,z,s,c):
     block(c,(x,y+s*.65,z),(.23*s,.23*s,.17*s),roll=.785)
 
 # Slate roof and limestone nave
-block(dark,(0,3.25,20),(13,6.5,10))
+block(dark,(0,5.9,20),(13,1.2,10))
+block(dark,(0,2.65,20.24),(13,5.3,.48))
+block("726863",(0,.016,17.2),(12.8,.06,5.6))
+block("8d3440",(0,.054,16.64),(3.4,.024,6.5))
+block(wood,(0,.105,16.5),(2.2,.11,2.85))
+for side in (-1,1):
+    block(gold,(side*1.61,.07,16.64),(.054,.02,6.5))
+    block(dark,(side*6.3,2.65,17.6),(.4,5.3,5.6))
+    window(side*1.23,1.85,19.94,.68,1.8)
+    for z in (15.8,17.35):
+        block(wood,(side*4,.49,z),(3.3,.15,.52))
+        block(wood,(side*4,.84,z-.27),(3.3,.58,.12))
+        for dx in (-1.53,1.53):
+            block(wood,(side*4+dx,.43,z),(.18,.86,.5))
+    for z in (15,17.4,19.7):
+        block(wood,(side*5.86,2.7,z),(.35,5.4,.38))
+        block(wood,(side*4.58,4.56,z),(3.4,.32,.34),roll=-side*.48)
+cross(0,2.2,19.56,2.5,gold)
 for j in range(15):
     for i in range(-6,7):
+        if abs(i+(j%2)*.5)<2.3 and j<11: continue
         block(pick(stone),(i+(j%2)*.5,.22+j*.426,15+u(-.025,.025)),(.99,.41,.26))
 for side in (-1,1):
     a = side*math.atan(4/7)
@@ -125,8 +143,8 @@ for side in (-1,1):
     for j in range(8):
         block(pick(stone),(side*3.29,6.52+j*.28,15.14),(max(.1,6.5-j*.94),.26,.32))
 # belfry
-block(dark,(0,4.74,16.67),(4.83,9.5,5.36))
-for y in (.4,5.42,8.61,9.05,12.17,12.47):
+block(dark,(0,7.16,16.67),(4.83,4.66,5.36))
+for y in (4.85,5.42,8.61,9.05,12.17,12.47):
     block(trim,(0,y,16.67),(5.26,.24,5.85))
 for side in (-1,1):
     for j in range(13):
@@ -148,28 +166,22 @@ for i in range(12):
     block(iron,(.95*cos(a),7.02+.95*sin(a),13.53),(.19,.048,.06),roll=a)
 for a,h in [(1.77,.84),(.72,.54)]:
     pole(iron,(0,7.02,13.48),(cos(a)*h,7.02+sin(a)*h,13.48),.065,.025)
-# portal
-for i,c in enumerate((trim,dark,iron,wood)):
-    arch(c,0,0,13.99-i*.112,1.81-i*.177,2.63,.46)
-for i in range(-5,6):
-    h=4.28-abs(i)*.24
-    block(pick(["794e3a","693e32"]),(i*.216,h*.5,13.396),(.19,h,.13))
+# Open doors flank the processional lane
 for side in (-1,1):
-    for y in (.76,2.56):
-        block(iron,(side*.72,y,13.3),(1,.119,.11))
-    block(gold,(side*.24,1.54,13.29),(.105,.32,.11))
-block(iron,(0,1.97,13.28),(.06,3.94,.08))
-for i in range(3):
-    block(pick(stone),(0,.06+i*.135,13.66+i*.25),(4.1-i*.22,.15,1.58))
+    for j in range(8):
+        block(wood,(side*1.97,2,13.74-j*.21),(.17,4,.2))
+    for y in (.64,3.14):
+        block(iron,(side*1.85,y,13),(.08,.16,1.63))
+    block(gold,(side*1.8,1.48,12.5),(.14,.25,.12))
 # brass service bell with oak suspension
 for side in (-1,1):
-    block(wood,(side*.83,1.23,12),(.19,2.46,.22))
-    block(iron,(side*.83,.26,12),(.26,.52,.27))
-block(wood,(0,2.49,12),(2.23,.24,.32))
+    block(wood,(3.35+side*.83,1.23,18.9),(.19,2.46,.22))
+    block(iron,(3.35+side*.83,.26,18.9),(.26,.52,.27))
+block(wood,(3.35,2.49,18.9),(2.23,.24,.32))
 for y,r,h,t in [(1.14,.64,.12,.63),(1.26,.63,.17,.46),(1.43,.46,.56,.34),(1.99,.34,.21,.12),(2.2,.12,.21,.08)]:
-    cone(gold,0,y,12,r,h,t,16)
-cone(iron,0,1,12,.13,.16,.09)
-cone(iron,0,1.48,12,.465,.056,.46,16)
+    cone(gold,3.35,y,18.9,r,h,t,16)
+cone(iron,3.35,1,18.9,.13,.16,.09)
+cone(iron,3.35,1.48,18.9,.465,.056,.46,16)
 finish("Midnight chapel")
 
 def lantern(x,z,h=2.24):
@@ -194,6 +206,20 @@ for k in (-1,1):
     for z in (-6.3,6.8):
         lantern(k*2.54,z,.04)
     lantern(k*3,-17.6)
+# Covered receiving bay and tool stores
+for side in (-1,1):
+    lantern(side*2.14,19.3)
+    lantern(side*6,-13.3)
+    x=side*4
+    for j in range(18):
+        block(wood,(x-2.55+.3*j,1.6,-16),(.285,3.2,.16))
+    for dx in (-2.62,2.62):
+        for z in (-16,-13):
+            block(dark,(x+dx,1.6,z),(.26,3.2,.28))
+        block(wood,(x+dx*.5,3.65,-14.55),(3.06,.23,4),roll=-.32*(1 if dx>0 else -1))
+    block(wood,(x,.87,-15.3),(4.7,.18,1))
+    for dx in (-1.95,1.95):
+        block(wood,(x+dx,.42,-15.3),(.27,.84,.85))
 # walls and iron finials
 for side in (-1,1):
     for i in range(-5,6):

@@ -68,8 +68,13 @@ public sealed class Churchyard : MonoBehaviour
             Solid("East-west",new Vector3(i*16.5f,4,0),new Vector3(1,10,42));
             Solid("North-south",new Vector3(0,4,i*20.5f),new Vector3(34,10,1));
         }
-        Solid("Nave",new Vector3(0,4,19),new Vector3(13,10,9));
-        Solid("Entrance",new Vector3(0,4,14),new Vector3(4.85f,10,1));
+        for(int side=-1;side<=1;side+=2) {
+            Solid("Nave wall",new Vector3(side*6.35f,3,17.6f),new Vector3(.55f,6,5.7f));
+            Solid("Portal",new Vector3(side*4.1f,3,14.6f),new Vector3(4.7f,6,1.2f));
+            Solid("Pews",new Vector3(side*4,0.45f,16.5f),new Vector3(3.3f,.9f,2.2f));
+            Solid("Stores",new Vector3(side*4,1,-15.6f),new Vector3(5.4f,2,1.65f));
+        }
+        Solid("Altar",new Vector3(0,.5f,19.5f),new Vector3(2,1,.9f));
         var trunks = file.ReadInt32();
         for(int i=0;i<trunks;i++)
             Solid("Hawthorn", ReadVector(file), ReadVector(file));

@@ -1,12 +1,12 @@
 {
   "Midnight chapel": {
-    "triangles": 9864,
+    "triangles": 10032,
     "materials": 18,
     "bounds": [
       [
         -7.268,
-        11.372,
-        -0.015
+        12.17,
+        -0.014
       ],
       [
         7.268,
@@ -16,8 +16,8 @@
     ]
   },
   "Lamplighters wall": {
-    "triangles": 14776,
-    "materials": 6,
+    "triangles": 16496,
+    "materials": 7,
     "bounds": [
       [
         -16.76,
@@ -27,12 +27,12 @@
       [
         16.76,
         20.76,
-        3.19
+        4.24
       ]
     ]
   },
   "Old cemetery": {
-    "triangles": 18502,
+    "triangles": 18031,
     "materials": 18,
     "bounds": [
       [
@@ -48,12 +48,12 @@
     ]
   },
   "Whispering wood": {
-    "triangles": 28140,
+    "triangles": 28280,
     "materials": 5,
     "bounds": [
       [
         -43.161,
-        -43.291,
+        -43.809,
         -0.6
       ],
       [
