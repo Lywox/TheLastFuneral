@@ -13,8 +13,13 @@ public partial class Funeral {
     bool brake;
     readonly float[] useAt=new float[4],workUntil=new float[4],scoopAt=new float[4];
     static readonly Vector3 serviceDesk=new(0,0,18.55f);
-    static Vector3 Souvenir(CallSheet c)=>c.offer.House+new Vector3((c.offer.pattern&4)>0?1.91f:-1.65f,0,(c.offer.pattern&8)>0?-1.64f:1.65f);
-    static Vector3 LetterAt(CallSheet c)=>c.offer.House*2-Souvenir(c);
+    static Vector3 Souvenir(CallSheet c)=>c.offer.House+(c.offer.Study?
+        new Vector3(-4.21f,3.55f,-1.56f):new Vector3(-4.25f,0,-1.62f));
+    static Vector3 LetterAt(CallSheet c)=>c.offer.House+new Vector3(-4.23f,0,2.12f);
+    static Vector3 StairFoot(CallSheet c)=>c.offer.House+new Vector3(5.34f,0,-4.75f);
+    static Vector3 StairTop(CallSheet c)=>c.offer.House+new Vector3(5.34f,3.55f,4.12f);
+    static int NetCount(CallSheet c)=>c.spill>0?2:2+(c.offer.risk>=2?1:0)+(c.offer.risk==4 || c.offer.rule==4?1:0);
+    static float OpenTime(CallSheet c)=>1.45f-.108f*c.offer.risk+(c.kit==2?.49f:0);
     static bool CanCollect(CallSheet c)=>c.heirloom==0 && c.spill==0 && c.step>=Duty.Find && c.step<=Duty.Strap;
     static Vector3 DropSpot(CallSheet c)=>c.step==Duty.Lift?c.Tail:c.step==Duty.Chapel?stage:plots[c.offer.plot];
     static bool Within(Vector3 p,Vector3 q,float r=2.72f)=>Distance(p,q)<=r && Clear(p,q);
@@ -23,7 +28,7 @@ public partial class Funeral {
         System.Array.Clear(useAt,0,4);
         var c=new CallSheet{seed=UnityEngine.Random.Range(1,99999999),lastHome=-1,lastKind=-1,lastPlot=-1};
 #if PARISH_QA
-        c.seed=CrewCount()>1?1220:1219;
+        c.seed=CrewCount()>1?1219:1221;
 #endif
         DealNext(ref c);
         slip.Value=c;
@@ -116,22 +121,26 @@ public partial class Funeral {
         }else if(c.step==Duty.Find && use && Within(p,Souvenir(c))){
             Change(ref c,Duty.Catch);c.patient=c.offer.House;CallCueRpc("knock",i);
         }else if(c.step==Duty.Catch){
-            if(special && c.guard<=0 && Within(p,c.patient,Role(i)==3?9:7)){
+            if(special && c.guard<=0 && c.hold<=0 && Within(p,c.patient,Role(i)==3?7.5f:6.25f)){
                 // A dive, a pose, a rush toward the voice or a delayed bow.
-                c.guard=5.9f;c.lure=(Role(i)==3?3.6f:2.9f)+(c.kit==2?.85f:0);
+                c.guard=3.85f;c.span=0;
+                c.lure=OpenTime(c)+.56f+(c.offer.kind==7?.41f:0)+(Role(i)==3?.24f:0);
                 c.lastHand=i;c.axis=(p-c.patient);c.axis.y=0;c.axis=c.axis.normalized;
                 CallCueRpc("bell",i);
-            }else if(use && Within(p,c.patient,Role(i)==3?3.75f:3.15f)){
+            }else if(use && Within(p,c.patient,Role(i)==3?2.94f:2.38f)){
                 var to=c.patient-p;to.y=0;
-                if(to.magnitude>1.43f && Vector3.Dot(actor.transform.forward,to.normalized)<.42f)return;
+                if(to.magnitude>.62f && Vector3.Dot(actor.transform.forward,to.normalized)<.78f)return;
                 CallCueRpc("net",i);useAt[i]=Time.time+.52f;
                 if(!CanCatch(c)){
-                    ErrorFee(ref c,6);c.hold=1.35f;c.work=0;
+                    ErrorFee(ref c,6);c.hold=1.27f;c.lure=0;c.guard=2.38f;c.span=0;
                 }else{
-                    c.work+=i!=c.lastHand?2:1;
-                    if(c.work>=(c.offer.risk>=3 || c.offer.rule==4?2:1)){
+                    c.work+=1;
+                    c.lure=0;c.hold=1.25f;c.guard=i==c.lastHand?2.67f:1.82f;c.span=0;
+                    if(i!=c.lastHand)c.rescues++;
+                    CallCueRpc("lock",i);
+                    if(c.work>=NetCount(c)){
                         c.cot=c.patient;c.axis=Vector3.forward;
-                        Change(ref c,Duty.Lift);CallCueRpc("ready",i);
+                        c.guard=0;Change(ref c,Duty.Lift);CallCueRpc("ready",i);
                     }
                 }
             }
@@ -192,8 +201,8 @@ public partial class Funeral {
         NightAudio.Play("click");
     }
     bool WaitHand(CallSheet c,int i)=>c.lastHand==i && c.span<2.4f && c.hold<=0 && CrewCount()>1;
-    static bool CanCatch(CallSheet c)=>c.lure>0 && c.hold<=0 && (c.offer.kind!=7 || c.lure<2.35f) &&
-        (c.offer.kind!=4 || (int)(c.clock*1.65f)%2==0);
+    static bool CanCatch(CallSheet c)=>c.lure>0 && c.hold<=0 && c.lure<=OpenTime(c) &&
+        (c.offer.kind!=4 || c.lure<OpenTime(c)*.81f);
     void HandleCallKeys(Keyboard k){
         if(!OnDuty)return;
         var c=Run;

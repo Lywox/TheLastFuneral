@@ -5,10 +5,17 @@ using Unity.Netcode;
 // Only the host deals a new pair. All peers derive the same print, tune and route from the slip.
 public static class Dispatch {
     public static readonly Vector3[] Homes={
-        new(-41,0,-21),new(-41,0,17),new(-30,0,30),new(-21,0,32),
-        new(41,0,-21),new(41,0,17),new(30,0,30),new(21,0,32)
+        new(-46,0,-23),new(-46,0,23),new(-77,0,23),new(-99,0,-23),
+        new(46,0,-23),new(46,0,23),new(77,0,23),new(99,0,-23),
+        new(-77,0,-23),new(-99,0,23),new(-92,0,65),new(-92,0,-65),
+        new(77,0,-23),new(99,0,23),new(92,0,65),new(92,0,-65)
     };
-    public static readonly string[] Street={"Willow","Hazel","Piper","Larch","Maple","Iris","Rose","Fox"};
+    public static readonly string[] Street={"Willow","Hazel","Piper","Larch","Maple","Iris","Rose","Fox",
+        "Alder","Reed","Barrow","Linden","Briar","Juniper","Ash","Cedar"};
+    public static bool Upstairs(Vector3 house){
+        for(int i=1;i<Homes.Length;i+=2)if(Homes[i]==house)return true;
+        return false;
+    }
     public static readonly string[] Client={"The stationmaster","The goalkeeper","The photographer","The soprano","The clockmaker","The locksmith","The illusionist","The fiddler"};
     public static readonly string[] Object={"Ticket","Football","Camera","Mic","Clock","Key","Topper","Fiddle"};
     public static readonly string[] Request={
@@ -32,12 +39,17 @@ public static class Dispatch {
         public Finale Wish=>kind switch{1 or 4=>Finale.Pulse,2=>Finale.Pose,5 or 6=>Finale.Recall,_=>Finale.Music};
         public int Beats=>(Wish==Finale.Pose?3:3+risk)+(rule==3?2:0);
         public int Note(int step)=>((pattern>>(step*2))&3)%3;
-        public float Lane=>(home%4) switch {0=>-10.5f,1=>10.5f,_=>23.6f};
-        public float Bend=>Mathf.Min(22,Mathf.Abs(House.x));
+        public bool Study=>(home&1)!=0;
+        public bool Remote=>Mathf.Abs(House.z)>40;
+        public float Lane=>Mathf.Sign(House.z)*(Remote?52:10.5f);
+        public float Bend=>22;
         public float Miles=>Mathf.Abs(House.x)+Mathf.Abs(Lane);
+        public int Corners=>Remote?5:3;
+        public float Station(int i)=>i switch{0=>0,1=>22,2=>32.5f,3 when Remote=>71.5f,4 when Remote=>113,_=>Miles};
         public Vector3 Road(float m){
-            float x=Mathf.Min(m,Bend)+Mathf.Max(0,m-Bend-Mathf.Abs(Lane));
-            return new Vector3(Mathf.Sign(House.x)*x,0,Mathf.Sign(Lane)*Mathf.Clamp(m-Bend,0,Mathf.Abs(Lane)));
+            m=Mathf.Clamp(m,0,Miles);
+            float z=Mathf.Clamp(m-22,0,10.5f)+(Remote?Mathf.Clamp(m-71.5f,0,41.5f):0);
+            return new Vector3(Mathf.Sign(House.x)*(m-z),0,Mathf.Sign(House.z)*z);
         }
     }
     public static Offer Deal(int seed,int n,int pick,int lastHouse,int lastKind,int lastPlot){
@@ -45,13 +57,13 @@ public static class Dispatch {
         int Draw(int max,int skipA,int skipB=-1){
             int i;do{i=r.Next(max);}while(i==skipA || i==skipB);return i;
         }
-        int h=Draw(8,lastHouse),k=Draw(8,lastKind),g=Draw(9,lastPlot);
-        if(pick==1){h=Draw(8,lastHouse,h);k=Draw(8,lastKind,k);g=Draw(9,lastPlot,g);}
+        int h=Draw(Homes.Length,lastHouse),k=Draw(8,lastKind),g=Draw(9,lastPlot);
+        if(pick==1){h=Draw(Homes.Length,lastHouse,h);k=Draw(8,lastKind,k);g=Draw(9,lastPlot,g);}
         int difficulty=1+pick+Math.Min(2,(n-1)/6);
         int rule=pick==1?r.Next(1,6):r.Next(6),pattern=0;
         for(int i=0;i<10;i++)pattern|=(i<2?(k/(i==0?1:3))%3:r.Next(3))<<(i*2);
         return new Offer{id=n,home=h,kind=k,rule=rule,plot=g,pattern=pattern,risk=difficulty,
-            price=85+40*difficulty+(pick==1?55:0)+rule*4+(int)Mathf.Abs(Homes[h].x)};
+            price=85+40*difficulty+(pick==1?55:0)+rule*4+Mathf.RoundToInt(.56f*(Mathf.Abs(Homes[h].x)+Mathf.Abs(Homes[h].z)))};
     }
     public static void Check(){
         int h=-1,k=-1,g=-1;
@@ -61,13 +73,13 @@ public static class Dispatch {
             if(a.home==b.home || a.kind==b.kind || a.plot==b.plot || b.price<=a.price)throw new Exception("Invalid pair");
             foreach(var t in new[]{a,b}){
                 if(t.kind==k || t.home==h || t.plot==g || t.risk>4 || t.Beats>9 || t.price<=0 ||
-                    Vector3.Distance(t.Road(t.Miles),new Vector3(t.House.x,0,t.Lane))>.01f || Mathf.Abs(t.House.z-t.Lane)>11)
+                    Vector3.Distance(t.Road(t.Miles),new Vector3(t.House.x,0,t.Lane))>.01f || Mathf.Abs(t.House.z-t.Lane)>13.1f)
                     throw new Exception("Invalid route "+j);
                 seen.Add(t.home*1000+t.kind*100+t.rule*10+t.plot);
             }
             var chosen=j%2==0?a:b;h=chosen.home;k=chosen.kind;g=chosen.plot;
         }
-        if(seen.Count<3300)throw new Exception("Low variety");
+        if(seen.Count<6100)throw new Exception("Low variety");
         Debug.Log("HOUSE CALLS 30000 offers OK, distinct address / occupation / condition / plot sets "+seen.Count);
     }
 }

@@ -36,6 +36,9 @@ public partial class Funeral
         bloom=Pattern(72,72,(x,y)=>Mathf.Pow(Mathf.Clamp01(1-4*((x-.5f)*(x-.5f)+(y-.5f)*(y-.5f))),3));
     }
     void ReleasePrint(){
+        if(routePrint?.Sheet)Destroy(routePrint.Sheet);
+        if(countyPrint?.Sheet)Destroy(countyPrint.Sheet);
+        routePrint=countyPrint=null;
         if(ticketFont)Destroy(ticketFont);
         foreach(var p in glyphs.Values)if(p)Destroy(p);
         foreach(var p in new[]{darkL,darkTop,darkBottom,vignette,bloom,ticketMask,sheetMask,noise})if(p)Destroy(p);

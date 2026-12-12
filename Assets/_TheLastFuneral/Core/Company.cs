@@ -127,7 +127,8 @@ public partial class Funeral
         if(Application.isBatchMode)return;
         var pos=Local.transform.position;
         bool indoors=Witness(pos) || pos.y<0 || (Mathf.Abs(pos.z+22)<4 && Mathf.Abs(pos.x)>17 && Mathf.Abs(pos.x)<35);
-        indoors|=OnDuty && Distance(pos,Run.offer.House)<3.52f;
+        if(OnDuty)foreach(var h in Dispatch.Homes)
+            if(Mathf.Abs(pos.x-h.x)<7 && Mathf.Abs(pos.z-h.z)<6){indoors=true;break;}
         Weather(pos,indoors);
         bool chase=S.Heist && S.pursuit!=0;
         for(int j=0;j<3;j++)if(S.Has(j,Shift.Loose) && S.Get(j).carrier==0 && Distance(pos,Bones(j))<5)chase=true;

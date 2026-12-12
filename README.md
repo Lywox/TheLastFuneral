@@ -2,23 +2,29 @@
 
 *The family wants a quiet service. The deceased has other plans.*
 
-## House Calls · 0.13.0
+## Riverhill County · 0.14.0
 
 Run Riverhill’s night shift alone or with up to three friends. Pick a family, retrieve their restless relative, transport the coffin to church, perform the farewell and bury the client. Each case has one keepsake and a different tune. Rent is $490 every third funeral. Continue into another night with the same session balance, even in debt.
 
-[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.13.0-drive) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
+[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.14.0-county) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
 
-Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 13 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
+Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 14 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
 
-For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -driveBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -countyBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+
+**Explore Riverhill.** Hold M to read the county chart. The red line follows the suggested driving route. Eight red house symbols mark homes with a second storey. Look for a staircase along the east wall, cross the landing and search the study. Family letters are optional and always downstairs.
+
+**Catch a client.** Show the keepsake with Q, follow their dodge and aim when they pause. Click or press E to cast. Each catch needs two to four good casts. Luring and casting with different crew members shortens the wait.
 
 **Driving** — Board with E. W and S accelerate and reverse. A and D steer. Space brakes, C looks back and holding R while stopped aligns the car with the route when clear. Follow the map and stop inside the golden circle. Q secures the lid when it rattles.
 
-The generator reuses authored parts. Eight homes, eight occupations, six conditions and nine plots combine with equipment, route events, risk and tune variations. You cannot run out of assigned nights. Individual elements and full cases can recur.
+The generator reuses authored parts. Sixteen homes, eight occupations, six conditions and nine plots combine with equipment, route events, risk and tune variations. You cannot run out of assigned nights. Individual elements and full cases can recur.
 
-![Two burial orders](Docs/Screenshots/CallDispatch.jpg)
+![Drive through Riverhill](Docs/Screenshots/CountyBend.jpg)
 
-[Main menu](Docs/Screenshots/CallHouseMenu.jpg) · [Lobby](Docs/Screenshots/CallHouseLobby.jpg) · [Hearse](Docs/Screenshots/CallOutbound.jpg) · [Inside](Docs/Screenshots/CallLure.jpg) · [Case notes](Docs/Screenshots/CallLedger.jpg) · [Organ](Docs/Screenshots/CallOrgan.jpg) · [Burial](Docs/Screenshots/CallLower.jpg) · [Receipt](Docs/Screenshots/CallReceipt.jpg)
+[Orders](Docs/Screenshots/CountyDispatch.jpg) · [Map](Docs/Screenshots/CountyAtlas.jpg) · [Inside Linden House](Docs/Screenshots/CountyInside.jpg) · [Stairs](Docs/Screenshots/CountyStair.jpg) · [Upstairs](Docs/Screenshots/CountyStudy.jpg)
+
+Earlier House Calls frames · [Main menu](Docs/Screenshots/CallHouseMenu.jpg) · [Lobby](Docs/Screenshots/CallHouseLobby.jpg) · [Hearse](Docs/Screenshots/CallOutbound.jpg) · [Inside](Docs/Screenshots/CallLure.jpg) · [Case notes](Docs/Screenshots/CallLedger.jpg) · [Organ](Docs/Screenshots/CallOrgan.jpg) · [Burial](Docs/Screenshots/CallLower.jpg) · [Receipt](Docs/Screenshots/CallReceipt.jpg)
 
 ## Historical releases
 

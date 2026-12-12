@@ -82,7 +82,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=13; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=14; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -262,7 +262,7 @@ public partial class Funeral : NetworkBehaviour
         if(Intro)return;
         if(S.phase==Shift.Active){
             var p=Local.transform.position;
-            if(p.y< -7 || Mathf.Abs(p.x)>51 || Mathf.Abs(p.z)>51){
+            if(p.y< -7 || Mathf.Abs(p.x)>115 || Mathf.Abs(p.z)>83){
                 var motor=Local.GetComponent<CharacterController>();
                 motor.enabled=false; Local.transform.position=Spawn(Slot(Local)); motor.enabled=true;
                 Say("Back at the loading bay.");

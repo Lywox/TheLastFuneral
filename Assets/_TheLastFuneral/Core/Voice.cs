@@ -110,7 +110,8 @@ public partial class Funeral {
         if(!voiceAllowed || !Local)return;
         string message=holding?"ON AIR":"P   /   Hold to talk";
         if(!holding)for(int n=0;n<4;n++)if(heardAt[n]>Time.time){message=Worker(n)+" is speaking";break;}
-        Cut(width-239,199,210,32,Ink);
-        Type(width-237,199,206,32,message,16,holding?Poppy:Jade,true);
+        float y=OnDuty?(InCoach?310:235):199;
+        Cut(width-239,y,210,32,Ink);
+        Type(width-237,y,206,32,message,16,holding?Poppy:Jade,true);
     }
 }

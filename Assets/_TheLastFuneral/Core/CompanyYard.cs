@@ -31,7 +31,6 @@ public partial class Funeral {
         Text(37,53,492,49,s==Duty.Play?WishTitle[(int)a.Wish]:NextCall[(int)s],29,Chalk,false,true);
         if(CanCollect(c)){
             if(Within(p,LetterAt(c),7))Mark(LetterAt(c)+Vector3.up*1.6f,"R   Letter   +$30",Pulp);
-            Type(width-278,37,240,31,"R     Family letter    +$30",16,Pulp,true);
         }
         Vector3 goal=c.Car;string dest="Hearse",action="",help="",gauge="";
         Color tint=Jade;
@@ -47,13 +46,34 @@ public partial class Funeral {
         }else if(s==Duty.Find){
             goal=Souvenir(c);dest=Dispatch.Object[a.kind];
             action="E    Collect the "+dest.ToLowerInvariant();help=Dispatch.Request[a.kind];
+            if(a.Study && p.y<4.21f){
+                bool climbing=p.x>a.House.x+3.8f && Mathf.Abs(p.z-a.House.z)<5.7f;
+                goal=climbing?StairTop(c):StairFoot(c);
+                dest=climbing?"Study landing":"Stairs";
+                action=climbing?"Climb to the study":"Find the stairs on the east side";
+                help="The "+Dispatch.Object[a.kind].ToLowerInvariant()+" is upstairs";
+            }
         }else if(s==Duty.Catch){
             goal=c.patient;dest=CanCatch(c)?"Cast now":"Client";
-            action=CanCatch(c)?"Aim and click    /    E   Throw net":c.lure>0?"Wait for the pause…":c.guard>0?"Follow until the lure recharges":"Q    Offer the "+Dispatch.Object[a.kind].ToLowerInvariant();
-            help=a.kind==6?"The real one wears a hat":a.kind==4?"Catch on the still tick":a.kind==7?"Wait for the bow":a.kind==1?"Stay in front of the dive":"Close in while they pause";
-            if(a.risk>=3 || a.rule==4)help+="    /    "+(c.work>0?"One more cast":"Two hits needed");
-            ratio=c.lure>0?c.lure/4.5f:1-c.guard/5.9f;gauge="LURE";
-            RectFill(mid-2,358,4,4,Chalk);
+            float range=Role(mine)==3?2.94f:2.38f;
+            var delta=c.patient-p;delta.y=0;
+            bool facing=delta.magnitude<=.62f || Vector3.Dot(Local.transform.forward,delta.normalized)>=.78f;
+            bool cast=CanCatch(c);
+            bool ground=p.y<2.1f;
+            bool clear=ground && Clear(p,c.patient);
+            bool inRange=delta.magnitude<=(Role(mine)==3?7.5f:6.25f);
+            if(!ground && a.Study && c.spill==0){
+                bool onSteps=p.x>a.House.x+3.9f && p.z<a.House.z+3.1f;
+                goal=onSteps?StairFoot(c):StairTop(c);
+                dest="Stairs down";
+            }
+            action=!ground?"Go downstairs to the gallery":!clear?"Get a clear view of the client":
+                cast?delta.magnitude>range?"Move closer!":facing?"Click    Throw the net":"Face the client":
+                !inRange?"Move within calling distance":
+                c.lure>0?"Wait for the pause…":c.guard>0?"Follow their escape":"Q    Offer the "+Dispatch.Object[a.kind].ToLowerInvariant();
+            help="Net   "+(int)c.work+" / "+NetCount(c)+"     •     "+(a.kind==6?"Follow the hat":c.guard>0 && c.lure<=0?"Lure ready in "+c.guard.ToString("0.0")+"s":a.kind==7?"Wait for the bow":"One cast per lure");
+            ratio=c.lure>0?Mathf.Clamp01(c.lure/OpenTime(c)):1-c.guard/3.85f;gauge="LURE";
+            RectFill(mid-3,357,6,6,cast && clear && facing && delta.magnitude<range?Jade:Chalk);
         }else if(c.Haul){
             bool free=c.lead<0;
             bool deliver=Within(c.cot,DropSpot(c),3.55f);
@@ -106,6 +126,7 @@ public partial class Funeral {
                 help="Every pair of hands helps";ratio=c.work*.01f;gauge="SOIL";
             }
         }
+        if(!riding)CountyDial(c,mine,goal,dest,false);
         float distance=Distance(p,goal);
         if(dest.Length>0 && distance>2.95f){
             var dir=Local.transform.InverseTransformDirection(TurnToward(p,goal)-p);
@@ -126,7 +147,7 @@ public partial class Funeral {
                 }
             }
         }
-        if(distance>4.2f && !riding && (c.Trip || s==Duty.Find || c.Haul && c.lead<0)){
+        if(distance>4.2f && !riding && (c.Trip || s==Duty.Find && Distance(p,a.House)>8 || c.Haul && c.lead<0)){
             action=(c.Trip?"Walk to the hearse":s==Duty.Find?(Distance(p,a.House)<3.5f?"Walk up to the "+dest.ToLowerInvariant():"Enter "+a.Address):"Return to the stretcher");
             help="W A S D    Move      •      Shift    Run";
         }
@@ -147,7 +168,7 @@ public partial class Funeral {
         Type(mid-371,583,742,36,action,22,tint==Poppy?Red:Chalk,true);
         Text(mid-348,621,696,34,noteUntil>Time.time?note:help,17,Pulp,true);
         Glyph("book",46,674,21,Brass);
-        Type(66,659,276,31,"Tab    Case notes",16,Chalk);
+        Type(66,659,276,31,"Tab    Case notes       M    Map",16,Chalk);
         if(!riding && !c.Carrying(mine) && s!=Duty.Play && !HandsFull){
             if(pointer)Belt(mid,mine,true);
             else{
@@ -159,5 +180,7 @@ public partial class Funeral {
         }
         if(Time.time-flashAt<.33f)RectFill(0,top,width,screenH,Fade(Chalk,.39f*(1-(Time.time-flashAt)/.33f)));
         if(Keyboard.current!=null && Keyboard.current.tabKey.isPressed)FoldedRoute(c);
+        else if(!typing && Keyboard.current!=null && Keyboard.current.mKey.isPressed)
+            CountyDial(c,mine,riding?c.Parking:goal,dest,true);
     }
 }

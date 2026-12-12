@@ -312,7 +312,7 @@ finish("Lamplighters wall")
 
 # Paths of broken flagstones
 # Dry deck, interrupted by the river bed and the open crypt trench
-for x,z,w,d in [(0,-5.25,120,64.5),(-32,37,56,20),(32,37,56,20),(0,53.5,120,13),(0,-51.25,120,17.5)]:
+for x,z,w,d in [(0,-5.25,240,64.5),(-62,37,116,20),(62,37,116,20),(0,69.5,240,45),(0,-66.25,240,47.5),(-85,-40,70,5),(85,-40,70,5)]:
     block("46604b",(x,-.22,z),(w,.43,d))
 for i in range(-12,13):
     for j in range(-17,15):

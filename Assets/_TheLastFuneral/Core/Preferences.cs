@@ -131,7 +131,7 @@ public partial class Funeral
         string[] headings={"Your company","The hearse","House call","Carry together","Church and grave","Nearby voice"};
         string[] hints={"Everyone readies up. The host packs with Q and chooses a call with 1 or 2.",
             "E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
-            "Take the keepsake with E. Q draws them in. Aim and click when they pause.",
+            "E takes the keepsake. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
             "F takes or drops a handle. Q steadies it. E delivers. Time both straps on green.",
             "Follow 1–3 for the last wish. Hold E to dig and fill. Alternate Q and E on the ropes.",
             "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};
@@ -140,7 +140,7 @@ public partial class Funeral
             Text(x+23,144+j*82,426,52,hints[j],15,Chalk);
         }
         Text(x+22,620,428,23,"I  Tools    Y  Emotes    Alt  Cursor    T  View    V  Ping",15,Teal,true);
-        Text(x+22,643,428,22,"Wheel  Cycle     G  Drop     B  Take     Enter  Chat",14,Dim,true);
+        Text(x+22,643,428,22,"M  Map     Wheel  Cycle     G  Drop     B  Take     Enter  Chat",14,Dim,true);
     }
     RenderTexture mapTexture;
     Camera planner;

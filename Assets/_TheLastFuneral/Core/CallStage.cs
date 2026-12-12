@@ -191,7 +191,7 @@ public partial class Funeral {
             var target=c.patient;
             Vector3 dir=target-restless.transform.position;dir.y=0;
             var rotation=dir.sqrMagnitude>.002f?Quaternion.LookRotation(dir):restless.transform.rotation;
-            if(CanCatch(c))rotation=Quaternion.LookRotation(Vector3.back);
+            if(CanCatch(c))rotation=Quaternion.LookRotation(c.axis.sqrMagnitude>.2f?c.axis:Vector3.back);
             restless.transform.position=Vector3.Lerp(restless.transform.position,target,blend);
             restless.transform.rotation=Quaternion.Slerp(restless.transform.rotation,rotation,blend);
             Undertaking.Pose(restless,CanCatch(c)?(a.kind==2?"wave":"alert"):a.kind==7?"dance":"run",t);

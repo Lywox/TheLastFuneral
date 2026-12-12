@@ -5,7 +5,7 @@ public partial class Funeral {
     static readonly Color PaperIvory=new(.955f,.882f,.727f),Sepia=new(.275f,.203f,.137f),Wax=new(.48f,.122f,.106f),Print=new(.118f,.101f,.098f);
     static readonly string[] caseMark={"fare","ball","lens","music","watch","latch","hat","fiddle"};
     static readonly string[] pressure={"Quiet","Uneasy","Restless","Wild"};
-    static readonly string[] directionLine={"Level streets","Brake before each turn","Guard the lid early","Two extra notes","Cast the net twice","Keep turns wide"};
+    static readonly string[] directionLine={"Level streets","Brake before each turn","Guard the lid early","Two extra notes","Extra escape attempts","Keep turns wide"};
     void Stationery(float x,float y,float w,float h,float glow=0){
         if(Event.current.type!=EventType.Repaint)return;
         for(int n=5;n>0;n--)RectFill(x-n*2,y+7-n*1.35f,w+n*4,h+n*3,Fade(Color.black,.132f));
@@ -47,7 +47,7 @@ public partial class Funeral {
             RectFill(x+34,y+66,392,1,Fade(Sepia,.55f));
             Glyph(caseMark[a.kind],x+66,y+111,54,Wax);
             Text(x+112,y+77,320,48,Dispatch.Client[a.kind],29,Print,false,true);
-            Type(x+114,y+120,307,25,a.Address,17,Sepia);
+            Type(x+114,y+120,307,25,a.Address+"    ·    "+(a.Study?"Upstairs":"Ground floor")+"    ·    "+Mathf.RoundToInt(a.Miles)+" m",16,Sepia);
             string line=Dispatch.Request[a.kind];
             int split=line.LastIndexOf(' ',Mathf.Min(38,line.Length-1));
             Text(x+34,y+161,395,29,"“"+line.Substring(0,split),18,Print);

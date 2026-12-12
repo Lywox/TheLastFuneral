@@ -226,14 +226,7 @@ green=["3c6161","426c5a","48716a","365751"]
 for pos,name,tone,tiles in [(-30,"OFFICE","dfba87",russet),(-21,"MORGUE","bdbaaa",slate),
                             (21,"WORKSHOP","b0b999",green),(30,"TAVERN","ce946d",russet)]:
     workplace(pos,-22,name,tone,tiles)
-homes=iter(("WILLOW","HAZEL","PIPER","LARCH","MAPLE","IRIS","ROSE","FOX"))
-for s in (-1,1):
-    for x,z in ((41,-21),(41,17),(30,30),(21,32)):
-        tone,tiles=pick(["ddad78","ccb48d","c3aa9f","b49e8d"]),pick([russet,green,slate])
-        saved=rnd.getstate()
-        workplace(x*s,z,next(homes),tone,tiles)
-        rnd.setstate(saved)
-        for _ in range(3):pick(stone)
+exec(compile((here/"estates.py").read_text(encoding="utf8"),"estates.py","exec"))
 
 # Cemetery gates and paired mausoleums
 for s in (-1,1):
@@ -414,50 +407,80 @@ def pine(x,z,h):
     cone("43373b",x,-.23,z,.042*h,h*.73,.016*h,7)
     for k in range(4):
         cone(pick(["284947~","254e42~","24403f~","36604f~"]),x,h*(.255+.157*k),z,h*(.23-.033*k),h*.38,.028*h,7)
-    if abs(x)<48 and abs(z)<48:
+    if abs(x)<114 and abs(z)<82:
         blockers.append((x,h*.31,z,.067*h,.62*h,.067*h))
+# County roads and wooded boundaries.
+for s in (-1,1):
+    for d in (-1,1):
+        paving(75*s,10.5*d,66,5.32)
+        paving(61*s,31.25*d,5.26,46.54)
+        paving(78*s,52*d,39.6,5.11)
+        paving(90*s,36.83*d,39.8,3.45)
+        for a in (46,77,99):paving(a*s,d*14.08,3.35,6.03)
+        paving(s*92,d*56.72,3.31,5.17)
+        for a,b in ((57,14.61),(65.2,29),(79,48.23),(87,13.86),(65,56)):lantern(s*a,d*b)
+        for a in (40,68):
+            for k in range(2):
+                for j in range(7):
+                    q=s*(a+j*2.25);t=d*(58.48+k*8.57)
+                    cone("533a32",q,0,t,.24,2.48,.21)
+                    cone("45673d",q,1.95,t,1.83,2.67,.66)
+                    cone("678048",q,3.31,t,1.34,1.61,.23)
+                    blockers.append((q,1.16,t,.39,2.33,.39))
+        # Dry stone paddock and the turning mill tower.
+        mx=s*34;mz=d*65
+        cone("ac9577",mx,0,mz,3.14,10.9,2.14,12)
+        blockers.append((mx,5.4,mz,5.3,10.8,5.3))
+        cone("884236",mx,10.72,mz,2.71,4.07,.14,12)
+        for k in range(4):
+            r=.35+k*pi/2
+            block(wood,(mx+cos(r)*3.33,8+sin(r)*3.33,mz-d*3.18),(6.69,.19,.22),roll=r)
+            block("d2b688",(mx+cos(r)*4.38,8+sin(r)*4.38,mz-d*3.33),(4.24,1.02,.12),roll=r)
+            for j in range(6):
+                q=2.58+j*.67
+                block(wood,(mx+cos(r)*q,8+sin(r)*q,mz-d*3.41),(.097,1.16,.13),roll=r)
+        for k in range(5):
+            block(pick(stone),(s*(35+3*k),.46,d*72),(2.86,.93,.62))
+        finish("Orchards "+str(s)+" "+str(d))
+    paving(61*s,0,5.31,20.25)
+    paving(70*s,0,75,4.43)
+    paving(105*s,0,4.45,25.32)
+    paving(22*s,47.8,3.74,47.28)
+    paving(38*s,52,49,4.06)
+    paving(s*31,-49,56.28,3.81)
+    finish("Turnpike "+str(s))
+paving(0,52,28.75,4.05)
+finish("Mill lane")
 for side in (-1,1):
     for x in (-1,1):
-        for _ in range(24):
-            # Forest margins
-            pine(x*u(45.4,49),side*u(0,35),u(6.7,11.4))
-        for i in range(47):
-            dx,dz=(u(7,44),u(35.7,47.7)) if i%2 else (u(7,17),u(27.1,42.7))
-            if abs(dx-12)<3.25 or abs(dz-44.7)<1.4: continue
-            if side>0:pine(x*dx,dz,u(6.7,14.2))
-        for q in range(16):
-            dx=x*u(4,46)
-            dz=side*u(46.94,49.94)
-            cone("5b6672",dx,-.28,dz,u(.76,1.8),u(.68,2.5),.47,6)
-        for i in range(44):
-            dx=x*u(49.7,67)
-            dz=side*u(0,57)
-            if i%2:dx,dz=dz,dx
-            pine(dx,dz,u(7.1,18.64))
-        finish("Forest "+str(x)+" "+str(side))
-    # Rock escarpments beyond the walkable margin
+        for i in range(68):
+            dx,dz=(u(108.9,125),u(0,84)) if i%2 else (u(1,108),u(76.5,93))
+            pine(x*dx,side*dz,u(6.52,16.4))
+        for _ in range(27):
+            a,b=pick([(u(9,17),u(28,35)),(u(38,55),u(33,46)),(u(67,101),u(40,46)),(u(8,25),u(59,74))])
+            if side<0 and 32<b<46 and a<50 or abs(a-12)<2 or abs(a-22)<2.5 or abs(a-61)<3:continue
+            pine(x*a,side*b,u(5.21,10.87))
+        finish("Woods "+str(x)+" "+str(side))
     for k in range(2):
-        for j in range(28):
-            x=-54+j*4
-            z=side*u(53,54)
-            if k:x,z=z,x
-            cone(pick(["575c6d","586576","485664"]),x,-1,z,5.8,u(5.8,10),2.2,7)
-            x1,z1=x*1.57,z*1.57
-            h=u(19.73,42)
-            cone("495875",x1,-2,z1,u(12,24),h,.65,6)
-            cone("a9bbc8",x1,h*.79-2,z1,3.92,h*.21,.69,6)
-        blockers.append((0 if not k else 51*side,4.4,51*side if not k else 0,104 if not k else 2,11,2 if not k else 104))
-    finish("Mountain ridge "+str(side))
-for j in range(4):
-    for _ in range(1190):
-        x,z=u(-49,49),u(-37,49)
+        for j in range(38):
+            a=-130+j*7
+            x,z=(a,side*u(89,96)) if not k else (side*u(124,129),a)
+            cone(pick(["575c6d","586576","485664"]),x,-1,z,9.8,u(5.8,16),2.2,7)
+            h=u(23.73,54)
+            cone("495875",x*1.22,-2,z*1.22,u(13,29),h,.65,6)
+            cone("a9bbc8",x*1.22,h*.79-2,z*1.22,3.92,h*.21,.69,6)
+        blockers.append((0 if not k else 115*side,4.4,83*side if not k else 0,234 if not k else 2,11,2 if not k else 168))
+    finish("Highlands "+str(side))
+for j in range(6):
+    for _ in range(2150):
+        x,z=u(-112,112),u(-80,80)
         if abs(x)<16 and abs(z)<20:continue
-        if -37<z<-26 or (z>26 and abs(x)<4.6):continue
-        if abs(z)<1.81 or abs(abs(z)-10.5)<1.81 or abs(abs(x)-12)<1.6:continue
-        if min(abs(abs(x)-22),abs(abs(x)-39))<1.6:continue
+        if -52<z<-26 and abs(x)<55 or (z>26 and abs(x)<4.6):continue
+        if min(abs(z),abs(abs(z)-10.5),abs(abs(z)-52),abs(abs(z)-36.8))<2.95:continue
+        if min(abs(abs(x)-22),abs(abs(x)-39),abs(abs(x)-12),abs(abs(x)-61),abs(abs(x)-105))<2.9:continue
         if abs(z+22)<4.36 and (15<abs(x)<35 or abs(x)<1.9):continue
         if 11<z<20 and abs(abs(x)-30)<4:continue
-        if any(abs(abs(x)-a)<4.24 and abs(z-b)<4.08 for a,b in ((41,-21),(41,17),(30,30),(21,32))):continue
+        if any(abs(x-a)<7.5 and abs(z-b)<10.36 for a,b in plots_county):continue
         h=u(.15,.52)
         for k in (-1,0,1):
             dx=x+k*.081

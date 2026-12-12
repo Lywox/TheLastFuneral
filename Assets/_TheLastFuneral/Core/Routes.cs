@@ -46,7 +46,7 @@ public partial class Funeral
         var settings=NavMesh.GetSettingsByIndex(0);
         settings.agentRadius=.47f; settings.agentHeight=1.85f; settings.agentClimb=.32f;
         settings.overrideVoxelSize=true; settings.voxelSize=.12f;
-        walkData=NavMeshBuilder.BuildNavMeshData(settings,sources,new Bounds(Vector3.zero,new Vector3(100,18,100)),Vector3.zero,Quaternion.identity);
+        walkData=NavMeshBuilder.BuildNavMeshData(settings,sources,new Bounds(Vector3.zero,new Vector3(228,20,164)),Vector3.zero,Quaternion.identity);
         if(walkData)walkInstance=NavMesh.AddNavMeshData(walkData);
         for(int i=0;i<3;i++)paths[i]=new NavMeshPath();
         int destinations=0;

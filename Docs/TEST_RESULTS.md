@@ -1,3 +1,20 @@
+## Riverhill County · 0.14.0 · 13 December 2026
+
+Unity 6000.3.5f2 on one Windows PC. `ParishBuild.Check` and `ParishBuild.Build` passed with `-countyBuild`. The playable folder is Builds/County. Builds/CountyQA contains test-only entry points.
+
+| Check | Observed |
+|---|---|
+| Blender 4.5.17 and `Tools/World/verify.py` | 413,495 triangles, 864 exported blockers, 196 lamp positions. Checked the 16 names and coordinates against the host table, both door approaches, letter and keepsake paths, 8 stair runs, road clearances and Unity sidecars. Moved trees clear of the road and the east wall at Linden. |
+| Generator | 30,000 valid offers across 15,000 pairs, 6,703 distinct address, occupation, condition and plot combinations. |
+| Vehicle | Scripted throttle, steering, braking, reverse, chapel collision and reversing away. The driving model stopped in the destination bay on all 32 directed routes. |
+| Rendered solo | `-callsSolo -callsQuick` drove to Linden, climbed and descended the staircase by key input, rejected a reach through the floor, applied the early net penalty and completed the service and lobby return. [Map](Screenshots/CountyAtlas.jpg) · [Stairs](Screenshots/CountyStair.jpg) · [Driving](Screenshots/CountyBend.jpg) |
+| Local network simulation | One host and three clients with `-calls -four` on loopback. A guest drove both legs of the Barrow trip. Two handles, parking, church, burial, payment and all four lobby returns passed. |
+| Two nights | `-batchmode -nographics -callsSolo` completed six consecutive orders, delivered from rest on the sixth, checked against repeat payment and returned to the lobby. The required casts in order were 2, 3, 2, 4, 2, 3. |
+
+Automated runs use keyboard fixtures and assisted positioning for on-foot interactions. The solo clock runs faster. Physical LAN latency, human difficulty and performance on other GPUs remain unmeasured. An editor domain reload analyzer warning is separate from the player logs.
+
+Windows ZIP SHA-256 `37bd301279edd8cc63fbe2535f3540be04d15d88f70fadb803e521a997836411`.
+
 ## Driving · 0.13.0
 
 Windows tests on one PC with Unity 6000.3.5f2. The previous assisted path is now a navigation aid. `-driveBuild` writes Builds/Drive for ParishBuild.Build and Builds/WheelsQA for ParishBuild.Check.

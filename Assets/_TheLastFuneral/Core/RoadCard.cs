@@ -31,41 +31,86 @@ public partial class Funeral {
             help=c.InBay?"Park inside the gold ring":"Approach the gold ring";
         }
         if(Event.current.type!=EventType.Repaint)return;
-        // North-up map, scaled to include the driver even after a detour.
-        float x=width-282,y=26,w=247,h=174;
-        RectFill(x,y,w,h,Fade(Ink,.86f));Outline(x+4,y+4,w-8,h-8,Fade(Brass,.47f));
-        Type(x+17,y+10,164,26,name,17,Pulp);
-        Type(x+w-74,y+10,63,26,Mathf.CeilToInt(remaining)+" m",16,Chalk,true);
-        float lowX=Mathf.Min(0,Mathf.Min(c.Car.x,a.House.x)),highX=Mathf.Max(0,Mathf.Max(c.Car.x,a.House.x));
-        float lowZ=Mathf.Min(0,Mathf.Min(c.Car.z,a.Lane)),highZ=Mathf.Max(0,Mathf.Max(c.Car.z,a.Lane));
-        float size=Mathf.Min(193/Mathf.Max(1,highX-lowX),83/Mathf.Max(1,highZ-lowZ));
-        Vector2 Map(Vector3 p)=>new Vector2(x+w*.5f+(p.x-(lowX+highX)*.5f)*size,y+98-(p.z-(lowZ+highZ)*.5f)*size);
-        void Line(Vector3 p,Vector3 q,Color ink){
-            Vector2 b=Map(p),e=Map(q);
-            RectFill(Mathf.Min(b.x,e.x)-1.5f,Mathf.Min(b.y,e.y)-1.5f,Mathf.Abs(e.x-b.x)+3,Mathf.Abs(e.y-b.y)+3,ink);
-        }
-        float bend=a.Bend+Mathf.Abs(a.Lane);
-        Line(Vector3.zero,a.Road(a.Bend),Brass);
-        Line(a.Road(a.Bend),a.Road(bend),Brass);
-        Line(a.Road(bend),a.Road(a.Miles),Brass);
-        var destination=Map(goal);Glyph("diamond",destination.x,destination.y,23,Chalk);
-        var car=Map(c.Car);
-        // Work in HUD coordinates. A screen-space pivot drifts at non-unit UI scales.
-        var forward=new Vector2(c.Facing.x,-c.Facing.z);
-        var across=new Vector2(-forward.y,forward.x);
-        RectFill(car.x-6,car.y-6,12,12,Ink);
-        RectFill(car.x-4,car.y-4,8,8,Jade);
-        for(int k=0;k<=6;k++){
-            Vector2 tip=car+forward*(14-k);
-            for(int j=-k;j<=k;j++){
-                Vector2 pixel=tip+across*j;
-                RectFill(pixel.x-1,pixel.y-1,2,2,Jade);
-            }
-        }
+        CountyDial(c,mine,goal,name,false);
+        float x=width-140,y=291;
         var vector=lead-c.Car;
         var angle=Mathf.DeltaAngle(c.yaw,HearseDrive.Bearing(vector));
         var cue=c.InBay?"Park here":backwards?"Turn around":off>4?"Rejoin road":Mathf.Abs(angle)<17?"Ahead":angle>0?"Right":"Left";
-        Type(x+18,y+144,142,23,cue,14,Jade);
-        Type(x+w-89,y+144,77,23,(c.speed<-.05f?"R   ":c.speed>.05f?"D   ":"N   ")+Mathf.RoundToInt(speed*3.6f)+" km/h",14,Chalk,true);
+        Type(x-102,y-20,106,25,cue,14,Jade,true);
+        Type(x+4,y-20,94,25,(c.speed<-.05f?"R   ":c.speed>.05f?"D   ":"N   ")+Mathf.RoundToInt(speed*3.6f)+" km/h",14,Chalk,true);
     }
+    ParishChart routePrint,countyPrint;
+    void CountyDial(CallSheet c,int mine,Vector3 goal,string dest,bool full){
+        if(Event.current.type!=EventType.Repaint)return;
+        bool riding=c.Riding(mine);
+        var p=riding?c.Car:Local.transform.position;
+        var facing=riding?c.Facing:Local.transform.forward;
+        var a=c.offer;
+        var chart=routePrint??=new ParishChart();
+        chart.Prepare(a,false);
+        if(full || chart.Offset(p).magnitude>.39f || chart.Offset(goal).magnitude>.4f){
+            chart=countyPrint??=new ParishChart();chart.Prepare(a,true);
+        }
+        float size=full?574:riding?232:178;
+        float x=full?width*.5f:width-size*.5f-24,y=full?354:18+size*.5f;
+        if(full)RectFill(0,top,width,screenH,Fade(Ink,.94f));
+        Stamp(bloom,x-size*.61f,y-size*.59f,size*1.22f,size*1.22f,Ink);
+        Stamp(chart.Sheet,x-size*.5f,y-size*.5f,size,size,Color.white);
+        Vector2 Pin(Vector3 point)=>new Vector2(x,y)+Vector2.ClampMagnitude(chart.Offset(point),.391f)*size;
+        // Keep the needle tip and lettering sharp at scaled HUD resolutions.
+        float north=y-.453f*size;
+        Glyph("diamond",x,north,full?40:31,Wine);
+        Type(x-12,north-12,24,24,"N",full?18:13,Chalk,true);
+        if(full){
+            Text(x-180,8,360,45,"Riverhill County",30,Pulp,true,true);
+            Type(x-350,651,700,30,"Green roofs   /   Cottages           Red roofs   /   Two storeys           Gold   /   Objective",17,Chalk,true);
+            Type(x-260,680,520,24,"Release M to return",15,Brass,true);
+            // Offset labels on the outer pairs of houses, leaving the river clear.
+            for(int id=0;id<Dispatch.Homes.Length;id++){
+                var h=Dispatch.Homes[id];
+                var pos=Pin(h);
+                float nudge=Mathf.Abs(h.x)==99?Mathf.Sign(h.x)*9:Mathf.Abs(h.x)==77?-Mathf.Sign(h.x)*4:0;
+                Type(pos.x-43+nudge,pos.y+(h.z>0?-32:10),86,20,Dispatch.Street[id],14,Soot,true);
+            }
+            Type(x-15,y+245,30,28,"S",16,Brass,true);
+            Type(x-274,y-14,30,28,"W",16,Brass,true);
+            Type(x+244,y-14,30,28,"E",16,Brass,true);
+            var chapel=Pin(new Vector3(0,0,18));
+            Type(chapel.x-41,chapel.y-31,82,20,"Chapel",14,Soot,true);
+        }
+        if(!riding && Distance(c.Car,goal)>3){
+            var car=Pin(c.Car);
+            RectFill(car.x-5,car.y-4,10,8,Soot);RectFill(car.x-3,car.y-2,6,4,Pulp);
+        }
+        for(int i=0;i<4;i++){
+            if(i==mine || !Seat(i) || c.Riding(i))continue;
+            var ally=Pin(Seat(i).transform.position);
+            Glyph("diamond",ally.x,ally.y,13,Ink);Glyph("diamond",ally.x,ally.y,8,Jade);
+        }
+        var mark=Pin(goal);
+        Glyph("diamond",mark.x,mark.y,full?26:21,Soot);
+        Glyph("diamond",mark.x,mark.y,full?20:15,new Color(1,.74f,.14f));
+        Glyph("diamond",mark.x,mark.y,7,redPin);
+        var self=Pin(p);
+        var front=new Vector2(facing.x,-facing.z).normalized;
+        var side=new Vector2(-front.y,front.x);
+        for(int pass=0;pass<=1;pass++){
+            for(int j=-7+2*pass;j<=7-2*pass;j++){
+                var tip=self+front*(11-2.15f*Mathf.Abs(j)-3*pass)+side*j;
+                var inward=self+front*(-2-.57f*Mathf.Abs(j)+pass)+side*j;
+                int count=Mathf.CeilToInt((tip-inward).magnitude*.5f);
+                for(int k=0;k<=count;k++){
+                    Vector2 v=Vector2.Lerp(tip,inward,(float)k/Mathf.Max(1,count));
+                    RectFill(v.x-1.4f,v.y-1.4f,2.8f,2.8f,pass==0?Soot:Teal);
+                }
+            }
+        }
+        if(full)return;
+        float below=y+size*.5f;
+        if(riding){
+            Cut(x-108,below-7,216,56,Ink,false);
+            Type(x-108,below-5,216,27,dest+"   ·   "+Mathf.CeilToInt(Distance(p,goal))+" m",16,Pulp,true);
+        }else if(CanCollect(c))Type(x-113,below,226,26,"R    Family letter   +$30",15,Pulp,true);
+    }
+    static readonly Color redPin=new(.58f,.13f,.05f);
 }

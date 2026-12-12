@@ -1,6 +1,12 @@
 # The Last Funeral · Ev sifarişləri
 
-[Windows paketini aç](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.13.0-drive), ZIP arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını işə sal. **Create lobby → Start solo** tək oyun üçündür. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur, rolunu seçir və hamı **Ready** basır. Hamıda eyni 0.13.0 versiyası olmalıdır. Oyun interfeysi ingiliscədir.
+[Windows paketini aç](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.14.0-county), ZIP arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını işə sal. **Create lobby → Start solo** tək oyun üçündür. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur, rolunu seçir və hamı **Ready** basır. Hamıda eyni 0.14.0 versiyası olmalıdır. Oyun interfeysi ingiliscədir.
+
+## Xəritə və evlər
+
+**M** düyməsini basılı saxla. Şimal yuxarıdadır. Qırmızı xətt marşrutu, qızılı nişan hədəfi, firuzəyi ox isə baxış istiqamətini göstərir. Xəritədə yaşıl damlı evlər birmərtəbəli, qırmızı damlılar ikimərtəbəlidir. 16 evdən 8-də əşyanı tapmaq üçün yuxarı qalxmalısan. Pilləkən evin şərq tərəfindədir. Yuxarıda dəhlizdən keçib qərb tərəfdəki otağı axtar. Məktub həmişə aşağı mərtəbədədir.
+
+**Q** ilə əşyanı göstər, mərhumun ani hərəkətini izlə və dayanan kimi ona tərəf dönüb toru at. Atışı tez etsən, mərhum qaçacaq və ödənişdən pul çıxılacaq. Hər atışdan sonra yenidən Q istifadə et. Komandada biri əşyanı göstərib digəri tor atanda növbəti cəhdə daha tez hazır olursunuz.
 
 ## Sürüş
 
@@ -17,7 +23,7 @@
 |---|---|
 | Zənglər | Host Q və ya kliklə yumşaq təkər, kəmər üçün əlavə vaxt və ya uzunmüddətli yayındırma seçir. 1 və 2 ailələrin təklifləridir. Riskli iş daha çox ödəyir. |
 | Yol | Maşına yaxınlaşıb E bas. W irəli, S əyləc və geri, A və D sükan, Space əyləcdir. Ox düymələri də işləyir. Sağ yuxarıdakı xəritədə üçbucaq maşının qabağını göstərir. Qızılı dairənin içində dayan. |
-| Ev | İşarələnmiş əşyanı E ilə götür. Mərhuma yaxınlaş, Q ilə əşyanı göstər. Tutma anı gələndə ona baxıb sol klik və ya E bas. Çətin müştərilərə iki uğurlu atış lazımdır. İstəsən, evdən çıxmazdan əvvəl ailə məktubunu R ilə götür və əlavə 30 dollar qazan. |
+| Ev | İşarələnmiş əşyanı E ilə götür. Mərhuma yaxınlaş, Q ilə əşyanı göstər. Tutma anı gələndə ona baxıb sol klik və ya E bas. Sifarişə görə 2–4 uğurlu atış lazımdır. İstəsən, evdən çıxmazdan əvvəl ailə məktubunu R ilə götür və əlavə 30 dollar qazan. |
 | Xərək | F ilə tut və burax. Tək oynayanda arxa ucu təkər daşıyır. İkinci oyunçu F ilə digər ucu götürə bilər. Q yellənməni azaldır. Yükü maşının arxasına apar, E ilə yerləşdir. Göstərici yaşıl hissədə olanda E ilə iki kəməri bağla. |
 | Qayıdış | Döngədən əvvəl yavaşı. Dayanmış maşını marşruta tərəf çevirmək üçün R saxla. Qapaq silkələnəndə Q bas və ya Space ilə sürəti azalt. Mərhum qaçsa, yol kənarında yenidən tut və yüklə. |
 | Kilsə | Tabutu F ilə orqana apar, E ilə yerləşdir. Peşədən asılı olaraq 1, 2, 3 ilə melodiyanı çal, yaşıl sahədə ritmi tut, gizlənən rəqəmləri yadda saxla və ya foto üçün poza ver. Növbələşin və ya Q ilə körüyü işlədin. Q düyməsi gizli notları da açır. Səhv etsən, yalnız cari musiqi hissəsinə qayıdırsan. |

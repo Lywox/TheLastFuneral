@@ -9,9 +9,18 @@ public sealed class Churchyard : MonoBehaviour
     Texture2D pools;
     Material masonry, twilight;
     const int HeroLamps = 22;
-    const int PoolWidth = 256;
+    const int PoolWidth = 512;
     // Signed elevation of the walkable surface, in world metres.
     public static float FloorHeight(Vector3 point) {
+        if(Mathf.Abs(point.x)>35){
+            foreach(var a in Dispatch.Homes){
+                if(!Dispatch.Upstairs(a))continue;
+                float dx=point.x-a.x,dz=point.z-a.z;
+                if(Mathf.Abs(dx)>7 || Mathf.Abs(dz)>6)continue;
+                if(dx>3.78f && dz>=-4.12f && dz<=2.9f)return .07f+Mathf.Clamp01((dz+4.12f)/7.02f)*3.48f;
+                return point.y>=3.37f?3.55f:0;
+            }
+        }
         return Mathf.Abs(point.x)>=4 ? 0 : Mathf.Clamp((Mathf.Abs(point.z-37)-10)*.5f,-3.25f,0);
     }
 
@@ -91,17 +100,18 @@ public sealed class Churchyard : MonoBehaviour
         masonry.SetFloat("_LampCount",Mathf.Min(count,HeroLamps));
         masonry.SetVectorArray("_Lamps",lights);
 
-        Solid("Parish ground",new Vector3(0,-.5f,-5.25f),new Vector3(100,1,64.5f));
-        Solid("South bank",new Vector3(0,-.5f,-46.25f),new Vector3(100,1,7.5f));
+        Solid("Parish ground",new Vector3(0,-.5f,-5.25f),new Vector3(228,1,64.5f));
+        Solid("South bank",new Vector3(0,-.5f,-62.25f),new Vector3(228,1,39.5f));
         foreach(int x in new[]{-30,0,30})
             Solid("Footbridge",new Vector3(x,-.5f,-40),new Vector3(4.4f,1,5));
-        Solid("North bank",new Vector3(0,-.5f,48.5f),new Vector3(100,1,3));
+        Solid("North bank",new Vector3(0,-.5f,64.5f),new Vector3(228,1,35));
         Solid("Ossuary floor",new Vector3(0,-3.75f,37),new Vector3(8,1,7));
         Solid("Organ",new Vector3(-3.4f,1,19.52f),new Vector3(2.17f,2,.92f));
         Solid("Sanctuary wall",new Vector3(0,2.65f,20.24f),new Vector3(6.2f,5.3f,.48f));
         Solid("Sanctuary ceiling",new Vector3(0,5.58f,17.6f),new Vector3(13,.56f,5.6f));
         for(int side=-1;side<=1;side+=2) {
-            Solid("Orchard",new Vector3(side*27,-.5f,37),new Vector3(46,1,20));
+            Solid("Orchard",new Vector3(side*59,-.5f,37),new Vector3(110,1,20));
+            Solid("River meadow",new Vector3(side*82,-.5f,-40),new Vector3(64,1,5));
             // Invisible sloped collider follows the centreline of the carved stone treads.
             Quaternion slope=Quaternion.Euler(-side*Mathf.Atan(.5f)*Mathf.Rad2Deg,0,0);
             var stairs=Child("Crypt stair",new Vector3(0,-1.625f,37+side*6.75f)+slope*(Vector3.down*.2f));
@@ -114,6 +124,14 @@ public sealed class Churchyard : MonoBehaviour
             Solid("Stores",new Vector3(side*4,1,-15.6f),new Vector3(5.4f,2,1.65f));
         }
         Solid("Altar",new Vector3(0,.5f,19.5f),new Vector3(2,1,.9f));
+        foreach(var house in Dispatch.Homes){
+            if(!Dispatch.Upstairs(house))continue;
+            var slope=Quaternion.Euler(-Mathf.Atan2(3.48f,7.02f)*Mathf.Rad2Deg,0,0);
+            var run=Child("Study staircase",house+new Vector3(5.4f,1.81f,-.61f)+slope*(Vector3.down*.105f));
+            run.transform.localRotation=slope;
+            run.AddComponent<BoxCollider>().size=new Vector3(3.23f,.21f,7.86f);
+            Solid("Stair stringer",house+new Vector3(3.9f,1.62f,-.61f),new Vector3(.16f,3.25f,7));
+        }
         var obstacles = file.ReadInt32();
         for(int i=0;i<obstacles;i++)
             Solid("District collision", ReadVector(file), ReadVector(file));

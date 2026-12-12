@@ -1,3 +1,7 @@
+## Riverhill County · 0.14.0 · 13 December 2026
+
+Use `codex/house-calls`, protocol 14 and `-countyBuild` with `ParishBuild.Check` or `ParishBuild.Build`. Keep the sixteen addresses in Dispatch.cs and Tools/World/estates.py in sync. Odd indices have a second floor. Blender generates the treads, landing and floor opening. Churchyard provides the matching walkable slope. The survey in ParishChart.cs uses the offer’s waypoints. Hold M for the full county. The host validates line of sight, aim, the pause and each additional cast. [Controls](../OYNA.md) · [Verification](../TEST_RESULTS.md)
+
 ## Driving · 0.13.0 · 13 December 2026
 
 Use `codex/house-calls`, protocol 13. The host now integrates steering, braking, reverse and collisions in 20 ms steps. The route is optional guidance. Stop inside the destination ring. Build with `-driveBuild` and `ParishBuild.Build` or `ParishBuild.Check`. [Controls](../OYNA.md) · [Verification](../TEST_RESULTS.md)

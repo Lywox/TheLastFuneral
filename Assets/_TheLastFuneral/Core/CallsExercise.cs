@@ -42,22 +42,22 @@ public partial class Funeral {
         for(int j=0;j<55;j++)HearseDrive.Integrate(ref c,-1,0,false,.02f);
         if(c.Car.z>stopZ-.5f)throw new Exception("Reverse from wall");
         Debug.Log("QA STEER BRAKE REVERSE COLLISION PASS");
-        for(int h=0;h<8;h++){
-            c=new CallSheet{offer=new Dispatch.Offer{home=h},step=Duty.Out,yaw=h<4?270:90};
+        for(int h=0;h<Dispatch.Homes.Length;h++){
+            c=new CallSheet{offer=new Dispatch.Offer{home=h},step=Duty.Out,yaw=Dispatch.Homes[h].x<0?270:90};
             foreach(var leg in new[]{Duty.Out,Duty.Back}){
                 c.step=leg;
                 if(leg==Duty.Back && !HearseDrive.Straighten(ref c))throw new Exception("Turnaround "+h);
-                for(int j=0;j<600 && (!c.InBay || c.speed>.1f);j++){
+                for(int j=0;j<1050 && (!c.InBay || c.speed>.1f);j++){
                     Pilot(c,out int gas,out int steer,out bool brakeNow);
                     for(int n=0;n<3;n++)HearseDrive.Integrate(ref c,gas,steer,brakeNow,.02f);
                 }
                 if(!c.InBay || c.speed>.1f)throw new Exception($"Route {h} {leg} stalled at {c.Car} yaw {c.yaw}");
             }
         }
-        Debug.Log("QA ALL 16 LEGS PASS");
+        Debug.Log("QA ALL 32 LEGS PASS");
     }
     IEnumerator RoadTrial(int seat,int crew,Duty section){
-        yield return ExpectPact(()=>Run.step==section,"boarding "+section,70);
+        yield return ExpectPact(()=>Run.step==section,"boarding "+section,105);
         yield return Visit(ExitPoint(Run.Car,Vector3.Cross(Vector3.up,Run.Facing),Run.Facing,seat%2==0?-1:1,seat)-Vector3.up*1.1f);
         yield return Tap(Key.E,.36f);
         yield return ExpectPact(()=>Run.Riding(seat),"board "+seat);
@@ -69,7 +69,7 @@ public partial class Funeral {
             Keys(Key.R);yield return ExpectPact(()=>Run.realign!=old,"turn around",5);Keys();
             yield return new WaitForSeconds(.18f);
         }
-        float deadline=Time.time+43,nextInfo=0;
+        float deadline=Time.time+75,nextInfo=0;
         bool shot=false,corner=false;
         while(Run.step==section && Time.time<deadline){
             if(Run.driver==seat){
@@ -143,23 +143,61 @@ public partial class Funeral {
                 if(Run.step!=Duty.Find)throw new Exception("No arrival");
                 yield return Visit(Run.offer.House+Vector3.back*2.47f);
                 yield return Proof("Inside");
+                if(call==1 && !Application.isBatchMode){Keys(Key.M);yield return Proof("Atlas");Keys();}
                 yield return Visit(LetterAt(Run)+Vector3.back*.39f);
                 yield return Tap(Key.R,.23f);
                 if(Run.heirloom!=1)throw new Exception("Missing letter");
-                yield return Visit(Souvenir(Run)+Vector3.back*.39f);
+                if(Run.offer.Study){
+                    var floor=Souvenir(Run)-Vector3.up*3.55f;
+                    if(Within(floor, Souvenir(Run)))throw new Exception("Reach through ceiling");
+                    yield return Visit(StairFoot(Run));
+                    yield return Proof("Stair");
+                    yield return Walk(StairTop(Run),.48f,true);
+                    if(Local.transform.position.y<4)throw new Exception("Blocked stair "+Local.transform.position);
+                    yield return Walk(Run.offer.House+new Vector3(0,3.55f,4.12f),.5f,true);
+                    yield return Walk(Run.offer.House+Vector3.up*3.55f,.5f,true);
+                    yield return Walk(Run.offer.House+new Vector3(-4.23f,3.55f,0),.56f,true);
+                    if(!Within(Local.transform.position,Souvenir(Run)))throw new Exception("Study path "+Local.transform.position);
+                    Debug.Log("QA STAIR AND STUDY PASS");
+                    yield return Proof("Study");
+                }else yield return Visit(Souvenir(Run)+Vector3.back*.39f);
                 yield return Tap(Key.E,.25f);
                 if(Run.step!=Duty.Catch)throw new Exception("No keepsake");
+                if(Run.offer.Study){
+                    yield return Walk(Run.offer.House+Vector3.up*3.55f,.48f,true);
+                    yield return Walk(Run.offer.House+new Vector3(0,3.55f,4.12f),.43f,true);
+                    yield return Walk(StairTop(Run),.48f,true);
+                    yield return Walk(StairFoot(Run),.48f,true);
+                    if(Local.transform.position.y>1.55f || Distance(Local.transform.position,StairFoot(Run))>.65f)
+                        throw new Exception("Stair descent "+Local.transform.position);
+                    Debug.Log("QA STAIR DESCENT PASS");
+                }
                 yield return Visit(Run.offer.House+Vector3.back*2.44f);
                 yield return Proof("Lure");
                 if(call==1 && !Application.isBatchMode){Keys(Key.Tab);yield return Proof("Ledger");Keys();}
-                yield return Tap(Key.Q,.27f);
-                yield return ExpectPact(()=>CanCatch(Run),"lure");
-                for(int i=0;i<6 && Run.step==Duty.Catch;i++){
-                    yield return Visit(Run.patient+Vector3.back*.36f);
-                    if(Run.lure<=0){yield return ExpectPact(()=>Run.guard<=0,"recharge");yield return Tap(Key.Q,.26f);}
-                    yield return ExpectPact(()=>CanCatch(Run),"catch window");
-                    yield return Tap(Key.E,.23f);
+                if(call==1){
+                    // Cast within arm's reach before offering the lure.
+                    var motor=Local.GetComponent<CharacterController>();
+                    motor.enabled=false;Local.transform.position=Run.patient+Vector3.up*1.1f;motor.enabled=true;
+                    int damage=Run.damage;
+                    RequestCall(OrderKey.Use);
+                    yield return new WaitForSeconds(.2f);
+                    if(Run.damage!=damage+6 || Run.work!=0 || Run.guard<=0)throw new Exception("Early cast accepted");
+                    Debug.Log("QA EARLY CAST PENALTY PASS");
                 }
+                int needed=NetCount(Run);
+                for(int i=0;i<needed && Run.step==Duty.Catch;i++){
+                    yield return ExpectPact(()=>Run.guard<=0 && Run.hold<=0,"recharge");
+                    yield return Visit(Run.offer.House+Vector3.back*.12f);
+                    yield return Tap(Key.Q,.17f);
+                    if(CanCatch(Run))throw new Exception("No windup");
+                    yield return ExpectPact(()=>CanCatch(Run),"catch window");
+                    yield return Visit(Run.patient+Vector3.back*.43f);
+                    yield return Tap(Key.E,.25f);
+                    if(i+1<needed && (Run.step!=Duty.Catch || Run.work!=i+1 || Run.guard<=0 || CanCatch(Run)))
+                        throw new Exception("Cast count or cooldown "+Run.work);
+                }
+                Debug.Log("QA NET PASSES "+needed);
                 if(Run.step!=Duty.Lift)throw new Exception("No catch");
                 yield return Visit(Run.cot+Vector3.back*2.94f);
                 yield return Proof("Bed");
@@ -171,7 +209,7 @@ public partial class Funeral {
                 }
             }
             if(seat==1){
-                yield return ExpectPact(()=>Run.step==Duty.Lift && Run.lead==0,"porter",40);
+                yield return ExpectPact(()=>Run.step==Duty.Lift && Run.lead==0,"porter",62);
                 yield return Visit(Run.cot+Vector3.forward*.86f);
                 yield return Tap(Key.F,.62f);yield return Tap(Key.F,.29f);
                 yield return Visit(Run.Car+Vector3.right*2);

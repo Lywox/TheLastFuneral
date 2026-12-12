@@ -28,20 +28,37 @@ public partial class Funeral {
         float swing=Mathf.Sin(phase);
         int job=c.offer.kind;
         float x=job switch{0=>0,1=>1.15f*Mathf.Sin(phase*2),3=>1.27f*swing,5=>Mathf.Sign(swing),7=>Mathf.Cos(2*phase),_=>.82f*swing};
-        float z=job switch{0=>2.67f*Mathf.Sign(swing),1=>1.18f*Mathf.Cos(phase),2=>2.14f*Mathf.Sign(Mathf.Sin(phase*.45f)),4=>Mathf.Round(swing*2),6=>2.23f*Mathf.Sign(swing),_=>2.18f*Mathf.Cos(phase)};
+        float z=job switch{0=>4.15f*Mathf.Sign(swing),1=>1.18f*Mathf.Cos(phase),2=>3.67f*Mathf.Sign(Mathf.Sin(phase*.45f)),4=>Mathf.Round(swing*2),6=>2.23f*Mathf.Sign(swing),_=>3.8f*Mathf.Cos(phase)};
         return (c.spill==0?c.offer.House:c.Car)+new Vector3(x,0,z)*(c.spill==0?1:.46f);
     }
     void RestlessClient(ref CallSheet c,float dt){
         c.lure=Mathf.Max(0,c.lure-dt);
-        var mark=Wander(c);
-        if(c.lure>0 && c.hold<=0){
-            float dive=c.offer.kind==1?4:c.offer.kind==5?2.25f:c.offer.kind==7 && !CanCatch(c)?3:0;
-            var origin=c.spill>0?c.Car:c.offer.House;
-            var dest=c.patient+c.axis*dive*dt;
-            dest.x=Mathf.Clamp(dest.x,origin.x-1.31f,origin.x+1.31f);
-            dest.z=Mathf.Clamp(dest.z,origin.z-2.3f,origin.z+2.3f);
-            c.patient=dest;
-        }else c.patient=Vector3.MoveTowards(c.patient,mark,dt*(c.hold>0?7:2.25f+.38f*c.offer.risk));
+        var origin=c.spill>0?c.Car:c.offer.House;
+        Vector3 target=Wander(c);
+        float speed=3.13f+.33f*c.offer.risk+.28f*c.work;
+        Vector3 closest=origin;float dist=10;
+        for(int i=0;i<4;i++){
+            var person=Seat(i);if(!person)continue;
+            var pos=person.transform.position;
+            float d=Distance(pos,c.patient);
+            if(d<dist && Clear(pos,c.patient)){closest=pos;closest.y=0;dist=d;}
+        }
+        if(c.hold>0 || c.lure<=0 && dist<2.85f){
+            // Break away to the far end of the gallery between casts.
+            float end=(closest.z>origin.z?-1:1);
+            target=origin+new Vector3(Mathf.Sign(origin.x-closest.x)*1.35f,0,end*4.8f)*(c.spill>0?.34f:1);
+            speed+=1.46f;
+        }else if(c.lure>0){
+            if(CanCatch(c))return;
+            float dart=c.offer.kind switch{1=>4.65f,2=>.2f,5=>-2.6f,7=>3.62f,_=>1.9f};
+            target=c.patient+c.axis*dart;
+            speed=Mathf.Abs(dart);
+        }else if(c.offer.kind==4 && (int)(c.clock*2)%2==0)speed*=.23f;
+        float reach=c.spill>0?1.42f:4.72f;
+        target.x=Mathf.Clamp(target.x,origin.x-1.34f,origin.x+1.34f);
+        target.z=Mathf.Clamp(target.z,origin.z-reach,origin.z+reach);
+        Vector3 next=Vector3.MoveTowards(c.patient,target,dt*speed);
+        if(Clear(c.patient,next))c.patient=next;
     }
     void WheelCot(ref CallSheet c,float dt){
         if(c.mate>=0 && !Seat(c.mate))c.mate=-1;

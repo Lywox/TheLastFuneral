@@ -12,12 +12,16 @@ public static class HearseDrive {
     }
     public static float Bearing(Vector3 v)=>Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg;
     public static float Along(Dispatch.Offer a,Vector3 car){
-        float x=car.x*Mathf.Sign(a.House.x),z=car.z*Mathf.Sign(a.Lane);
-        float u=Mathf.Clamp(x,0,a.Bend);
-        float v=a.Bend+Mathf.Clamp(z,0,Mathf.Abs(a.Lane));
-        float w=Mathf.Clamp(x+Mathf.Abs(a.Lane),a.Bend+Mathf.Abs(a.Lane),a.Miles);
-        if((a.Road(v)-car).sqrMagnitude<(a.Road(u)-car).sqrMagnitude)u=v;
-        return (a.Road(w)-car).sqrMagnitude<(a.Road(u)-car).sqrMagnitude?w:u;
+        float best=float.MaxValue,at=0;
+        for(int i=0;i<a.Corners;i++){
+            float m=a.Station(i);
+            var start=a.Road(m);
+            var delta=a.Road(a.Station(i+1))-start;
+            float u=Mathf.Clamp01(Vector3.Dot(car-start,delta)/delta.sqrMagnitude);
+            float err=(start+u*delta-car).sqrMagnitude;
+            if(err<best){best=err;at=m+delta.magnitude*u;}
+        }
+        return at;
     }
     public static Vector3 Ahead(CallSheet c,float look){
         var a=c.offer;float at=Along(a,c.Car);
@@ -25,7 +29,7 @@ public static class HearseDrive {
     }
     public static bool Open(Vector3 point,float yaw){
         // Do not take the hearse over the footbridges or into the crypt.
-        if(Mathf.Abs(point.x)>47 || point.z< -34 || point.z>45 || Mathf.Abs(point.x)<6.75f && point.z>24.2f)return false;
+        if(Mathf.Abs(point.x)>111 || Mathf.Abs(point.z)>79 || (Mathf.Abs(point.x)<52.8f && Mathf.Abs(point.z+40)<5.5f) || (Mathf.Abs(point.x)<6.75f && point.z>24.2f && point.z<49.9f))return false;
         int n=Physics.OverlapBoxNonAlloc(point+Vector3.up*1.19f,new Vector3(.993f,.92f,2.51f),
             nearby,Quaternion.Euler(0,yaw,0),~0,QueryTriggerInteraction.Ignore);
         for(int i=0;i<n;i++)if(nearby[i].GetComponentInParent<Churchyard>())return false;
