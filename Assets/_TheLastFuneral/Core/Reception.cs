@@ -83,8 +83,7 @@ public partial class Funeral
         GUI.matrix=Matrix4x4.TRS(new Vector3(0,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
         if((Intro || Finale) && !paused){StoryText();return;}
         if(S.phase==Shift.Active && Local && !paused){
-            if(mapOpen)VillageMap();else {Hud();if(picker==0)Danger(Slot(Local));}
-            if(S.Odd && !mapOpen)ShowPrint();
+            YardHud();VoiceLabel();
             ChatBox();DrawPicker();return;
         }
         if(connecting && IsSpawned && Local && Slot(Local)>=0 && S.phase==Shift.Waiting){LobbyPanel();return;}
@@ -95,11 +94,12 @@ public partial class Funeral
             RectFill(0,top,width,screenH,Fade(Ink,.69f));
             float x=width/2-522;
             Logo(x+20,105,360);
-            Text(x+15,277,380,48,IsServer && net.ConnectedClients.Count==1?"Shift paused":"The clock is still ticking",31,Chalk,true,true);
-            Text(x+15,326,380,30,IsServer && net.ConnectedClients.Count==1?"Your shift clock is paused.":"Your crew is still on duty.",16,Dim,true);
-            if(KeyButton(new Rect(x+46,394,314,55),"Resume shift",true,"back"))Pause(false);
+            Text(x+15,277,380,48,"Company yard",31,Chalk,true,true);
+
+            if(KeyButton(new Rect(x+46,394,314,55),"Resume",true,"back"))Pause(false);
+            if(IsServer && Button(x+46,335,314,"Return crew to lobby")){Pause(false);ReturnToLobby();return;}
             if(Button(x+46,465,314,policies?"Field guide":"Settings"))policies=!policies;
-            if(Bare(x+136,541,151,"Leave shift","back","back"))confirmLeave=true;
+            if(Bare(x+136,541,151,"Leave session","back","back"))confirmLeave=true;
             if(policies)OptionsPanel();else GuidePanel();
         }else Results();
         GUI.enabled=true;
@@ -146,9 +146,9 @@ public partial class Funeral
             Cut(right,558,355,105,Fade(Ink,.92f),false);
             RectFill(right+4,566,3,90,Poppy);
             Glyph("candle",right+40,606,37,Pulp);
-            Type(right+78,568,265,20,"TONIGHT’S JOB",13,Brass);
-            Text(right+76,587,267,39,"Odd Jobs",32,Chalk,false,true);
-            Text(right+78,628,275,24,"Seven jobs. One ridiculous night.",15,Chalk);
+            Type(right+78,568,265,20,"RIVERHILL & CO.",13,Brass);
+            Text(right+76,587,267,39,"Company yard",31,Chalk,false,true);
+            Text(right+78,628,275,24,"Meet your crew. Explore the village.",15,Chalk);
         }
         if(guide)GuidePanel();
         if(policies)OptionsPanel();

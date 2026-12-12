@@ -14,9 +14,8 @@ public partial class Funeral
     int lookAt=-1,inspect=-1,oldReady=-1;
     float enterAt;
     bool starting;
-    static readonly string[] duties={"Shields the ritual","Speeds up every carrier","Prepares a plot at once","Reveals and stuns runaways"};
+    static readonly string[] duties={"Book","Lantern","Shovel","Net"};
     static readonly string[] badge={"book","candle","spade","net"};
-    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell","Steal the lights. Escape the Collector.","7 chapters   ·   Photos, poses & football"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
         lamp.transform.SetParent(root,false);lamp.transform.localPosition=pos;
@@ -93,11 +92,16 @@ public partial class Funeral
             float glow=offset[i];
             float rotation=180+(i-1.5f)*11+Mathf.Sin(t*.58f+i*3)*3;
             tr.localRotation=Quaternion.Euler(0,rotation-glow*7,0);
-            tr.localPosition=new Vector3((i-1.5f)*1.75f,0,-.12f*glow+(here?0:.08f));
+            var target=new Vector3((i-1.5f)*1.75f,0,-.14f*glow+(here?0:.16f));
+            if(Time.unscaledTime-enterAt<.12f)tr.localPosition=target;
+            else tr.localPosition=Vector3.Lerp(tr.localPosition,target,1-Mathf.Exp(-10*Time.unscaledDeltaTime));
+            float travel=Mathf.Min(1,Mathf.Abs(target.x-tr.localPosition.x));
+            tr.localPosition+=Vector3.up*(travel*.016f);
+            tr.localRotation*=Quaternion.Euler(0,0,(target.x<tr.localPosition.x?5:-5)*travel);
             int act=Act(i);
             float clock=(float)net.ServerTime.Time;
             float age=Mathf.Max(0,(float)(net.ServerTime.Time-beat[i]));
-            string move=act>0?stageActs[act]:t<litUntil[i]?"wave":hover>0 && !wardrobe?"laugh":"idle";
+            string move=travel>.18f?"walk":act>0?stageActs[act]:t<litUntil[i]?"wave":hover>0 && !wardrobe?"laugh":"idle";
             if(act==3){
                 float drop=Mathf.SmoothStep(0,1,age/.45f)*Mathf.SmoothStep(0,1,(3.2f-age)/.54f);
                 tr.localPosition+=Vector3.up*(.33f*drop)+Vector3.forward*(drop*.6f);
@@ -110,13 +114,14 @@ public partial class Funeral
             Undertaking.Pose(model.gameObject,move,act>0?age:clock*.82f+i*1.17f);
             stageTools[role].SetActive(move=="idle");
             if(move=="idle")StageGrip(model,stageTools[role].transform,role,clock+i);
-            spots[i].intensity=(here?3.5f:1.45f)+glow*1.8f+.082f*Mathf.Sin(t*3+i);
+            spots[i].intensity=(here?3.9f:.35f)+glow*1.8f+.082f*Mathf.Sin(t*3+i);
         }
         oldReady=readyMask.Value;
     }
     static void StageGrip(Transform actor,Transform prop,int role,float t){
         // Pose against the actual hand sockets after sampling the idle clip.
-        float breathe=.009f*Mathf.Sin(t*1.8f);
+        float check=Mathf.Pow(Mathf.Max(0,Mathf.Sin(.86f*t+role)),5);
+        float breathe=.009f*Mathf.Sin(t*1.8f)+check*.069f;
         var hand=Undertaking.Grip(actor.gameObject);
         if(role==0){
             var cover=actor.TransformPoint(new Vector3(0,1.125f+breathe,.292f));
@@ -129,10 +134,10 @@ public partial class Funeral
             HangLantern(prop,hand,actor.rotation,t);
         }else{
             bool digging=role==2;
-            var grip=digging?new Vector3(.29f,.855f,.32f):new Vector3(.395f,.89f+breathe,.21f);
+            var grip=digging?new Vector3(.29f,.855f+breathe,.32f):new Vector3(.395f,.89f+breathe,.21f);
             Undertaking.Reach(actor.gameObject,true,actor.TransformPoint(grip));
             prop.SetPositionAndRotation(hand.position-actor.up*.044f,
-                actor.rotation*Quaternion.Euler(0,digging?7:26,digging?-8:-6));
+                actor.rotation*Quaternion.Euler(0,digging?7+check*25:26-check*31,digging?-8+check*15:-6-check*16));
         }
     }
     static void HangLantern(Transform prop,Transform hand,Quaternion rot,float t){
@@ -143,11 +148,6 @@ public partial class Funeral
         if(portrait)portrait.targetTexture=null;
         if(lineup){lineup.Release();Destroy(lineup);}
         if(stageRoot)Destroy(stageRoot);
-    }
-    void SwitchMode(int delta){
-        if(!IsServer || departure.Value!=0)return;
-        difficulty.Value=(difficulty.Value+modes.Length+delta)%modes.Length;
-        readyMask.Value=requests.Value=0;
     }
     void InviteSheet(){
         float x=width/2-248;
@@ -218,15 +218,16 @@ public partial class Funeral
         float a=left;
         Cut(a+40,22,114,23,Poppy,false);
         Type(a+40,22,114,23,"CREW   /   "+count+" OF 4",13,Color.white,true);
-        Text(a+39,46,323,43,modes[difficulty.Value],38,Chalk,false,true);
+        Text(a+39,46,323,43,"Riverhill & Co.",34,Chalk,false,true);
         Type(a+403,12,474,28,"CHOOSE YOUR ROLE",15,Pulp,true);
         if(Bare(a+560,33,160,"Y    Emotes","smile"))SelectPanel(Emotes);
         Divider(a+484,74,312,Rule);
+        if(Bare(a+767,34,143,voiceAllowed?"Voice on":"Voice off","speaker","paper"))SetVoice(!voiceAllowed);
         if(Bare(a+918,34,135,"Wardrobe","coat","paper")){
             if(Ready(mine))Say("Cancel ready to change your coat.");
             else {wardrobe=true;inspect=look;}
         }
-        if(KeyButton(new Rect(a+1057,29,182,48),IsServer?"Invite friends":"Host address",false,"paper","people"))invite=true;
+        if(KeyButton(new Rect(a+1057,29,182,46),IsServer?"Invite friends":"Host address",false,"paper","people"))invite=true;
         lookAt=-1;
         for(int i=0;i<4;i++){
             float cx=a+640+(i-1.5f)*308;
@@ -238,7 +239,7 @@ public partial class Funeral
             if(region.Contains(Event.current.mousePosition))lookAt=i;
             Color c=ok?Teal:self?Brass:here?Chalk:new Color(.87f,.85f,.8f);
             string employee=here?Worker(i)+(self?"  ·  You":i==0?"  ·  Host":""):"Open seat";
-            if(!here)Stamp(bloom,cx-186,83,372,502,Fade(Ink,.19f*(1-focus)));
+            if(!here)Stamp(bloom,cx-186,83,372,502,Fade(Ink,.52f*(1-focus)));
             Stamp(bloom,cx-155,58,310,109,Fade(Ink,.91f));
             Cut(cx-103,87,206,30,ok?Jade:self?Pulp:Fade(Ink,.88f));
             Type(cx-99,88,198,30,employee,16,ok || self?Soot:Chalk,true);
@@ -265,27 +266,15 @@ public partial class Funeral
         RectFill(0,625,width,1,Rule);
         if(Bare(a+36,654,113,"Leave","back","back"))confirmLeave=true;
         RectFill(a+164,645,1,59,Rule);
-        int mode=difficulty.Value;
-        bool canChange=IsServer && departure.Value==0;
-        Cut(a+184,637,373,68,Slate,false);
-        Type(a+232,636,278,35,modes[mode].ToUpperInvariant()+"    /    "+limits[mode]/60+" MIN",18,Chalk,true);
-        Text(a+198,670,346,26,shiftPitch[mode],15,Dim,true);
-        if(canChange){
-            for(int sign=-1;sign<=1;sign+=2){
-                float cx=a+371+sign*155;
-                var r=new Rect(cx-23,633,46,42);
-                float over=Focused(r);
-                Glyph(sign<0?"back":"next",cx,654,22+4*over,Color.Lerp(Brass,Chalk,over));
-                if(Press(r,"paper"))SwitchMode(sign);
-            }
-        }
+        Type(a+188,642,367,31,"COMPANY YARD",18,Pulp,true);
+        Text(a+188,670,367,28,"Free exploration    /    No assignments",15,Dim,true);
         RectFill(a+571,645,1,59,Rule);
         string status=count==1?"Waiting for friends":ready+" of "+count+" ready";
         if(departure.Value>0)status="Starting in "+Mathf.Max(1,Mathf.CeilToInt((float)(departure.Value-net.ServerTime.Time)))+"…";
         if(noteUntil>Time.time)status=note;
         Text(a+588,644,364,54,status,status.Length>28?15:20,departure.Value>0?Teal:Chalk,true);
         bool solo=IsServer && count==1;
-        string start=solo?(mode>=Shift.LongMode?"Play solo":"Practise alone"):Ready(mine)?"Cancel ready":"Ready";
+        string start=solo?"Explore solo":Ready(mine)?"Cancel ready":"Ready";
         if(KeyButton(new Rect(a+970,642,268,56),start,!Ready(mine),solo?"depart":"",Ready(mine)?"close":"check")){
             if(solo){if(net.ConnectedClients.Count==1)Begin();}
             else ReadyRpc(!Ready(mine));

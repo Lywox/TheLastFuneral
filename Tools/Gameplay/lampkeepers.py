@@ -179,3 +179,37 @@ def watch():
     for j in range(12):
         ang=j*pi/6
         tile((x+.036*sin(ang),y+.036*cos(ang),z+.006),.003,.007,.003,44,-ang)
+
+def night_shift(role):
+    # The wick shines through the windows of a dark enamel half-mask.
+    # Give each employee a different optical instrument and a different expression.
+    y=1.652
+    r=[.037,.033,.047,.039][role]
+    z=[.139,.155,.17,.143][role]
+    for s in (-1,1):
+        x=s*(r+.009)
+        h=y+(.009*s if role==3 else 0)
+        p=(x,h,z)
+        orb(p,(r*1.19,r*1.13,.022),25,n=14)
+        loop((x,h,z+.015),r,.006,57 if role!=3 else 56,n=12)
+        if role==2 or role==1 and s==1:
+            loop((x,h,z+.022),r*.83,.004,59,n=10)
+            wire([(x-r*.7,h,z+.024),(x-r*.18,h+r*.59,z+.025)],.0035,60)
+        if role!=3 or s<0:
+            orb((x+.004,h,z+.023),(.008,.016 if role!=2 else .011,.005),63 if role==1 else 61,n=8)
+        else:
+            pipe((x-.015,h-.004,z+.022),(x+.015,h+.006,z+.022),.004,61)
+        brow=[-.009,.012,0,.017][role]*s
+        pipe((x-r*.84,h+r-brow,z+.02),(x+r*.84,h+r+brow,z+.02),.009,44,.006)
+    pipe((-.016,y+.005,z+.018),(.016,y+.005,z+.018),.005,56)
+    if role==1:
+        strand((.066,1.626,z+.014),(.13,1.545,.014),.049,57,11,.003)
+    if role==2:
+        # Plume of battered copper tubing on the cap.
+        pipe((0,1.80,.116),(0,1.80,.189),.042,44,.049)
+        pipe((0,1.80,.184),(0,1.80,.199),.038,57)
+        orb((0,1.80,.198),(.032,.032,.012),61)
+    if role==3:
+        feather((.124,1.819,-.031),(.303,2.027,-.182),.046,21,23)
+    if role==0:
+        gem(0,1.773,.159,.027)

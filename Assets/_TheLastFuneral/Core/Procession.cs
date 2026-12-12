@@ -127,8 +127,8 @@ public partial class Funeral
             Shader.SetGlobalFloat("_ParishMist",weather);
         }
         bool working=S.phase==Shift.Active && !Intro;
-        ShowField(working,t);PactView(t,working);ShowHunt(working,t);ShowJobs(working,t);
-        shipment.SetActive(working && S.Job==0 && FieldAt(S.errand)<0);
+        ShowField(false,t);
+        shipment.SetActive(false);
         shipment.transform.position=stops[S.errand]+Vector3.up*(1.1f+.06f*Mathf.Sin(t*2.7f));
         shipment.transform.rotation=Quaternion.Euler(0,60*t,0);
         shipment.transform.localScale=Vector3.one*2;
@@ -173,17 +173,17 @@ public partial class Funeral
             var done=S.Has(i,Shift.Buried);
             lids[i].SetActive(!done);
             halos[i].SetActive(S.Has(i,Shift.Blessed) && !S.Has(i,Shift.Loose));
-            graves[i].SetActive(!done); filled[i].SetActive(done);
+            graves[i].SetActive(false); filled[i].SetActive(false);
             var v=S.Get(i);
             float dirt=v.fill>0?v.fill*.01f:1-v.dig*.01f;
-            mounds[i].SetActive(!done && dirt>0);
+            mounds[i].SetActive(false);
             mounds[i].transform.localScale=new Vector3(1,dirt,1);
             float lift=v.fill>0?1.21f*(1-Mathf.SmoothStep(0,1,(float)(net.ServerTime.Time-v.lowered)/.85f)):0;
             lids[i].transform.localPosition=Vector3.up*(lift-.33f);
             bool free=S.Has(i,Shift.Loose);
             WarnRunner(i,working && free && v.shouting>0,t);
             bool lowering=Time.time-lowerAt[i]<.33f && !free && !lost;
-            bool open=free || lowering || (!S.Has(i,Shift.Sealed|Shift.Sleeping) && S.phase==Shift.Active);
+            bool open=false;
             if(hinge[i]) hinge[i].localRotation=Quaternion.Slerp(hinge[i].localRotation,
                 Quaternion.Euler(0,0,open?-102:0),Time.deltaTime*9);
             bool riding=riderIndex==i && !free && !done && !lost;

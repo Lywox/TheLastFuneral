@@ -1,3 +1,7 @@
+# Şirkətin həyəti · Dizayn sınağı
+
+Bu qolda aktiv missiya yoxdur. Lobbi yarat, rolu seç, **Explore solo** bas və ya komandada hamının **Ready** basmasını gözlə. **T** kameranı, **I** alətləri, **Y** jestləri açır. Ev sahibi **Esc** ilə bütün komandanı lobbiyə qaytara bilər. Səsli söhbəti yalnız etibarlı yerli şəbəkədə özün aktivləşdir. Danışmaq üçün **P** düyməsini saxla. Aşağıdakı missiyalar əvvəlki versiyalara aiddir.
+
 # Odd Jobs · Yeddi fəsillik növbə
 
 **Create lobby → Odd Jobs → Play solo** ilə başla. Dostlarınla oynayanda eyni yerli şəbəkədə hamıda 0.10.0 olmalıdır. Hər kəs rolunu seçib **Ready** basır. Vaxt həddi 22 dəqiqədir. Hər işi bitirən kimi növbəti açılır. **Tab** bütün fəsilləri, **M** xəritəni göstərir.

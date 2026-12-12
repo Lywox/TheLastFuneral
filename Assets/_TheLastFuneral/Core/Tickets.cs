@@ -55,7 +55,7 @@ public partial class Funeral {
     void Punched(Rect r,string label,string icon,bool main,float f,bool down){
         float w=r.width,h=r.height;
         float x=r.x,y=r.y+(down?2.6f:-2*f);
-        bool big=h>=48 && w>170;
+        bool big=h>=48 && w>205;
         bool stub=w>234 && h>=46 && main;
         float column=icon==null?0:big?55:40;
         Color field=main?Color.Lerp(Poppy,Pulp,f):Color.Lerp(Slate,Pulp,f);
@@ -63,6 +63,8 @@ public partial class Funeral {
         if(!GUI.enabled)field=Fade(field,.53f);
         Cut(x,r.y+4,w,h,main?Wine:Fade(Color.black,.6f));
         Cut(x,y,w,h,field);
+        if(!main)RectFill(x+4,y+6,2,h-12,Color.Lerp(Brass,Wine,f));
+        if(icon!=null && w>=180)RectFill(x+column,y+8,1,h-16,Fade(letters,.2f));
         Stamp(darkTop,x+7,y+1,w-14,h*.72f,Fade(Chalk,.096f));
         RectFill(x+9,y+1,w-18,1,Fade(Chalk,main?.44f:.18f));
         if(icon!=null)Glyph(icon,x+column*.59f,y+h/2,big?24:18,letters);
@@ -71,7 +73,7 @@ public partial class Funeral {
             for(int i=0;i<7;i++)RectFill(x+w-rw,y+5+i*(h-10)/7,1.25f,3,Fade(letters,.64f));
             Glyph("next",x+w-25+f*5,y+h*.5f,19,letters);
         }
-        Type(x+column+2,y+1,w-column-4-rw,h,big?label.ToUpperInvariant():label,big?21:16,letters,true);
+        Type(x+column+2,y+1,w-column-4-rw,h,big?label.ToUpperInvariant():label,big?(label.Length>15?17:20):label.Length>12 && w<210?14:16,letters,true);
     }
     void Sheet(float x,float y,float w,float h){
         Cut(x+1,y+7,w,h,Fade(Color.black,.55f),false);

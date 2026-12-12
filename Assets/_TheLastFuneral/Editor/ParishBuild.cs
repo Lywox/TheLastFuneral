@@ -96,7 +96,7 @@ public static class ParishBuild
         RuleTest();
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{ScenePath}, target=BuildTarget.StandaloneWindows64,
-            locationPathName="Builds/"+(Environment.GetCommandLineArgs().Contains("-oddBuild")?(qa?"JobsQA":"Jobs"):Environment.GetCommandLineArgs().Contains("-heistBuild")?(qa?"HeistQA":"Heist"):Environment.GetCommandLineArgs().Contains("-pactBuild")?(qa?"PactQA":"Pact"):qa?(Environment.GetCommandLineArgs().Contains("-nightBuild")?"NightQA":"QA"):Environment.GetCommandLineArgs().Contains("-nightBuild")?"Night":Environment.GetCommandLineArgs().Contains("-relayBuild")?"Relay":"Windows")+"/TheLastFuneral.exe",
+            locationPathName="Builds/"+(Environment.GetCommandLineArgs().Contains("-crewBuild")?(qa?"CrewQA":"Crew"):Environment.GetCommandLineArgs().Contains("-oddBuild")?(qa?"JobsQA":"Jobs"):Environment.GetCommandLineArgs().Contains("-heistBuild")?(qa?"HeistQA":"Heist"):Environment.GetCommandLineArgs().Contains("-pactBuild")?(qa?"PactQA":"Pact"):qa?(Environment.GetCommandLineArgs().Contains("-nightBuild")?"NightQA":"QA"):Environment.GetCommandLineArgs().Contains("-nightBuild")?"Night":Environment.GetCommandLineArgs().Contains("-relayBuild")?"Relay":"Windows")+"/TheLastFuneral.exe",
             extraScriptingDefines=qa?new[]{"PARISH_QA"}:Array.Empty<string>(),
             options=BuildOptions.CompressWithLz4 });
         Debug.Log($"PARISH BUILD {result.summary.result} {result.summary.totalSize} bytes");

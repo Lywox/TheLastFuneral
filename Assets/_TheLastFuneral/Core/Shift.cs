@@ -5,6 +5,8 @@ using Unity.Netcode;
 public partial struct Shift : INetworkSerializeByMemcpy
 {
     public const int Blessed=1, Sealed=2, Dug=4, Loose=8, Buried=16;
+    public const int YardMode=9;
+    public bool Yard=>level==YardMode;
     public const int Waiting=0, Active=1, Won=2, Expired=3, Exposed=4;
     public struct Client {
         public int carrier, helper, stun, stability, warning, seen, dig, plot, kind, fill;
@@ -123,7 +125,7 @@ public partial struct Shift : INetworkSerializeByMemcpy
         escapes++;
     }
     public string Tick() {
-        if(phase!=Active) return null;
+        if(Yard || phase!=Active) return null;
         if(Heist)HeistTick();
         if(chorus>0)chorus--;
         if(--remaining<=0) { phase=Expired; return "lose"; }

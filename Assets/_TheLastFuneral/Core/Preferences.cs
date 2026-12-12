@@ -126,36 +126,15 @@ public partial class Funeral
     void GuidePanel(){
         float x=width-508;
         Panel(x,42,470,636);
-        Text(x+23,60,350,44,"Your first night",30,Chalk,false,true);
+        Text(x+23,60,350,44,"Company guide",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
-        bool heist=S.Heist || !IsSpawned;
-        string[] headings=heist?new[]{"Round up the dead","Steal the lights","Lose the Collector","Bring a friend back","Bury the three","Steal his heart"}:new[]{"Find the missing clients","Bring them home","Read the signs","Lay them to rest","The Long Night","The pact"};
-        string[] hints=heist?new[]{
-            $"Aim and click to catch. {Interact} at the matching coffin.\nRight click to pass to a friend or throw into the box.",
-            $"Press {Interact} at a light, then {Interact} at its coffin. M shows\nthe route. Right click passes the light. {CarryKey} sets it down.",
-            "Q gives a burst of speed. R rings a decoy at your feet.\nBreak sight at corners. Move before his grab lands.",
-            $"If caught, your light drops. A friend can press {Interact}\nto free you. Alone, recover after five seconds.",
-            $"Lift with {CarryKey}. Carry to the right letter and hold {Interact}\nto dig, lower and fill. H activates your role skill.",
-            $"Get the heart inside the chapel. Take it to South\nbridge with {Interact}. The optional seal pays $120 on escape."
-        }:new[]{
-            "Aim and click to cast. Q stuns a runaway. L tracks.\nRight click or H uses your role skill. Hold Tab for wishes.",
-            $"Match the letter on the coffin. Press {Interact} to place.\nRight click to pass. Lock with {Interact}. Lift or help with {CarryKey}.",
-            $"Stage the coffin with {Interact}. The reader uses V to call\na sign. A free friend can press V to answer once.",
-            $"Take the blessed coffin to its matching plot. Hold {Interact}\nto dig, lower and cover. R distracts the guests.",
-            "M marks echoes and flames. Repeat echoes with 1–4.\nDeliver flames, tune three towers and ring the chapel bell.",
-            $"Q while carrying offers a shortcut. Light with {Interact}.\nMissed it? A friend can use {Interact} on the stowaway."
-        };
-        if(S.Odd || !IsSpawned){
-            headings=new[]{"Odd Jobs   /   7 chapters","Last portraits","The theft","Wake rehearsal","Burial and Pumpkin Cup","The escape"};
-            hints=new[]{
-                $"Click to catch a skeleton. {Interact} returns it to its box.\nHold Tab for all jobs. M shows their locations.",
-                "Face a spirit from 2–9 m. Click in the mint window.\nAsk a friend to pose by the ghost for an extra $10.",
-                $"Use {Interact} to take a light and restore its coffin. Q dashes.\nR lures. Right click to pass. Free a friend with {Interact}.",
-                "Go to the ring in the courtyard. Copy your cue.\nIn a crew, two players pose within six beats.",
-                $"Lift with {CarryKey}. Hold {Interact} at the grave. Then aim and click\nto kick. Right click passes. R resets a still ball.",
-                $"Carry the heart to South bridge. {Interact} to leave.\nSteal the optional seal for a faster chase and $120."
-            };
-        }
+        string[] headings={"Your crew","Explore","Equipment","Gestures","Chat","Nearby voice"};
+        string[] hints={"Choose one of four roles. Everyone selects Ready.",
+            "WASD moves. Shift runs. T changes the camera.",
+            "I opens the equipment tray. Use 1–4 or the wheel. L toggles your lamp.",
+            "Y opens gestures. Z waves, X dances and C plays dead.",
+            "Enter opens text chat. V marks a place for your friends.",
+            "Enable voice in the lobby. Hold P in the yard. Trusted LAN only."};
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);
             Text(x+23,144+j*82,426,52,hints[j],15,Chalk);

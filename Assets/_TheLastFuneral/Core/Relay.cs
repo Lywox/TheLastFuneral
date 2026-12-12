@@ -85,7 +85,7 @@ public partial class Funeral
     }
     [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
     void RelayRpc(int requested,int target,RpcParams rpc=default){
-        if(S.phase!=Shift.Active || Intro || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
+        if(S.Yard || S.phase!=Shift.Active || Intro || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
         var actor=client.PlayerObject;
         int seat=Slot(actor);
         if(seat<0 || seat>3 || Time.time<nextAction[seat] || Act(seat)!=0)return;

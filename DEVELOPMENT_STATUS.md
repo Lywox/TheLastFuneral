@@ -1,3 +1,7 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
 # Odd Jobs · 0.10.0 · December 2026
 
 Use **codex/odd-jobs**, Unity 6000.3.5f2, protocol 10 on all players. The 22-minute default alternates the four Soul Heist objectives with three different assignments. Pick Soul Heist from the arrows for the old route. See the [playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.10.0-jobs), [controls](Docs/OYNA.md) and [tests](Docs/TEST_RESULTS.md). Earlier notes follow.

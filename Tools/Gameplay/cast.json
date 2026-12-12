@@ -2,26 +2,26 @@
   "Priest": {
     "height": 1.99,
     "bones": 15,
-    "vertices": 28062,
-    "triangles": 17180
+    "vertices": 29674,
+    "triangles": 18340
   },
   "Undertaker": {
     "height": 1.96,
     "bones": 15,
-    "vertices": 23791,
-    "triangles": 16638
+    "vertices": 26214,
+    "triangles": 18490
   },
   "Gravedigger": {
     "height": 1.69,
     "bones": 15,
-    "vertices": 20551,
-    "triangles": 14664
+    "vertices": 22865,
+    "triangles": 16352
   },
   "Hunter": {
     "height": 1.88,
     "bones": 15,
-    "vertices": 22316,
-    "triangles": 13140
+    "vertices": 23920,
+    "triangles": 14258
   },
   "Bones": {
     "height": 1.7,

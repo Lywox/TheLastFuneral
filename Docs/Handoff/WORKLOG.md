@@ -1,3 +1,7 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
 # 13 December 2026 · Odd Jobs 0.10.0 · dc5a79d
 
 - WO-J1 added chapter gates, repeat protection, reset, fees and tips. Editor scenarios passed across 36 layouts.

@@ -9,6 +9,8 @@ public partial class Funeral
 {
     partial void SmokeStart() {
         string[] args=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
+            InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
         if(Array.IndexOf(args,"-walkJobs")>=0){StartCoroutine(WalkingTrial());return;}
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
@@ -32,7 +34,7 @@ public partial class Funeral
         }
     }
     IEnumerator Tour(){
-        pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        pad=InputSystem.AddDevice<Keyboard>();
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         yield return null;
         Connect(true);
@@ -78,7 +80,7 @@ public partial class Funeral
         Application.Quit();
     }
     IEnumerator Photos() {
-        pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        pad=InputSystem.AddDevice<Keyboard>();
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         yield return new WaitForSeconds(2);
         ScreenCapture.CaptureScreenshot("TownMenu.png");
@@ -220,9 +222,11 @@ public partial class Funeral
         yield return new WaitForSeconds(seat==0?2:1);Application.Quit();
     }
     IEnumerator Exercise(bool host) {
-        pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        pad=InputSystem.AddDevice<Keyboard>();
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         string[] args=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(args,"-heistSolo")>=0 || Array.IndexOf(args,"-heist")>=0 || Array.IndexOf(args,"-walkJobs")>=0)
+            InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
         int crew=Array.IndexOf(args,"-four")>=0?4:Array.IndexOf(args,"-three")>=0?3:2;
         yield return null;
         if(host && Array.IndexOf(args,"-film")>=0)yield return new WaitForSeconds(2);
@@ -262,7 +266,7 @@ public partial class Funeral
         Debug.Log("QA SWAP PASS");
         // Swap back so the host reads the ritual book in the movement test.
         yield return new WaitForSeconds(.7f);
-        if(host)JobRpc(0);
+        if(host){JobRpc(0);NightShot("FirstCrew");}
         if(seat==1){
             yield return new WaitUntil(()=>Request(0)==1);
             JobRpc(1);
@@ -280,6 +284,7 @@ public partial class Funeral
         }
         if(!host)ReadyRpc(true);
         else{
+            if(Ready(0))ReadyRpc(false);
             yield return new WaitUntil(()=>readyMask.Value==(1<<crew)-2);
             yield return new WaitForSeconds(1);
             if(departure.Value!=0 || S.phase!=Shift.Waiting)throw new Exception("Early departure");
@@ -295,6 +300,17 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>S.phase==Shift.Active);
         Debug.Log("QA ALL READY START "+crew);
+        if(Array.IndexOf(args,"-yard")>=0){
+            yield return new WaitForSeconds(1.2f);
+            if(!S.Yard || S.Job!=0 || S.Heist || S.remaining!=0 || Intro || S.cases!=0 || S.suspicion!=0)throw new Exception("Unexpected mission");
+            if(host)NightShot("Yard");
+            UseRpc(9);UseRpc(0);yield return new WaitForSeconds(host?3.2f:.7f);
+            if(S.captures!=0 || S.cases!=0 || S.Job!=0 || S.phase!=Shift.Active)throw new Exception("Quest input");
+            if(host)ReturnToLobby();
+            yield return ExpectPact(()=>LobbyOpen,"return to lobby");
+            Debug.Log("QA YARD PASS no quests / no clock / return seat="+seat);
+            yield return new WaitForSeconds(host?1:.35f);Application.Quit();yield break;
+        }
         if(Array.IndexOf(args,"-lobbyOnly")>=0){
             yield return new WaitForSeconds(host?2:1);
             Application.Quit();yield break;

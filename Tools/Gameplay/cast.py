@@ -504,7 +504,7 @@ def dress(role,guest=-1):
         strand((-.183,1.334,.194),(.183,1.334,.194),.157,9,15,.009)
         medallion((0,1.154,.219),.034)
     head=joint("Head",(0,1.487,0),torso)
-    if guest<0:lantern(role)
+    if guest<0:lantern(role);night_shift(role)
     else:
         contour([(0,1.43,-.021,.074,.068),(0,1.56,-.029,.139,.134),
                  (0,1.653,-.017,.136,.143),(0,1.712,-.011,.113,.105)],0)

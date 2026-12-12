@@ -1,3 +1,7 @@
+# Company yard · 13 December 2026
+
+Unity 6000.3.5f2 Windows QA player passed the [yard fixture](Handoff/08_COMPANY_YARD.md) with a visible host and one guest, followed in the test matrix by four headless peers on one PC. All six seat logs confirmed no jobs, no running clock, ignored quest commands and a return to the lobby. An earlier visible four-process return stalled. The first headless test sampled guest state too late. The rerun separates active-state checks from the host transition. No human, physical LAN or microphone sign-off. [Yard](Screenshots/CompanyYard.jpg) · [Lobby](Screenshots/CompanyLobby.jpg)
+
 # Odd Jobs 0.10.0 · December 13, 2026
 
 Source dc5a79d. Windows x64, Unity 6000.3.5f2. [QA markers](JobsChecks.md) · [Player experience report in Azerbaijani](OYUNCU_TESTI.md) · [Design and acceptance](Handoff/06_ODD_JOBS.md).

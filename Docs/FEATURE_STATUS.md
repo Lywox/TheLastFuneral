@@ -1,3 +1,7 @@
+# Company yard · active branch
+
+[No active quests](Handoff/08_COMPANY_YARD.md). Earlier chapters below are historical. The new mission design awaits the owner’s choice.
+
 # Odd Jobs · 0.10.0
 
 Seven linked chapters with temporary, in-memory portrait previews, a four-step mimic routine, and a three-goal game using host-controlled ball movement. The photo preview stays on the photographer's PC. Teammates receive the result. The ball is confined to a marked courtyard with a moving goalkeeper. Shift pay includes the three commissions and tips. All previous modes are still in the lobby. See [controls](OYNA.md) and [tests](TEST_RESULTS.md).

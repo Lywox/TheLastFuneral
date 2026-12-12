@@ -1,3 +1,7 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
 # Odd Jobs · current brief
 
 Clone codex/odd-jobs. Read [work orders](06_ODD_JOBS.md), [the player guide](../OYNA.md), [tests](../TEST_RESULTS.md) and [next steps](../../NEXT_SESSION.md). All PCs need protocol 10. Older briefs describe previous builds.

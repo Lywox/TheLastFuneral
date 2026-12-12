@@ -1,3 +1,7 @@
+## Company yard review
+
+Retested · Visible two-process and headless four-process returns passed using the revised timing. The manual four-person check remains open. See [the QA scenario](Handoff/08_COMPANY_YARD.md).
+
 # 0.8 playtest
 
 An early design used the global one-second tick for a fresh sprint. It could charge the first second immediately. The host now starts an independent timer and the solo check exercises pause. The first payroll probe also treated the total as the pact's price. The new ledger and test distinguish a $30 pact from a simultaneous $20 wish. An intentional disconnect initially reloaded the automated guest via the normal menu path. Only the QA exit now suppresses a reload.

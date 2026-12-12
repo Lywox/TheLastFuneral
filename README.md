@@ -4,6 +4,18 @@
 
 A first-person co-op comedy set in a moonlit village. Host a shift on Windows, bring up to three friends on your LAN and bring the restless dead home. You can also play solo.
 
+## Company yard · design review
+
+This branch has no playable jobs, chapters, quest timers or payouts. Choose a role in **Create lobby**, then select **Explore solo** or wait for everyone to select **Ready**. Move around Riverhill, switch tools with I, use Y for emotes and press T to change the camera. The host can bring the group back to the lobby via Esc. All PCs must use the same build (protocol 11). Nearby voice is opt-in in the lobby. Hold P to transmit on a trusted LAN. No microphone recording is saved.
+
+Open `Assets/_TheLastFuneral/Parish.unity` with Unity 6000.3.5f2. Use **Funeral → Build Windows** for a local player. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md)
+
+[Proposed first house call, in Azerbaijani](Docs/SIFARIS_IDEYASI.md) · [Yard checks](Docs/TEST_RESULTS.md)
+
+## Historical releases
+
+The instructions, downloads, videos and mission descriptions below apply to previous versions. They are preserved for reference.
+
 ## Odd Jobs · 0.10.0
 
 [Download the Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.10.0-jobs/TheLastFuneral-Jobs-Win64.zip) · [Gameplay audit](GAMEPLAY_AUDIT.md) · [Verification](Docs/TEST_RESULTS.md)

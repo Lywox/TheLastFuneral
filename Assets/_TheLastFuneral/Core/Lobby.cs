@@ -36,7 +36,7 @@ public partial class Funeral
             var actor=Seat(i);
             ulong id=actor?actor.OwnerClientId:Empty;
             if(id==occupants[i])continue;
-            occupants[i]=id;
+            occupants[i]=id; listeners.Value&=~(1<<i);
             NameAt(i).Value=default;
             colours.Value&=~(3<<(i*2));
             // A new group should explicitly confirm the start again.
@@ -103,7 +103,7 @@ public partial class Funeral
         else if(net.ServerTime.Time>=departure.Value)Begin();
     }
     void ReturnToLobby(){
-        if(!IsServer || S.phase==Shift.Active)return;
+        if(!IsServer || S.phase==Shift.Active && !S.Yard)return;
         readyMask.Value=requests.Value=0;
         departure.Value=0;
         state.Value=new Shift{round=S.round};

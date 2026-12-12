@@ -1,3 +1,7 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
 ## Odd Jobs field test
 
 - [ ] Compare solo, 2 and 4 people playing without positioning assists. Time each chapter and record confused downtime.

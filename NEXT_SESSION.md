@@ -1,3 +1,7 @@
+## Company yard · 13 December 2026
+
+Current branch `codex/night-crew`. All playable assignments were removed pending a new four-person company concept. [Current handoff](Docs/Handoff/08_COMPANY_YARD.md). The rest of this page documents earlier versions.
+
 # Continue The Last Funeral
 
 Start with [the player review](Docs/OYUNCU_TESTI.md), [the playtest plan](Docs/Handoff/06_ODD_JOBS.md) and [the test log](Docs/TEST_RESULTS.md). Open the public branch in a fresh checkout. Unity 6000.3.5f2 is the version used for this release.

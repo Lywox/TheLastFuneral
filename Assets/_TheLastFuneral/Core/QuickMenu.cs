@@ -9,8 +9,8 @@ public partial class Funeral
     static readonly string[] moves={"Wave","Dance","Play dead","Laugh"};
     static readonly string[] moveKeys={"Z","X","C","4"};
     static readonly string[] faces={"wave","music","coffin","smile"};
-    static readonly string[] moveInfo={"Mark your position for the crew","Dance together near B to distract guests","Lie still and fool the runaways","Share a laugh with the crew"};
-    static readonly string[] gearInfo={"R keeps guests distracted for 14 seconds","Reveal tracks and distant runaways","Prepare and cover plots with fewer strokes","Extend your catch range to 4.2 m or more"};
+    static readonly string[] moveInfo={"Mark your position for the crew","Dance with the crew","Fall to the ground","Share a laugh with the crew"};
+    static readonly string[] gearInfo={"A leather-bound service book","Light the path","A long-handled spade","A handwoven net"};
     bool HandsFull=>Local && (Held(Local.OwnerClientId)>=0 || S.Carry(Slot(Local))>=0 || S.Flame(Slot(Local))>=0);
     void SelectPanel(int value){
         picker=value;pickerAt=Time.unscaledTime;
