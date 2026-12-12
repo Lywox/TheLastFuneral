@@ -1,0 +1,21 @@
+# Continue The Last Funeral
+
+Open the public branch in a fresh checkout. Unity 6000.3.5f2 is the version used for this release.
+
+```powershell
+git clone --branch codex/riverhill-complete-overhaul https://github.com/Lywox/TheLastFuneral.git
+Set-Location TheLastFuneral
+```
+
+Open Assets/_TheLastFuneral/Parish.unity in Unity after package restore. The world is populated during Play. To produce a fresh shipping player, use Funeral → Build Windows. Use a GitHub account with repository write permission or a fork for new commits. Accounts and machine-specific settings are never part of the repository.
+
+## Prompt for the next working session
+
+Continue from this branch. Read AGENTS.md, README.md, Docs/FEATURE_STATUS.md, Docs/TEST_RESULTS.md and Docs/BUG_TRACKER.md. Preserve the functioning 0.4.0 loop, role selector and Blender sources. Verify incoming changes before editing. Start by testing paired carries through the crypt and the chapel, disconnects at a staged ritual and rematches on physically separate LAN PCs if available. Check each role’s grip, hat and foot contact at different FOVs. Confirm settings and coat purchases after relaunch. Extend testing to full Expedition, Chaos and Nightmare wins and losses, player collisions and a long memory profile. Improve guest avoidance and accessory-specific skeleton silhouettes, add visible rain and performance settings as justified by the measurements. Keep voice and Internet play separate until service ownership and deployment settings are supplied. Publish only validated changes and document remaining issues.
+
+## Authoring
+
+- Tools/World/Midnight.blend and belfry.py with village.py contain architecture and districts.
+- Tools/Gameplay/Cast.blend, cast.py and motion.py contain the cast and animation library.
+- Assets/_TheLastFuneral/Core contains the authoritative shift, crew, settings, wardrobe, camera, HUD and QA harness.
+- Tools/Media contains the music and effects generators and film cut script. Raw capture frames and diagnostic logs stay local.

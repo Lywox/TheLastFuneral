@@ -1,4 +1,8 @@
-# Continue here • 2026-12-12
+# Riverhill 0.4.0 · 12 December 2026
+
+Continue on **codex/riverhill-complete-overhaul**. Game commit **3fb42b5** includes the new village, Blender cast, music, modes, settings and multiplayer updates. See [handover](NEXT_SESSION.md), [test results](Docs/TEST_RESULTS.md), [feature status](Docs/FEATURE_STATUS.md) and [open issues](Docs/BUG_TRACKER.md). Use [Windows 0.4.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.4.0-riverhill) for testing. The older instructions below are retained as history.
+
+## Historical handover for earlier playtests
 
 Clone https://github.com/Lywox/TheLastFuneral.git and use **codex/latest-playtest** for Riverhill. All five module PRs have merged. The host machine's login, caches, local MCP secret and playtest logs are intentionally excluded. The public repository is readable without a login. Changes require write access to Lywox/TheLastFuneral or a fork.
 
