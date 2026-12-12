@@ -1,110 +1,110 @@
 {
   "Priest": {
-    "height": 1.86,
+    "height": 2.12,
     "bones": 15,
-    "vertices": 10772,
-    "triangles": 9320
+    "vertices": 28112,
+    "triangles": 15682
   },
   "Undertaker": {
-    "height": 1.9,
+    "height": 2.07,
     "bones": 15,
-    "vertices": 9412,
-    "triangles": 8744
+    "vertices": 23485,
+    "triangles": 15400
   },
   "Gravedigger": {
-    "height": 1.61,
+    "height": 1.9,
     "bones": 15,
-    "vertices": 9963,
-    "triangles": 9180
+    "vertices": 17601,
+    "triangles": 10972
   },
   "Hunter": {
-    "height": 1.72,
+    "height": 1.97,
     "bones": 15,
-    "vertices": 11505,
-    "triangles": 9840
+    "vertices": 24124,
+    "triangles": 13102
   },
   "Bones": {
     "height": 1.7,
     "bones": 16,
-    "vertices": 11772,
-    "triangles": 9184
+    "vertices": 18166,
+    "triangles": 12428
   },
   "Runner": {
     "height": 1.51,
     "bones": 16,
-    "vertices": 11171,
-    "triangles": 8792
+    "vertices": 15236,
+    "triangles": 10970
   },
   "Guest0": {
-    "height": 1.633,
+    "height": 1.746,
     "bones": 15,
-    "vertices": 9982,
-    "triangles": 10104
+    "vertices": 21746,
+    "triangles": 13812
   },
   "Guest1": {
-    "height": 1.686,
+    "height": 1.782,
     "bones": 15,
-    "vertices": 9560,
-    "triangles": 8928
+    "vertices": 17920,
+    "triangles": 11432
   },
   "Guest2": {
-    "height": 1.739,
+    "height": 1.818,
     "bones": 15,
-    "vertices": 9031,
-    "triangles": 8752
+    "vertices": 18744,
+    "triangles": 11588
   },
   "Guest3": {
-    "height": 1.792,
+    "height": 1.854,
     "bones": 15,
-    "vertices": 10931,
-    "triangles": 10584
+    "vertices": 21498,
+    "triangles": 14126
   },
   "Guest4": {
-    "height": 1.58,
+    "height": 1.71,
     "bones": 15,
-    "vertices": 8894,
-    "triangles": 8612
+    "vertices": 19769,
+    "triangles": 13238
   },
   "Guest5": {
-    "height": 1.633,
+    "height": 1.746,
     "bones": 15,
-    "vertices": 9275,
-    "triangles": 9276
+    "vertices": 20177,
+    "triangles": 12522
   },
   "Guest6": {
-    "height": 1.686,
+    "height": 1.782,
     "bones": 15,
-    "vertices": 9159,
-    "triangles": 9016
+    "vertices": 16528,
+    "triangles": 10198
   },
   "Guest7": {
-    "height": 1.739,
+    "height": 1.818,
     "bones": 15,
-    "vertices": 10487,
-    "triangles": 10012
+    "vertices": 23132,
+    "triangles": 13984
   },
   "Arms0": {
     "height": 0,
     "bones": 5,
-    "vertices": 2310,
-    "triangles": 2168
+    "vertices": 3254,
+    "triangles": 1936
   },
   "Arms1": {
     "height": 0,
     "bones": 5,
-    "vertices": 2310,
-    "triangles": 2168
+    "vertices": 3254,
+    "triangles": 1936
   },
   "Arms2": {
     "height": 0,
     "bones": 5,
-    "vertices": 2310,
-    "triangles": 2168
+    "vertices": 3254,
+    "triangles": 1936
   },
   "Arms3": {
     "height": 0,
     "bones": 5,
-    "vertices": 2310,
-    "triangles": 2168
+    "vertices": 3254,
+    "triangles": 1936
   }
 }

@@ -2,7 +2,18 @@
 
 ![Cast model review](Cast.png)
 
-This Blender Cycles preview shows the new four roles, two skeletons, and eight guest designs. Cast.blend contains those armatures, 32 animation actions, plus four hidden first-person glove and sleeve rigs. In Blender select the dancer armature, open the Action Editor and choose a named action to preview it. The body and skeleton rigs share joint names. Character and tool production uses only original local geometry and materials.
+The Cycles review shows four masked undertakers, two skeletons and eight mourners. The mitre, beak, miner's lamp and owl feathers form distinct silhouettes. Inlaid gems, veil threads, pleats and chains are modeled geometry. The two skeletons each have a hinged jaw. No third-party meshes or textures are required.
+
+| Character | Height in metres | Coat swatch | Waistcoat swatch |
+| --- | ---: | ---: | ---: |
+| Priest | 2.12 | 24 | 1 |
+| Undertaker | 2.07 | 48 | 50 |
+| Gravedigger | 1.90 | 29 | 45 |
+| Hunter | 1.97 | 35 | 33 |
+
+Heights include the headdress. Guests stand 1.71–1.854 m tall. The dancer is 1.70 m tall, the runner 1.51 m. The longest coat panels follow the pelvis or torso. The rig uses no cloth simulation and boots can pass through long hems in wide strides.
+
+Cast.blend contains those armatures, 32 animation actions, plus four hidden first-person glove and sleeve rigs. In Blender select the dancer armature, open the Action Editor and choose a named action to preview it. The body and skeleton rigs share joint names. Character and tool production uses only original local geometry and materials.
 
 From the repository root run
 
