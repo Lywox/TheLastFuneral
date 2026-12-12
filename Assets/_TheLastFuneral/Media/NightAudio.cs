@@ -51,6 +51,12 @@ public static class NightAudio
         effects.PlayOneShot(sound, gain);
     }
 
+    public static void At(string cue,Vector3 point)
+    {
+        if(!muted && effects && Cues.TryGetValue(cue,out var clip))
+            AudioSource.PlayClipAtPoint(clip,point,.54f);
+    }
+
     public static void Mute(bool muted)
     {
         NightAudio.muted = muted;

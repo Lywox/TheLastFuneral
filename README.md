@@ -4,23 +4,32 @@
 
 A five-minute first-person co-op comedy set in a moonlit churchyard. Host a shift on Windows, bring up to three friends on your LAN and bury three unusually mobile customers. Hosting alone works for practice.
 
-![A shift outside the chapel in the Unity player](Docs/Screenshots/Shift.png)
+![The midnight shift](Docs/Screenshots/Midnight.jpg)
 
-[Reception](Docs/Screenshots/Reception.png) · [Blessing](Docs/Screenshots/Bless.png) · [Escaped skeleton](Docs/Screenshots/Escape.png) · [Blender characters](Tools/Gameplay/Parade.png)
+[Gameplay trailer](Docs/Riverhill.mp4) · [Offline handbook](Docs/Handbook.html) · [Ritual](Docs/Screenshots/Book.jpg) · [Blender characters](Tools/Gameplay/Parade.png)
 
 ## Play
 
-[Download the Windows playtest ZIP](https://github.com/Lywox/TheLastFuneral/releases/download/v0.1.0-test/TheLastFuneral-Windows-test.zip). Extract the whole ZIP and open TheLastFuneral.exe. Click **Host a shift** and share the host's LAN IPv4 address. Friends enter it in the address box and click **Join**. Use a trusted local network with UDP 7777 available. Pick a post, then the host starts. The original sample's cloud scenes are retained separately. The Parish uses direct IP without a cloud account or voice chat.
+The [original ZIP](https://github.com/Lywox/TheLastFuneral/releases/download/v0.1.0-test/TheLastFuneral-Windows-test.zip) predates this shift. Build this branch in Unity for the current rules. Every player needs the same version.
 
-| Key | Job |
+Select **Start Your Shift**, choose your role and share the host's LAN IPv4 address. Friends enter it and select **Join the Crew**. Use a trusted LAN with UDP 7777 available. **Start shift** begins the five-minute clock.
+
+| Key | Action |
 |---|---|
 | WASD, mouse, Shift, Space | Move, look, sprint, jump |
-| E | Act on the nearest target. Bless then seal a coffin. Dig then bury at its matching letter. Catch a runaway or ring the church bell. |
-| F | Pick up or set down a coffin |
-| Q | Use holy water to calm guests |
+| Left click | Aim and cast the net. A caught customer travels with you. |
+| E | Place in the matching coffin, seal the lid, stage inside the chapel, ring the bell, refill at the altar or finish a burial |
+| Hold E | Dig at a lettered plot until ready |
+| F | Carry a coffin, help a carrier, let go or release a captured skeleton |
+| 1 / 2 / 3 / 4 | Light the left candles, apply water, light the right candles or ring the ritual bell near the platform |
+| Q / R | Stun a runaway with water or distract the guests inside the chapel |
+| L | Switch the tracking lamp on to reveal recent tracks. Use E at the tool shed to cycle equipment. |
+| V / Tab | Ping ahead or hold to see the assignment ledger |
 | Esc | Controls, sound and leave. The clock keeps running. |
 
-Anyone can complete every task. The priest buys more time with the bell and water. The undertaker carries faster. The gravedigger works faster at graves. The hunter has a longer reach. A seal absorbs one escape. Catch a loose skeleton before finishing its burial. Suspicion at 100% or the end of the shift means failure.
+Match Aldo, Belle and Cyril to A, B and C. A sealed coffin goes through the open church doors to the carpeted platform. Use E there. The reader calls the four numbers to the crew. Carry the blessed coffin back to its plot, dig and press E again. Complete three burials before time or 100% suspicion.
+
+The priest has first choice of the book and a longer distraction. A teammate inherits the book when needed. The undertaker carries faster, the gravedigger needs fewer shovel strokes and the hunter casts farther. Keep two carriers close together. The bell freezes runners and sets Belle dancing. A guest who sees a runaway can raise suspicion again after 16 seconds.
 
 ## Open in Unity
 

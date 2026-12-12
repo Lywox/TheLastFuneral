@@ -81,6 +81,7 @@ public class PickupItem : NetworkBehaviour
             return;
         }
 
+        if (Funeral.Instance && Funeral.Instance.PairPose(this, client.PlayerObject.transform)) return;
         var camPoint = _holderCamPoint != null ? _holderCamPoint : client.PlayerObject.transform;
         var origin = camPoint.position;
         var forward = camPoint.forward;

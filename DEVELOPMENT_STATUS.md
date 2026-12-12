@@ -1,17 +1,27 @@
 # Continue here • 2026-12-12
 
-Clone https://github.com/Lywox/TheLastFuneral.git and use **main**. All five module PRs have merged. The host machine's login, caches, local MCP secret and playtest logs are intentionally excluded. The public repository is readable without a login. Changes require write access to Lywox/TheLastFuneral or a fork.
+Clone https://github.com/Lywox/TheLastFuneral.git and use **codex/latest-playtest** for Riverhill. All five module PRs have merged. The host machine's login, caches, local MCP secret and playtest logs are intentionally excluded. The public repository is readable without a login. Changes require write access to Lywox/TheLastFuneral or a fork.
 
 Open Unity 6000.3.5f2, wait for package restoration, open Assets/_TheLastFuneral/Parish.unity and press Play. The Blender originals are Tools/World/Midnight.blend and Tools/Gameplay/Parade.blend. Unity uses exported binary meshes. See the Tools folders to regenerate art and sound.
 
-## Verified
+## Riverhill playable update • 2026-12-12
+
+Use PR #7 and Unity 6000.3.5f2. The old v0.1.0-test release uses a different network layout. The production transport now uses protocol 2 to reject mismatched clients. Run the same build on all peers. The Windows archive SHA-256 is b20f2a8ffcd0bf8ce477428222d2d3d93f425269e9a048f7521bca45586d0e50.
+
+- Implemented simultaneous escape, host-directed runners and dancer, aimed capture and manual return, lids, paired transport, the open chapel and four-sign rite with private book, guest zones, digging, result stats, tracking lamp, equipment rack and pings. The full design in GAME_SPEC.md describes targets, including unfinished items.
+- Blender 4.5.17 regenerated Midnight and Parade. Asset checks passed for 72,839 environment triangles and ten character/prop meshes. Source and runtime exports are tracked.
+- Unity RuleTest passed. Separate Windows processes on one PC completed three burials and reset in 2, 3 and 4 player runs. Nine logs confirmed QA WIN 3 and QA RESTART PASS. Host used synthetic movement and action keys, a second player carried and dropped a coffin, additional peers observed. No teleport between objectives. Tools/Verify.ps1 -Crew 2, 3 or 4 reproduces the automated run. QA ports 7777, 7783 and 7784 respectively. Production uses 7777.
+- QA frames from the four-process run are in Docs/Screenshots. Docs/Handbook.html is an offline handbook and Docs/Riverhill.mp4 is a 39-second gameplay cut. Film switch is QA-only. Production has subsequent label spacing, tool framing, lobby text, stability recovery and wind warning changes. Production rule tests and build passed (134868643 bytes) and the player opened. No separate-machine test.
+- Next, retest with humans carrying opposite handles, disconnect a reader in mid-rite and check transfers. Profile the visible player’s shutdown warnings about buffers and JobTempAlloc. Verify all tool animations and guest sight lines. The guests use zones, poses are procedural, assisted carrying uses a midpoint, and ritual inputs are proximity keys. Further work includes individual tool and candle interactions, expanded awards, proper cinematic endings and richer sound. Voice remains external.
+
+## Baseline history
 
 - Baseline a0046d204192747d63861658fe548d2df1b24a45 compiled, created the network scene and passed the server rule tests. Module PRs #1 through #4 integrated world, gameplay, rituals and media. PR #5 connected the playable scene and added screenshots.
 - [Windows x64 playtest](https://github.com/Lywox/TheLastFuneral/releases/download/v0.1.0-test/TheLastFuneral-Windows-test.zip) uses the integrated code at 561d673. ZIP SHA256 4D93ED395C1E7C0C652CCBA0BC75319B424E6383DD8CD7E71136E1C5F01AB5D5. This QA build includes automated test switches. Launch normally for play.
 - Windows host and second standalone process on one PC connected on 127.0.0.1. Seats 0 and 1 spawned, synthetic W moved the client 2.96 m. The host observed client pickup and release. The script repositioned players between objectives, activated the bell and completed all three funerals. Both reported victory and round two reset. Reproduce with Tools/Verify.ps1. Editor rule tests also verified timeout, suspicion defeat, escape, capture, cooldown and rejected burial.
 - Real Unity screenshots in Docs/Screenshots. The art and mesh checks passed. After cleaning unreferenced test subassets the project checker reported 571 files, zero errors and zero warnings. Latest main includes a follow-up hint change and profile cleanup after the QA build.
 - IvanMurzak MCP 2.0.1 installed and verified locally via the CLI. Confirmed project path, 6000.3.5f2, PC_RPAsset, roots Direct LAN, Crew, Reception, The Last Funeral and Client A/B/C. Console returned 0 errors, 11 warnings, 5 info entries. The editor was closed after validation. On a different machine configure a fresh local MCP token. Local .codex/config.toml and UserSettings are never shared.
-- Independent local clones used stage-world, stage-gameplay, stage-rituals, stage-media and stage-core alongside TheLastFuneral. These branches hold individual milestones. Always start new work from the latest main.
+- Independent local clones used stage-world, stage-gameplay, stage-rituals, stage-media and stage-core alongside TheLastFuneral. These branches hold individual milestones. Use the integration branch for Riverhill until PR #7 merges.
 
 ## Next checks
 
