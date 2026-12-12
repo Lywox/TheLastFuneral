@@ -82,6 +82,14 @@ public static class ParishBuild
     static void Run(bool qa) {
         if(!System.IO.File.Exists(ScenePath)) Prepare();
         var scene=EditorSceneManager.OpenScene(ScenePath);
+        var game=Object.FindFirstObjectByType<Funeral>();
+        const string props=Root+"World/InteractiveProps/Prefabs/";
+        GameObject Art(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(props+name+".prefab") ?? throw new Exception("Missing prop "+name);
+        game.coffinArt=Art("Coffin");
+        game.roleTools=new[]{Art("RitualBook"),Art("Lantern"),Art("Shovel"),Art("CatchingNet")};
+        game.altarArt=Art("Altar"); game.bookArt=Art("RitualBook");
+        game.candleArt=Art("Candles"); game.waterArt=Art("HolyWaterBottle");
+        EditorUtility.SetDirty(game);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         RuleTest();

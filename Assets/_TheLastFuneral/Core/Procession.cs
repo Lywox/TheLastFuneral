@@ -2,6 +2,18 @@ using UnityEngine;
 
 public partial class Funeral
 {
+    public GameObject coffinArt;
+    public GameObject[] roleTools;
+    public GameObject altarArt, bookArt, candleArt, waterArt;
+    GameObject heldTool;
+    int heldRole=-1;
+
+    GameObject Prop(GameObject prefab, Transform parent, Vector3 position) {
+        var go=Instantiate(prefab,parent,false);
+        go.transform.localPosition=position;
+        foreach(var collider in go.GetComponentsInChildren<Collider>()) collider.enabled=false;
+        return go;
+    }
     readonly GameObject[] guests=new GameObject[8], graves=new GameObject[3], filled=new GameObject[3],
         ghosts=new GameObject[3], lids=new GameObject[3], halos=new GameObject[3], staff=new GameObject[4];
     readonly int[] uniforms={-1,-1,-1,-1};
@@ -11,10 +23,19 @@ public partial class Funeral
     partial void SetupView() {
         Churchyard.Build();
         NightAudio.Begin(); NightAudio.Mute(muted);
+        if(altarArt) {
+            var altar=Prop(altarArt,null,new Vector3(3.5f,0,11));
+            if(bookArt) Prop(bookArt,altar.transform.Find("Markers/BookSocket"),Vector3.zero);
+            if(candleArt) {
+                Prop(candleArt,altar.transform.Find("Markers/CandlesLeftSocket"),Vector3.zero);
+                Prop(candleArt,altar.transform.Find("Markers/CandlesRightSocket"),Vector3.zero);
+            }
+            if(waterArt) Prop(waterArt,altar.transform.Find("Markers/HolyWaterSocket"),Vector3.zero);
+        }
         for(int i=0;i<3;i++) {
             var box=boxes[i];
             box.GetComponent<MeshRenderer>().enabled=false;
-            lids[i]=Undertaking.Make("Casket");
+            lids[i]=coffinArt ? Prop(coffinArt,box.transform,Vector3.down*.33f) : Undertaking.Make("Casket");
             lids[i].transform.SetParent(box.transform,false);
             lids[i].transform.localPosition=Vector3.down*.33f;
             halos[i]=Rites.Halo(lids[i].transform);
@@ -33,6 +54,17 @@ public partial class Funeral
     }
     partial void UpdateView() {
         float t=(float)net.ServerTime.Time;
+        int localRole=Role(Slot(Local));
+        if(roleTools!=null && roleTools.Length==4 && heldRole!=localRole) {
+            if(heldTool) Destroy(heldTool);
+            heldRole=localRole;
+            var camera=Local.GetComponentInChildren<Camera>(true);
+            heldTool=Prop(roleTools[localRole],camera.transform,new Vector3(.36f,-.34f,.58f));
+            heldTool.transform.localScale=Vector3.one*.48f;
+            heldTool.transform.localRotation=Quaternion.Euler(12,-12,-18);
+            foreach(var r in heldTool.GetComponentsInChildren<Renderer>()) r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        if(heldTool) heldTool.SetActive(S.phase==Shift.Active && Held(Local.OwnerClientId)<0);
         for(int i=0;i<3;i++) {
             var done=S.Has(i,Shift.Buried);
             lids[i].SetActive(!done);
@@ -66,6 +98,10 @@ public partial class Funeral
                 uniforms[seat]=role;
                 staff[seat]=Undertaking.Make(models[role]);
                 staff[seat].transform.SetParent(obj.transform,false);
+                if(roleTools!=null && roleTools.Length==4) {
+                    var tool=Prop(roleTools[role],staff[seat].transform,new Vector3(.42f,.96f,.2f));
+                    tool.transform.localRotation=Quaternion.Euler(0,0,-22);
+                }
             }
             var tr=staff[seat].transform;
             bool moving=Distance(obj.transform.position,lastPosition[seat])>.001f;

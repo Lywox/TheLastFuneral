@@ -16,3 +16,11 @@ Open Unity 6000.3.5f2, wait for package restoration, open Assets/_TheLastFuneral
 ## Next checks
 
 Build a production player with Funeral → Build Windows. Retest the latest main on separate LAN machines with three or four people. The visible QA session reported graphics buffer and temporary allocation warnings during shutdown. Investigate under the profiler. Characters have procedural bob and tilt, with no skeletal animation. Voice, matchmaking and Relay are not configured. The sample cloud scenes remain separate. No image attachments accompanied the brief.
+
+## Latest prop integration • 2026-12-12
+
+The latest remote asset work was on feature/world at 53cf9fc. Branch codex/latest-playtest adds its assembled coffin to all three existing network actors, role equipment for local and remote crew, and an altar with socket-mounted book, candles and water bottle. Actor colliders and network authority continue to own physics. Held visuals disable their preview colliders. ParishBuild assigns serialized prefab references so the Windows player includes the imported assets.
+
+The local Windows player is rebuilt under Builds/Windows. The older v0.1.0-test release is a separate build. Start from this integration branch when continuing the prop work.
+
+Validation for this integration: Unity 6000.3.5f2 compiled the imported assets and runtime code, ParishBuild.RuleTest passed, and ParishBuild.Build reported Succeeded, 134695604 bytes. Windows player launched from Builds/Windows. No separate-machine multiplayer retest was performed in this update.
