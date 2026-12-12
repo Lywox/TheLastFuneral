@@ -96,7 +96,7 @@ public static class ParishBuild
         RuleTest();
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{ScenePath}, target=BuildTarget.StandaloneWindows64,
-            locationPathName="Builds/"+(qa?"QA":"Windows")+"/TheLastFuneral.exe",
+            locationPathName="Builds/"+(qa?"QA":Environment.GetCommandLineArgs().Contains("-relayBuild")?"Relay":"Windows")+"/TheLastFuneral.exe",
             extraScriptingDefines=qa?new[]{"PARISH_QA"}:Array.Empty<string>(),
             options=BuildOptions.CompressWithLz4 });
         Debug.Log($"PARISH BUILD {result.summary.result} {result.summary.totalSize} bytes");
@@ -134,7 +134,47 @@ public static class ParishBuild
         s.Begin();s.Credit(2,"catch");s.Credit(1,"pair");
         Expect(s.Stats(2).caught==1 && s.Stats(1).paired==1 && s.Stats(1).seconds==1);
         s.Begin(); Expect(s.Stats(2).caught==0 && s.Stats(1).paired==0);
+        RelayRules();
         Debug.Log("PARISH RULES PASS");
     }
+    static void RelayRules(){
+        void Check(bool ok,string name){if(!ok)throw new Exception("Relay check failed: "+name);}
+        Shift s=default;s.Begin();
+        Check(!s.InvokeSkill(2,2) && !s.InvokeSkill(-1,3),"invalid targets");
+        for(int j=0;j<4;j++){
+            Check(s.InvokeSkill(j,j,2,5) && !s.InvokeSkill(j,j,2,5),"roles and cooldown");
+            Check(s.Stats(j).skills==1 && s.Stats(j).cooldown==Shift.Recharge(j),"accounting");
+        }
+        Check(s.Get(0).stun==5 && s.Get(1).stun==0 && s.Get(2).stun==5 && s.tracked==10,"snare visibility");
+        Check(s.Has(2,Shift.Dug) && s.convoy==10 && s.sanctuary==12,"skill timers");
+        for(int j=0;j<36;j++)s.Tick();
+        Check(s.tracked==0 && s.sanctuary==0 && s.convoy==0 && s.InvokeSkill(0,0),"recharge");
+        Check(s.Apply(0,"catch",0,0) && s.Apply(1,"catch",1,1),"two captures");
+        Check(!s.Pass(0,0,0) && !s.Pass(0,0,1) && !s.Pass(0,1,2) && !s.Pass(0,0,5),"reject duplicate");
+        Check(s.Pass(0,0,2) && s.Carry(0)<0 && s.Carry(2)==0 && s.Pass(0,2,0),"transfer");
+        Check(s.Apply(0,"place",0,0) && s.Apply(0,"seal",0,0) && s.Bonus==10,"relay paid");
+        Check(s.Apply(0,"stage",0,0) && s.Apply(0,"rite1",0,0,1),"start rite");
+        Check(s.Apply(0,"rite1",0,0,2) && s.sanctuary==0 && s.step==1 && s.mistakes==0,"ward");
+        s.Escape(0);
+        Check(s.Apply(0,"catch",0,0) && s.Pass(0,0,2) && s.Apply(0,"place",2,2)
+            && s.Apply(0,"seal",2,2) && s.Bonus==10,"no repeat payout");
+        for(int success=0;success<=1;success++){
+            s.Begin();
+            Check(s.Bonus==0 && s.Stats(0).skills==0 && s.Stats(0).passes==0,"reset");
+            for(int i=0;i<3;i++){
+                var v=s.Get(i);v.wish=i;s.Set(i,v);
+                Check(s.Apply(i,"catch",0,0) && s.Apply(i,"place",0,0) && s.Apply(i,"seal",0,0),"seal");
+                if(i==0)for(int j=0;j<19-success;j++)s.Tick();
+                Check(s.Apply(i,"stage",0,0),"stage");
+                if(i==1 && success==0)Check(s.Apply(i,"rite2",0,0,1),"bad verse");
+                if(success==1)for(int j=0;j<2;j++)Check(s.Apply(i,"dig",2,2),"dig early");
+                for(int k=1;k<=4;k++)Check(s.Apply(i,"rite"+k,0,0,k),"complete rite");
+                if(success==0)for(int j=0;j<2;j++)Check(s.Apply(i,"dig",2,2),"dig late");
+                Check(s.Get(i).outcome==(success==1?Shift.Met:Shift.Missed) && s.Bonus==success*20*i,"wish");
+                Check(s.Apply(i,"bury",2,2) && s.Apply(i,"bury",2,2) && !s.Apply(i,"bury",2,2),"burial");
+            }
+            Check(s.Bonus==success*60 && s.phase==Shift.Won,"payroll");
+        }
+        Debug.Log("PARISH RELAY RULES PASS");
+    }
 }
-

@@ -75,11 +75,13 @@ public partial class Funeral
         s.register=Random.Range(0,registers.Length);
         s.errand=Random.Range(0,stops.Length);
         s.nextEvent=mode==0?85:mode==3?18:41;
+        int wishOffset=mode==0?0:Random.Range(0,3);
         int[] pool={0,1,2,3,4,5,6,7,8};
         for(int i=0;i<3;i++){
             var v=s.Get(i);
             int next=mode==0?i:Random.Range(i,mode==1?5:pool.Length);
             (pool[i],pool[next])=(pool[next],pool[i]);
+            v.wish=(i+wishOffset)%3;
             v.plot=pool[i];
             v.kind=i==1?1:mode<2?0:i==0?Random.Range(0,2)*2:Random.Range(3,6);
             if(mode==4 && i==0)v.kind=2;

@@ -14,7 +14,7 @@ public partial class Funeral
     int lookAt=-1,inspect=-1,oldReady=-1;
     float enterAt;
     bool starting;
-    static readonly string[] duties={"Reads the ritual book","Carries coffins faster","Digs twice as fast","Casts the longest net"};
+    static readonly string[] duties={"Shields the ritual","Speeds up every carrier","Prepares a plot at once","Reveals and stuns runaways"};
     static readonly string[] badge={"book","candle","spade","net"};
     static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village."};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){

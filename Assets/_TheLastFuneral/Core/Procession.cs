@@ -199,11 +199,13 @@ public partial class Funeral
                     point=Local.transform.position+Local.transform.forward*1.16f+Local.transform.right*.42f-Vector3.up*.41f;
                     rot=Local.transform.rotation*Quaternion.Euler(0,180,12);
                 }
-                tr.localScale=Vector3.one*((v.carrier!=0 || !free) && !lost?.71f:v.kind==2?1.22f:1);
+                bool flying=InFlight(i);
+                if(flying)Fly(i,ref point,ref rot);
+                tr.localScale=Vector3.one*((v.carrier!=0 || !free || flying) && !lost?.71f:v.kind==2?1.22f:1);
                 tr.SetPositionAndRotation(point,rot);
-                string motionName=dancing?"dance":!free?"idle":v.carrier!=0?"captured":v.stun>0?"stun":
+                string motionName=flying?"captured":dancing?"dance":!free?"idle":v.carrier!=0?"captured":v.stun>0?"stun":
                     Time.time<strideEnd[i]?(v.kind==2 || v.kind==4?"walk":"run"):v.kind==5?"laugh":"idle";
-                bool hidden=v.kind==4 && free && !lost && v.stun==0 && v.carrier==0 && Distance(point,stage)<5 && Distance(Local.transform.position,point)>3.5f;
+                bool hidden=!flying && v.kind==4 && free && !lost && v.stun==0 && v.carrier==0 && Distance(point,stage)<5 && Distance(Local.transform.position,point)>3.5f;
                 if(i==2)disguise.SetActive(hidden);
                 if(hidden){
                     ghosts[i].SetActive(false);disguise.SetActive(true);

@@ -189,6 +189,7 @@ public partial class Funeral
         string grade=!win?"F":S.suspicion+S.mistakes*8+S.drops*4<25?"A":S.suspicion<60?"B":"C";
         Text(x,316,144,116,grade,95,reward,true,true);
         Text(x+155,316,295,119,$"{S.Count} of 3 buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
+        Text(x,439,458,33,$"Wishes {S.Wishes}/3     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
         if(IsServer && KeyButton(new Rect(x,480,429,56),"Back to lobby",true))ReturnToLobby();
         if(!IsServer)Text(x,481,430,54,"Waiting for the host to return to the lobby.",17,Dim);
         if(Bare(x,556,158,"Leave session","back","back"))confirmLeave=true;

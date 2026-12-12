@@ -9,15 +9,17 @@ public struct Shift : INetworkSerializeByMemcpy
     public struct Client {
         public int carrier, helper, stun, stability, warning, seen, dig, plot, kind, fill;
         public double lowered;
+        public int wish, outcome, capturedAt, relay;
     }
     public struct Record {
-        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired;
+        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes;
     }
     Record r0,r1,r2,r3;
     public Record Stats(int slot)=>slot==0?r0:slot==1?r1:slot==2?r2:r3;
     public void Credit(int slot,string action){
         var r=Stats(slot);
         switch(action){
+            case "pass":r.passes++;break;
             case "catch":r.caught++;break;
             case "pickup":case "assist":r.carried++;break;
             case "mistake":r.errors++;break;
@@ -30,7 +32,55 @@ public struct Shift : INetworkSerializeByMemcpy
             case "carry":r.seconds++;break;
             case "pair":r.paired++;r.seconds++;break;
         }
+        SetRecord(slot,r);
+    }
+    void SetRecord(int slot,Record r){
         switch(slot){case 0:r0=r;break;case 1:r1=r;break;case 2:r2=r;break;case 3:r3=r;break;}
+    }
+    public const int Express=0,Flawless=1,Early=2,Met=1,Missed=2;
+    public const int Deadline=18;
+    public int sanctuary,convoy,tracked,called;
+    public int Wishes => (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
+    public int Relays => (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
+    public int Bonus => Wishes*20+Relays*10;
+    public static int Recharge(int role)=>role switch{0=>36,1=>28,2=>24,_=>26};
+    public bool InvokeSkill(int seat,int role,int target=-1,int visible=0){
+        if(phase!=Active || seat<0 || seat>3 || role<0 || role>3 || Carry(seat)>=0)return false;
+        var record=Stats(seat);
+        if(record.cooldown!=0)return false;
+        switch(role){
+            case 0:
+                sanctuary=12;distraction=Math.Max(distraction,10);Alert(-10);break;
+            case 1:
+                convoy=10;
+                for(int i=0;i<3;i++){
+                    if(!Has(i,Sealed) || Has(i,Buried))continue;
+                    var v=Get(i);v.stability=100;v.warning=0;Set(i,v);
+                }
+                break;
+            case 2:
+                if(target<0 || target>2 || Has(target,Dug|Buried))return false;
+                var plot=Get(target);plot.dig=100;Set(target,plot);
+                cases|=Dug<<(6*target);digs++;record.dug++;break;
+            case 3:
+                bool found=false;
+                for(int i=0;i<3;i++){
+                    if(!Has(i,Loose) || Get(i).carrier!=0)continue;
+                    found=true;
+                    if((visible & (1<<i))==0)continue;
+                    var v=Get(i);v.stun=Math.Max(v.stun,5);Set(i,v);
+                }
+                if(!found)return false;
+                tracked=10;break;
+        }
+        record.skills++;record.cooldown=Recharge(role);
+        SetRecord(seat,record);return true;
+    }
+    public bool Pass(int i,int from,int to){
+        if(phase!=Active || i<0 || i>=3 || from<0 || from>3 || to<0 || to>3 || from==to ||
+           !Has(i,Loose) || Get(i).carrier!=from+1 || Carry(to)>=0)return false;
+        var v=Get(i);v.carrier=to+1;v.relay=Math.Max(1,v.relay);Set(i,v);
+        Credit(from,"pass");return true;
     }
     public int register,level,duration,errand,nextEvent,stolen,organ,eventKind,storm,deliveries;
     Client a,b,c;
@@ -58,13 +108,20 @@ public struct Shift : INetworkSerializeByMemcpy
     public void Escape(int i) {
         if(Has(i,Buried)) return;
         cases=(cases & ~((Blessed|Sealed)<<(6*i))) | (Loose<<(6*i));
-        if(platform==i+1) platform=step=0;
-        var v=Get(i); v.carrier=v.stun=v.warning=0; v.stability=80; Set(i,v);
+        if(platform==i+1) platform=step=called=0;
+        var v=Get(i); if(v.relay==1)v.relay=0; v.carrier=v.stun=v.warning=0; v.stability=80; Set(i,v);
         escapes++;
     }
     public string Tick() {
         if(phase!=Active) return null;
         if(--remaining<=0) { phase=Expired; return "lose"; }
+        for(int j=0;j<4;j++){
+            var r=Stats(j);
+            if(r.cooldown>0){r.cooldown--;SetRecord(j,r);}
+        }
+        if(sanctuary>0)sanctuary--;
+        if(convoy>0)convoy--;
+        if(tracked>0)tracked--;
         if(bell>0) bell--;
         if(water>0) water--;
         if(speech>0) speech--;
@@ -74,6 +131,7 @@ public struct Shift : INetworkSerializeByMemcpy
         if(storm>0) storm--;
         for(int i=0;i<3;i++){
             var v=Get(i);
+            if(v.wish==Express && v.outcome==0 && v.capturedAt>0 && v.capturedAt-remaining>Deadline)v.outcome=Missed;
             if(v.stun>0) v.stun--;
             if(v.seen>0) v.seen--;
             Set(i,v);
@@ -104,6 +162,7 @@ public struct Shift : INetworkSerializeByMemcpy
             water=3; bottles--; v.stun=4; Set(i,v); return true;
         }
         if(cue=="catch" && Has(i,Loose) && v.carrier==0 && Carry(slot)<0) {
+            if(v.capturedAt==0)v.capturedAt=remaining;
             v.carrier=slot+1; captures++; if(v.kind==3){bottles=Math.Min(3,bottles+stolen);stolen=0;} if(i==1)dance=0;
         }
         else if(cue=="place" && Has(i,Loose) && v.carrier==slot+1) {
@@ -115,20 +174,31 @@ public struct Shift : INetworkSerializeByMemcpy
             else {Set(i,v); return true;}
         }
         else if(Has(i,Loose)) return false;
-        else if(cue=="seal" && !Has(i,Sealed)) {add=Sealed; v.stability=100; v.warning=0;}
+        else if(cue=="seal" && !Has(i,Sealed)) {add=Sealed; v.stability=100; v.warning=0;if(v.relay==1)v.relay=2;}
         else if(cue=="stage" && platform==0 && Has(i,Sealed) && !Has(i,Blessed)){
-            platform=i+1; lit=step=0;
+            platform=i+1; lit=step=called=0;
+            if(v.wish==Express && v.outcome==0)v.outcome=v.capturedAt>0 && v.capturedAt-remaining<=Deadline?Met:Missed;
         }
         else if(cue.StartsWith("rite") && platform==i+1 && Has(i,Sealed) && !Has(i,Blessed)){
             if(expected<1 || expected>4) return false;
-            if(cue!="rite"+expected){ mistakes++; lit=step=0; Alert(15); dance=10; return true; }
+            if(cue!="rite"+expected){
+                if(sanctuary>0){sanctuary=0;return true;}
+                mistakes++;lit=step=called=0;Alert(15);dance=10;
+                if(v.wish==Flawless){v.outcome=Missed;Set(i,v);}
+                return true;
+            }
+            called=0;
             if(expected==1) lit|=1;
             if(expected==3) lit|=2;
             if(expected==4) {
                 bell=0; Apply(i,"bell",slot,role);
                 v=Get(i);
             }
-            if(++step==4){add=Blessed; platform=step=0; Alert(-10); v.stability=100;}
+            if(++step==4){
+                if(v.wish==Flawless && v.outcome==0)v.outcome=Met;
+                if(v.wish==Early && v.outcome==0)v.outcome=Has(i,Dug)?Met:Missed;
+                add=Blessed;platform=step=0;Alert(-10);v.stability=100;
+            }
         }
         else if(cue=="bury" && Has(i,Blessed) && Has(i,Sealed) && Has(i,Dug)) {
             v.fill=Math.Min(100,v.fill+(role==2?50:34));

@@ -130,9 +130,9 @@ public partial class Funeral
         if(Button(x+353,61,95,"Close"))guide=false;
         string[] headings={"Find the missing clients","Bring them home","Read the signs","Lay them to rest","Work together"};
         string[] hints={
-            "Aim and click to cast. Q stuns a runaway. L shows\ntracks. Press M for your village map and Tab for orders.",
-            $"Match the letter on the coffin. Press {Interact} to place and\nagain to lock. Use {CarryKey} to lift, help another carrier or drop.",
-            $"Stage the coffin with {Interact}. The reader calls the order. Aim\nat the altar or bell and use {Interact}, or press the sign numbers.",
+            "Aim and click to cast. Q stuns a runaway. L tracks.\nRight click or H uses your role skill. Hold Tab for wishes.",
+            $"Match the letter on the coffin. Press {Interact} to place.\nRight click to pass. Lock with {Interact}. Lift or help with {CarryKey}.",
+            $"Stage the coffin with {Interact}. The reader uses V to call\nthe next sign. Aim and use {Interact} or press its number.",
             $"Take the blessed coffin to its matching plot. Hold {Interact}\nto dig, lower and cover. R distracts the guests.",
             "T changes view. Z waves. C plays dead. Two players\ncan dance with X near B to distract the guests."
         };

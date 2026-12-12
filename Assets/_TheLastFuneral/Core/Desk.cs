@@ -63,7 +63,7 @@ public partial class Funeral
             if(S.Has(i,Shift.Buried) || Act(slot)!=0) continue;
             float d=Distance(Bones(i),Local.transform.position);
             if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0 &&
-                (lanternOn || (d<18 && Clear(Local.transform.position,Bones(i)))))
+                (S.tracked>0 || lanternOn || (d<18 && Clear(Local.transform.position,Bones(i)))))
                 Mark(Bones(i)+Vector3.up*2,(S.Get(i).stun>0?"Stunned  ":kinds[S.Get(i).kind]+"  ")+names[i][0]+"   "+Mathf.CeilToInt(d)+"m",Red);
             if(held!=i && (S.Carry(slot)==i || Distance(Local.transform.position,boxes[i].transform.position)<7))
                 Mark(boxes[i].transform.position+Vector3.up*.9f,names[i],Brass);
@@ -106,17 +106,14 @@ public partial class Funeral
             Stamp(bloom,mid-411,45,822,125,Fade(Ink,.97f));
             Text(mid-306,89,612,34,note,17,Chalk,true);
         }
-        if(Keyboard.current?.tabKey.isPressed==true && !typing){
-            Panel(mid-235,176,470,245);
-            Text(mid-210,350,430,57,"Optional shipment  /  "+places[S.errand]+"   "+Mathf.RoundToInt(Distance(Local.transform.position,stops[S.errand]))+"m\nCollect to restore water and reduce suspicion.",16,Teal);
-            Text(mid-210,201,430,32,"RIVERHILL   /   Tonight’s assignments",18,Brass);
-            for(int i=0;i<3;i++) Text(mid-210,243+31*i,430,28,names[i]+"    /    "+TaskName(i)+"    /    Plot "+(char)('A'+i)+"    "+S.Get(i).dig+"% dug",17,Chalk);
-        }
-        if(S.platform>0 && held<0){
+        bool ledger=!typing && Keyboard.current?.tabKey.isPressed==true;
+        if(!ledger && S.platform>0 && held<0){
             Panel(mid-290,469,580,90);
             Text(mid-290,481,580,28,"1   Left candle      2   Water      3   Right candle      4   Bell",17,Brass,true);
             string verse="Ask "+Worker(Mathf.Max(0,S.reader-1))+" for the order";
             if(slot+1==S.reader && bookOrder>=0) verse="Your book     "+string.Join("   ›   ",Orders[bookOrder]);
+            if(S.called!=0)verse="Called    "+S.called+"    "+signNames[S.called];
+            else if(slot+1==S.reader && bookOrder>=0)verse+="     V  Call";
             Text(mid-290,512,580,32,verse+"     /     "+S.step+" of 4",18,Teal,true);
         }
         var (action,index)=Target(Local,false);
@@ -139,7 +136,7 @@ public partial class Funeral
         }
         var (carry,n)=Target(Local,true);
         if(carry!="") hint+="      /      F   "+(carry=="release"?"Release":carry=="assist"?"Assist":held>=0?"Drop":"Carry "+names[n]);
-        if(settings.bind==1)hint=hint.Replace("E   ","~   ").Replace("F   ","E   ").Replace("~   ","F   ");
+        if(settings.bind==1)hint=hint.Replace("E   ","~   ").Replace("F   ","E   ").Replace("~   ","F   ").Replace("Hold E ","Hold F ");
         float length=Mathf.Clamp(hint.Length*8.9f+54,220,720);
         Stamp(bloom,mid-length,543,length*2,117,Fade(Ink,.98f));
         Text(mid-410,584,820,39,hint,19,Color.black,true);
@@ -150,12 +147,9 @@ public partial class Funeral
         Text(78,674,299,25,"Q    Holy water",15,Chalk);
         for(int i=0;i<3;i++)Glyph("drop",210+i*22,687,17,i<S.bottles?Teal:Fade(Dim,.39f));
         if(S.water>0)Text(276,672,69,30,S.water+"s",15,Brass);
-        Text(width-348,646,318,25,"M   Map       Tab   Orders       Enter   Chat",15,Chalk,true);
+        Text(width-348,646,318,25,"M   Map       Tab   Wishes       Enter   Chat",15,Chalk,true);
         Text(width-384,674,354,24,"T   Camera     L   Lamp     V   Ping     Esc   Guide",15,Chalk,true);
         if(Witness(Local.transform.position))Text(width-277,120,269,32,S.speech>0?"Speech   "+S.speech+"s":"R   Distract guests",16,Brass,true);
-        else if(!typing){
-            Text(mid-216,652,432,25,"Z   Wave        X   Dance        C   Play dead",16,Chalk,true);
-            Text(mid-216,677,432,22,"Left click    Net      /      1–4    Equipment",14,Chalk,true);
-        }
+        RelayHud(mid,slot,held);
     }
 }

@@ -104,6 +104,14 @@ public partial class Funeral
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(1.2f);
         ScreenCapture.CaptureScreenshot("VillageHUD.png");
+        yield return new WaitForSeconds(.6f);
+        Keys(Key.Tab);yield return new WaitForSeconds(.35f);
+        ScreenCapture.CaptureScreenshot("Wishes.png");
+        yield return new WaitForSeconds(.55f);Keys();
+        yield return new WaitForSeconds(.2f);
+        yield return Tap(Key.H,.3f);
+        if(S.sanctuary==0)throw new Exception("Sanctuary key");
+        ScreenCapture.CaptureScreenshot("Sanctuary.png");
         yield return new WaitForSeconds(.8f);
         yield return Tap(Key.M);
         ScreenCapture.CaptureScreenshot("Chart.png");
@@ -160,6 +168,48 @@ public partial class Funeral
         }
         Keys(); yield return new WaitForSeconds(.24f);
         Debug.Log($"QA WALK {t.position} goal {point} target {Target(Local,false)}");
+    }
+    IEnumerator RelayExercise(int seat){
+        // Only this fixture fixes a runaway's location. All actions use input and the regular RPCs.
+        if(seat==2)yield return Walk(new Vector3(1,1,1),.52f,true);
+        yield return Tap(Key.H,.62f);
+        if(seat==0 || seat==1)yield return Walk(new Vector3(-5,1,seat==0?-10.65f:-8f),.41f,true);
+        float deadline=Time.time+17;
+        while((S.Stats(0).skills+S.Stats(1).skills+S.Stats(2).skills+S.Stats(3).skills!=4 ||
+            Distance(Seat(1).transform.position,new Vector3(-5,1,-8))>.65f) && Time.time<deadline)yield return null;
+        for(int j=0;j<4;j++)if(S.Stats(j).skills!=1)throw new Exception("Missing skill "+j);
+        Debug.Log("QA FOUR SKILLS PASS");
+        if(seat==0){
+            // Portal collision spans z=14..15.2 at x=3. The doorway at x=0 is open.
+            var outside=new Vector3(3,1.25f,12.5f);
+            var inside=new Vector3(3,1.25f,16.5f);
+            if(Clear(outside,inside) || PassLane(outside,inside))throw new Exception("Pass crossed chapel wall");
+            outside.x=inside.x=0;
+            if(!Clear(outside,inside) || !PassLane(outside,inside))throw new Exception("Pass blocked by open doorway");
+            Debug.Log("QA BLOCKED ARC PASS");
+            MoveBone(0,new Vector3(-5,0,-9.33f));
+            var s=S;var v=s.Get(0);v.stun=6;s.Set(0,v);state.Value=s;
+            yield return new WaitForSeconds(.45f);
+            yield return Tap(Key.E,.7f);
+            if(S.Carry(0)!=0 || Receiver(Local,0)!=1)throw new Exception("Pass setup "+S.Carry(0)+" target "+Receiver(Local,0));
+            if(!Application.isBatchMode)ScreenCapture.CaptureScreenshot("Pass.png");
+            yield return new WaitForSeconds(.5f);
+            yield return Tap(Key.H,.23f);
+            if(!Application.isBatchMode)ScreenCapture.CaptureScreenshot("Flight.png");
+        }
+        if(seat==1){
+            while(S.Carry(1)!=0 && Time.time<deadline)yield return null;
+            yield return new WaitForSeconds(.85f);
+            if(S.Carry(1)!=0 || Receiver(Local,0)!=CoffinReceiver)throw new Exception("Pass not received");
+            yield return Tap(Key.H,.94f);
+            if(S.Has(0,Shift.Loose))throw new Exception("Coffin did not receive");
+            yield return Tap(Key.E,.74f);
+        }
+        while(S.Relays!=1 && Time.time<deadline)yield return null;
+        if(S.Relays!=1 || S.Bonus!=10 || !S.Has(0,Shift.Sealed) || S.Stats(0).passes!=1)
+            throw new Exception("Missing relay payout "+S.Relays);
+        Debug.Log("QA PASS AND SEAL 10 PASS");
+        yield return new WaitForSeconds(seat==0?2:1);Application.Quit();
     }
     IEnumerator Exercise(bool host) {
         pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
@@ -240,6 +290,9 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
+        if(Array.IndexOf(args,"-relay")>=0){
+            yield return RelayExercise(seat);yield break;
+        }
         if(encore){
             yield return Walk(new Vector3(seat==0?-1:1,1,.8f),.38f,true);
             // Unequal walking times are normal. Allow the other dancer to arrive during this clip.
@@ -301,6 +354,13 @@ public partial class Funeral
                 yield return Tap(Key.E);
                 Debug.Log("QA PLATFORM "+S.platform+" book "+bookOrder);
                 if(S.platform==0 || bookOrder<0)break;
+                yield return Tap(Key.V,.42f);
+                if(S.called!=Orders[bookOrder][0])throw new Exception("Wrong sign broadcast");
+                if(!Application.isBatchMode && count==0){
+                    ScreenCapture.CaptureScreenshot("Called.png");
+                    yield return new WaitForSeconds(.25f);
+                }
+                Debug.Log("QA READER CALL PASS");
                 while(S.platform!=0 && S.phase==Shift.Active){
                     yield return Tap((Key)((int)Key.Digit1+Orders[bookOrder][S.step]-1),.57f);
                 }
@@ -326,6 +386,7 @@ public partial class Funeral
         yield return new WaitForSeconds(.5f);
         ReadyRpc(true);
         yield return new WaitUntil(()=>S.round==2 && S.remaining>295 && S.Count==0);
+        if(S.Bonus!=0 || S.called!=0 || S.Stats(seat).cooldown!=0)throw new Exception("Stale reward");
         Debug.Log("QA RESTART PASS");
         yield return new WaitForSeconds(host?2:1); Application.Quit();
     }

@@ -93,7 +93,8 @@ public partial class Funeral
                 if(v.warning>0 && v.helper==0 && Distance(lastLead[i],tr.position)<.05f)
                     v.stability=Mathf.Min(100,v.stability+1);
                 lastLead[i]=tr.position; lastFacing[i]=tr.forward;
-                if(strain) v.stability=Mathf.Max(0,v.stability-7);
+                if(s.convoy>0 && s.Has(i,Shift.Sealed))v.stability=100;
+                else if(strain) v.stability=Mathf.Max(0,v.stability-7);
                 else if(v.stability<100) v.stability++;
             }
             s.Set(i,v);
@@ -152,7 +153,8 @@ public partial class Funeral
                 }
             } else if(s.platform!=i+1){
                 bool unsealed=!s.Has(i,Shift.Sealed);
-                if(v.warning>0) {
+                if(!unsealed && s.convoy>0){v.stability=100;v.warning=0;}
+                else if(v.warning>0) {
                     if(!unsealed && v.stability>50) v.warning=0;
                     else if(--v.warning==0){
                         if(Witness(boxes[i].transform.position) && s.distraction==0)s.Alert(15);
@@ -172,10 +174,11 @@ public partial class Funeral
             CueRpc(new[]{"","wind","waltz","mist","rattle","rain"}[s.eventKind],0);
         }
         if(s.storm==1){
-            if(s.eventKind==1 && s.platform>0 && s.step>0){s.lit=s.step=0;CueRpc("blackout",s.platform-1);}
+            if(s.eventKind==1 && s.platform>0 && s.step>0){if(s.sanctuary>0){s.sanctuary=0;CueRpc("guard",s.platform-1);}
+                else{s.lit=s.step=s.called=0;CueRpc("blackout",s.platform-1);}}
             if(s.eventKind==2){s.dance=12;CueRpc("dance",1);}
             if(s.eventKind==3 || s.eventKind==5){s.storm=13;s.eventKind+=10;}
-            if(s.eventKind==4){
+            if(s.eventKind==4 && s.convoy==0){
                 for(int j=0;j<3;j++){
                     if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried) || s.platform==j+1)continue;
                     var v=s.Get(j);v.stability=24;v.warning=6;s.Set(j,v);CueRpc("warning",j);break;

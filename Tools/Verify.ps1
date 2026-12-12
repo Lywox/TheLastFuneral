@@ -1,5 +1,5 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $report=Join-Path $root "EvidenceLocal"
@@ -25,6 +25,10 @@ try {
         if($Crew -ne 2 -or $LobbyOnly){throw "Use Encore with two players and a full start"}
         $size+=" -encore"
     }
+    if($Relay){
+        if($Crew -ne 4 -or $Encore -or $LobbyOnly){throw "Use Relay with four players and a full start"}
+        $size+=" -relay"
+    }
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
         $mode=if($i -eq 0){"Host"}else{"Join"}
@@ -46,11 +50,17 @@ try {
             continue
         }
         if($LobbyOnly){continue}
+        if($Relay){
+            if($i -eq 0 -and $log -notmatch "QA BLOCKED ARC PASS"){throw "Blocked route test failed"}
+            if($log -notmatch "QA FOUR SKILLS PASS" -or $log -notmatch "QA PASS AND SEAL 10 PASS"){throw "Relay check failed"}
+            continue
+        }
+        if($log -notmatch "QA RECEIVED SIGN" -or $log -notmatch "QA SIGN CLEARED"){throw "Ritual call failed"}
         if($log -match 'Exception|\[Error\]' -or $log -notmatch 'QA WIN 3' -or $log -notmatch 'QA RESTART PASS'){throw "$mode simulation failed"}
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}
         if($mode -eq "Host" -and ($log -notmatch 'HOST SAW CLIENT PICKUP' -or $log -notmatch 'HOST SAW CLIENT DROP')){throw "Host did not see both item transitions"}
     }
-    if($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
+    if($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
 } finally {
     foreach($player in $players){if(!$player.HasExited){$player.Kill()}}
 }
