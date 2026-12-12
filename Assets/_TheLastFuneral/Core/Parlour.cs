@@ -16,7 +16,7 @@ public partial class Funeral
     bool starting;
     static readonly string[] duties={"Shields the ritual","Speeds up every carrier","Prepares a plot at once","Reveals and stuns runaways"};
     static readonly string[] badge={"book","candle","spade","net"};
-    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village."};
+    static readonly string[] shiftPitch={"Short routes. Forgiving guests.","The classic three funerals.","Fast runners. Watchful guests.","Frequent supernatural events.","Search the whole village.","3 chapters   ·   9 burials   ·   Final bell"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
         lamp.transform.SetParent(root,false);lamp.transform.localPosition=pos;
@@ -196,12 +196,12 @@ public partial class Funeral
     }
     void LobbyPanel(){
         int mine=Slot(Local),count=CrewCount(),ready=0;
-        if(Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape){
+        if(picker==0 && Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape){
             if(wardrobe || invite || confirmLeave){invite=wardrobe=confirmLeave=false;inspect=-1;}
             else confirmLeave=true;
             NightAudio.Play("back");Event.current.Use();
         }
-        bool modal=wardrobe || invite || confirmLeave;
+        bool modal=wardrobe || invite || confirmLeave || picker!=0;
         if(!modal && Event.current.type==EventType.KeyDown &&
            (Event.current.keyCode==KeyCode.Return || Event.current.keyCode==KeyCode.KeypadEnter)){
             if(IsServer && count==1 && net.ConnectedClients.Count==1){NightAudio.Play("depart");Begin();}
@@ -219,7 +219,7 @@ public partial class Funeral
         Text(a+41,21,313,24,"R I V E R H I L L     /     L O C A L    P L A Y",12,Brass);
         Text(a+39,42,323,47,"The night shift",38,Chalk,false,true);
         Text(a+403,12,474,28,"C R E W    L O B B Y",14,Brass,true);
-        Text(a+414,39,452,27,"Z   Wave      X   Dance      C   Play dead",15,Chalk,true);
+        if(Bare(a+560,33,160,"Y    Emotes","smile"))SelectPanel(Emotes);
         Divider(a+484,74,312,Rule);
         if(Bare(a+918,34,135,"Wardrobe","coat","paper")){
             if(Ready(mine))Say("Cancel ready to change your coat.");
@@ -280,13 +280,14 @@ public partial class Funeral
         if(noteUntil>Time.time)status=note;
         Text(a+588,644,364,54,status,status.Length>28?15:20,departure.Value>0?Teal:Chalk,true);
         bool solo=IsServer && count==1;
-        string start=solo?"Practise alone":Ready(mine)?"Cancel ready":"Ready";
+        string start=solo?(mode==Shift.LongMode?"Play solo":"Practise alone"):Ready(mine)?"Cancel ready":"Ready";
         if(KeyButton(new Rect(a+970,642,268,56),start,!Ready(mine),solo?"depart":"",Ready(mine)?"close":"check")){
             if(solo){if(net.ConnectedClients.Count==1)Begin();}
             else ReadyRpc(!Ready(mine));
         }
         GUI.enabled=true;
-        if(invite){RectFill(0,top,width,screenH,Fade(Ink,.66f));InviteSheet();}
+        if(picker!=0)DrawPicker();
+        else if(invite){RectFill(0,top,width,screenH,Fade(Ink,.66f));InviteSheet();}
         else if(wardrobe)CoatSheet();
         else if(confirmLeave)Confirm();
         if(Event.current.type==EventType.Repaint && Time.unscaledTime-enterAt<.32f)RectFill(0,top,width,screenH,Fade(Ink,1-(Time.unscaledTime-enterAt)/.32f));

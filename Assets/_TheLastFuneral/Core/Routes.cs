@@ -5,9 +5,9 @@ using Unity.Netcode;
 
 public partial class Funeral
 {
-    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition"};
-    static readonly int[] limits={480,360,300,360,720};
-    readonly NetworkVariable<int> difficulty=new(1);
+    static readonly string[] modes={"Training","Normal","Nightmare","Chaos","Expedition","Long Night"};
+    static readonly int[] limits={480,360,300,360,720,1440};
+    readonly NetworkVariable<int> difficulty=new(Shift.LongMode);
     static readonly Vector3[] plots={
         new(-5,0,7),new(0,0,7),new(5,0,7),new(-12,0,7),new(12,0,7),
         new(-22,0,7),new(22,0,7),new(-22,0,-7),new(22,0,-7)
@@ -74,6 +74,12 @@ public partial class Funeral
         s.level=mode;
         s.register=Random.Range(0,registers.Length);
         s.errand=Random.Range(0,stops.Length);
+        if(s.Long){
+            s.firstRegister=s.register;
+            s.siteOffset=Random.Range(0,9);
+            s.stride=new[]{2,4,5,7}[Random.Range(0,4)];
+            PrepareWatch(ref s);return;
+        }
         s.nextEvent=mode==0?85:mode==3?18:41;
         int wishOffset=mode==0?0:Random.Range(0,3);
         int[] pool={0,1,2,3,4,5,6,7,8};
@@ -129,7 +135,7 @@ public partial class Funeral
                     target=stage+Vector3.right*(type==4?1.6f:0);
                     if(Distance(p,target)<1.1f){restUntil[i]=now+2;break;}
                 }else if(type==3 && S.stolen==0 && !flee)target=new Vector3(4,0,-14);
-                if(S.level==0){
+                if(S.level==0 || (S.Long && S.watch==0)){
                     target.x=Mathf.Clamp(target.x,-7.5f,7.5f);
                     target.z=Mathf.Clamp(target.z,-8,10);
                     if(type==1 && !flee)target=stage;

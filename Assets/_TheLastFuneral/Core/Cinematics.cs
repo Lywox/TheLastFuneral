@@ -44,8 +44,8 @@ public partial class Funeral
         RectFill(0,top,width,58-top,Color.black);RectFill(0,639,width,81-top,Color.black);
         string title=Intro?"R I V E R H I L L      /      0 0 : 0 0":S.phase==Shift.Won?"S U N R I S E":"F I N A L    N O T I C E";
         Text(0,5,width,48,title,15,Brass,true);
-        string line=Intro?(Opening<1.8f?"Your first shift.":Opening<3.25f?"Three funerals.":"Unfortunately, all three clients have left."):
-            S.phase==Shift.Won?(Time.unscaledTime-ending<2.45f?"Finally, some peace.":"Was that a knock?"):
+        string line=Intro && S.Long?(Opening<2?"The bell woke the dead.":Opening<4?"Three registers. Nine missing souls.":"Bring them home, then break the curse."):Intro?(Opening<1.8f?"Your first shift.":Opening<3.25f?"Three funerals.":"Unfortunately, all three clients have left."):
+            S.phase==Shift.Won && S.Long?"At sunrise, the bell fell silent.":S.phase==Shift.Won?(Time.unscaledTime-ending<2.45f?"Finally, some peace.":"Was that a knock?"):
             S.phase==Shift.Expired?"The morning shift found the skeletons.":"The guests would like a refund.";
         Text(0,641,width,47,line,23,Chalk,true,true);
         if(Intro) Text(0,688,width,22,"SPACE    /    Skip for the crew",14,Dim,true);

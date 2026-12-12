@@ -10,8 +10,8 @@ public partial class Funeral
     readonly double[] bowUntil=new double[4];
     readonly float[] bend=new float[4],sway=new float[4],lastYaw=new float[4],landing=new float[4];
     readonly bool[] inAir=new bool[4];
-    static readonly float[] durations={0,1.65f,4.1f,3.2f};
-    static readonly string[] stageActs={"idle","wave","dance","slip"};
+    static readonly float[] durations={0,1.65f,4.1f,3.2f,2.5f};
+    static readonly string[] stageActs={"idle","wave","dance","slip","laugh"};
     bool follow,showFull;
     Camera chaseView;
     Camera MainView=>chaseView && chaseView.enabled?chaseView:eyes;
@@ -19,7 +19,7 @@ public partial class Funeral
     const float CrewRange=5.7f;
     [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
     void AnticRpc(int kind,RpcParams rpc=default){
-        if(kind<1 || kind>3 || Intro || (S.phase!=Shift.Active && !LobbyOpen) ||
+        if(kind<1 || kind>4 || Intro || (S.phase!=Shift.Active && !LobbyOpen) ||
            !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
         var actor=client.PlayerObject;
         int seat=Slot(actor);
@@ -46,7 +46,7 @@ public partial class Funeral
     void PerformRpc(int seat,int kind,double start,Vector3 p,bool duo){
         bit[seat]=kind;beat[seat]=start;atMark[seat]=p;
         bowUntil[seat]=start+durations[kind];
-        string sound=kind==2?"laugh":kind==3?"drop":"paper";
+        string sound=kind==2 || kind==4?"laugh":kind==3?"drop":"paper";
         if(LobbyOpen)NightAudio.Play(sound);else NightAudio.At(sound,p);
         if(duo){
             Say("Dance-off! The guests are distracted. Grab B!");
@@ -72,6 +72,7 @@ public partial class Funeral
     void PerformKeys(){
         var k=UnityEngine.InputSystem.Keyboard.current;
         if(k==null || paused || typing || mapOpen || invite || wardrobe || confirmLeave || !Local)return;
+        if(LobbyOpen && PickerKeys(k))return;
         if(k.zKey.wasPressedThisFrame)AnticRpc(1);
         if(k.xKey.wasPressedThisFrame)AnticRpc(2);
         if(k.cKey.wasPressedThisFrame)AnticRpc(3);

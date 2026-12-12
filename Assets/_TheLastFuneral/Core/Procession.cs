@@ -111,7 +111,7 @@ public partial class Funeral
             handLight=new GameObject("Tracking lamp").AddComponent<Light>();
             handLight.color=new Color(1,.74f,.4f); handLight.range=8; handLight.intensity=5;
         }
-        handLight.enabled=lanternOn && S.phase==Shift.Active;
+        handLight.enabled=Tracking && S.phase==Shift.Active;
         handLight.transform.position=Local.transform.position+Local.transform.forward*.8f+Vector3.up*.4f;
         if(S.phase==Shift.Active)endAt=t;
         if(S.phase==Shift.Won && t-endAt>2.6f && endAt>=0){
@@ -127,7 +127,8 @@ public partial class Funeral
             Shader.SetGlobalFloat("_ParishMist",weather);
         }
         bool working=S.phase==Shift.Active && !Intro;
-        shipment.SetActive(working);
+        ShowField(working,t);
+        shipment.SetActive(working && FieldAt(S.errand)<0);
         shipment.transform.position=stops[S.errand]+Vector3.up*(1.1f+.06f*Mathf.Sin(t*2.7f));
         shipment.transform.rotation=Quaternion.Euler(0,60*t,0);
         shipment.transform.localScale=Vector3.one*2;
@@ -173,7 +174,7 @@ public partial class Funeral
             float lift=v.fill>0?1.21f*(1-Mathf.SmoothStep(0,1,(float)(net.ServerTime.Time-v.lowered)/.85f)):0;
             lids[i].transform.localPosition=Vector3.up*(lift-.33f);
             bool free=S.Has(i,Shift.Loose);
-            bool open=free || (!S.Has(i,Shift.Sealed) && S.phase==Shift.Active);
+            bool open=free || (!S.Has(i,Shift.Sealed|Shift.Sleeping) && S.phase==Shift.Active);
             if(hinge[i]) hinge[i].localRotation=Quaternion.Slerp(hinge[i].localRotation,
                 Quaternion.Euler(0,0,open?-102:0),Time.deltaTime*9);
             ghosts[i].SetActive(lost || (open && !done));

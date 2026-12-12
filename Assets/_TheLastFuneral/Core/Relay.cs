@@ -48,7 +48,7 @@ public partial class Funeral
         }
         for(int j=0;j<4;j++){
             var mate=Seat(j);
-            if(!mate || mate==sender || Held(mate.OwnerClientId)>=0 || S.Carry(j)>=0 || Act(j)!=0)continue;
+            if(!mate || mate==sender || Held(mate.OwnerClientId)>=0 || S.Carry(j)>=0 || S.Flame(j)>=0 || Act(j)!=0)continue;
             Aim(mate.transform.position+Vector3.up*.14f,j,8);
         }
         if(boxes[i].HeldBy.Value==Empty)Aim(boxes[i].transform.position+Vector3.up*.49f,CoffinReceiver,7);
@@ -57,7 +57,7 @@ public partial class Funeral
     int NearbyPlot(Vector3 pos){
         float best=8f;int result=-1;
         for(int i=0;i<3;i++){
-            if(S.Has(i,Shift.Dug|Shift.Buried))continue;
+            if(S.Has(i,Shift.Dug|Shift.Buried|Shift.Sleeping))continue;
             float d=Distance(pos,Plot(i));
             if(d<=best && Clear(pos,Plot(i))){best=d;result=i;}
         }

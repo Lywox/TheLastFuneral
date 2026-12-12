@@ -93,7 +93,7 @@ public partial class Funeral
         if((Intro || Finale) && !paused){StoryText();return;}
         if(S.phase==Shift.Active && Local && !paused){
             if(mapOpen)VillageMap();else Hud();
-            ChatBox();return;
+            ChatBox();DrawPicker();return;
         }
         if(connecting && IsSpawned && Local && Slot(Local)>=0 && S.phase==Shift.Waiting){LobbyPanel();return;}
         GUI.enabled=!confirmLeave;
@@ -103,8 +103,8 @@ public partial class Funeral
             RectFill(0,top,width,screenH,Fade(Ink,.69f));
             float x=width/2-522;
             Logo(x+20,105,360);
-            Text(x+15,277,380,48,"The clock is still ticking",31,Chalk,true,true);
-            Text(x+15,326,380,30,"Your crew is still on duty.",16,Dim,true);
+            Text(x+15,277,380,48,IsServer && net.ConnectedClients.Count==1?"Shift paused":"The clock is still ticking",31,Chalk,true,true);
+            Text(x+15,326,380,30,IsServer && net.ConnectedClients.Count==1?"Your shift clock is paused.":"Your crew is still on duty.",16,Dim,true);
             if(KeyButton(new Rect(x+46,394,314,55),"Resume shift",true,"back"))Pause(false);
             if(Button(x+46,465,314,policies?"Field guide":"Settings"))policies=!policies;
             if(Bare(x+136,541,151,"Leave shift","back","back"))confirmLeave=true;
@@ -188,8 +188,8 @@ public partial class Funeral
         Divider(x,288,440,Rule);
         string grade=!win?"F":S.suspicion+S.mistakes*8+S.drops*4<25?"A":S.suspicion<60?"B":"C";
         Text(x,316,144,116,grade,95,reward,true,true);
-        Text(x+155,316,295,119,$"{S.Count} of 3 buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
-        Text(x,439,458,33,$"Wishes {S.Wishes}/3     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
+        Text(x+155,316,295,119,$"{S.Total} of {S.Goal} buried    /    {S.suspicion}% suspicion\n{S.captures} caught    /    {S.mistakes} errors\n{S.drops} dropped    /    {S.duration-S.remaining}s on duty",17,Chalk);
+        Text(x,439,458,33,$"Wishes {S.Wishes}/{S.Goal}     Relays {S.Relays}     Bonus +${S.Bonus}",17,Brass);
         if(IsServer && KeyButton(new Rect(x,480,429,56),"Back to lobby",true))ReturnToLobby();
         if(!IsServer)Text(x,481,430,54,"Waiting for the host to return to the lobby.",17,Dim);
         if(Bare(x,556,158,"Leave session","back","back"))confirmLeave=true;

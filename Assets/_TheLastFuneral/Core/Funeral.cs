@@ -34,7 +34,7 @@ public partial class Funeral : NetworkBehaviour
     bool connecting,leaving,paused,muted;
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
-    public static bool BlockInput => Instance && (Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
+    public static bool BlockInput => Instance && (Instance.pointer || Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
     public float SpeedFactor {
         get {
             if(!Local) return .52f;
@@ -74,7 +74,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=6; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=7; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -86,6 +86,7 @@ public partial class Funeral : NetworkBehaviour
         if(Array.IndexOf(args,"-three")>=0) port=7783;
         if(Array.IndexOf(args,"-four")>=0) port=7784;
         if(Array.IndexOf(args,"-relay")>=0)port=7791;
+        if(Array.IndexOf(args,"-longNight")>=0)port=7792;
 #endif
         transport.SetConnectionData(host?"127.0.0.1":address.Trim(),port,host?"0.0.0.0":null);
 #if !PARISH_QA
@@ -115,12 +116,23 @@ public partial class Funeral : NetworkBehaviour
         if(now.called>0 && now.called!=prev.called)Debug.Log("QA RECEIVED SIGN "+now.called);
         if(prev.called>0 && now.called==0)Debug.Log("QA SIGN CLEARED");
 #endif
+        if(now.phase==Shift.Active && now.Long && (now.watch!=prev.watch || now.LastCall!=prev.LastCall)){
+            NightAudio.Play("bell");
+            Say(now.LastCall?"Nine at rest. Tune the three towers.":now.watch==1?
+                "The second register. Follow the echoes and recall their names.":"The third register. Bring a flame to each matching plot.");
+            SyncGraves(now);ResetRelay();bookOrder=-1;
+            System.Array.Clear(tracks,0,tracks.Length);
+            for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
+        }
+        if(now.Extras>prev.Extras){NightAudio.Play("accept");jobUntil=Time.time+4;}
         if(now.phase==prev.phase && now.round==prev.round) return;
+        jobUntil=0;
+        picker=0;pointer=false;
         paused=typing=mapOpen=policies=confirmLeave=wardrobe=invite=false;
         ClearActs();ResetRelay();
         if(now.phase==Shift.Won || now.phase==Shift.Exposed || now.phase==Shift.Expired)FinishBook(now);
         if(now.phase==Shift.Active){
-            SyncGraves(now); bookOrder=-1;
+            BakeRoutes();SyncGraves(now); bookOrder=-1;
             endCamera=false;
             for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
         }
@@ -174,6 +186,10 @@ public partial class Funeral : NetworkBehaviour
                 ? ("place",bone) : ("",bone);
         }
         if(carry && held>=0) return ("drop",held);
+        if(held<0 && S.Long){
+            var field=FieldTarget(pos,slot,carry);
+            if(field.Item2>=0)return field;
+        }
         int role=Role(slot);
         float nearest=1;
         (string,int) best=("",0);
@@ -182,6 +198,9 @@ public partial class Funeral : NetworkBehaviour
             if(d<nearest && Clear(pos,point)) {nearest=d; best=(action,i);}
         }
         if(!carry && held<0) {
+            // Locking the lid is urgent even when the plot or another runner is closer.
+            for(int j=0;j<3;j++)if(!S.Has(j,Shift.Buried|Shift.Sealed|Shift.Loose|Shift.Sleeping) &&
+                Distance(pos,boxes[j].transform.position)<3.2f && Clear(pos,boxes[j].transform.position))return ("seal",j);
             if(Distance(pos,stops[S.errand])<3.5f && Clear(pos,stops[S.errand]))return ("supply",0);
             if(Distance(pos,stops[2])<3.5f)return ("equip",0);
             if(S.platform>0){
@@ -194,7 +213,7 @@ public partial class Funeral : NetworkBehaviour
             if(S.bottles<3) Offer("refill",0,altarPoint,2.4f);
         }
         for(int i=0;i<3;i++) {
-            if(S.Has(i,Shift.Buried)) continue;
+            if(S.Has(i,Shift.Buried|Shift.Sleeping)) continue;
             var box=boxes[i];
             Vector3 p=box.transform.position;
             if(carry) {
@@ -227,6 +246,8 @@ public partial class Funeral : NetworkBehaviour
         var pos=player.transform.position;
         var s=S;
         (string cue,int i)=Target(player,input==1);
+        if(FieldAction(cue) && input<=1)return;
+        if(s.Flame(slot)>=0 && input!=8)return;
         if(input==2 || input==9) {
             if(Held(id)>=0 || s.Carry(slot)>=0) return;
             float best=input==2?6:role==3?5:Gear(slot)==3?4.2f:3.5f; i=-1;
@@ -241,7 +262,7 @@ public partial class Funeral : NetworkBehaviour
         if(input>=3 && input<=6){
             i=s.platform-1;
             if(i<0 || Distance(pos,stage)>4 || Distance(boxes[i].transform.position,stage)>1 ||
-                Distance(pos,input==6?bellPoint:altarPoint)>5.6f || !Clear(pos,stage)) return;
+                !Clear(pos,stage)) return;
             if(Held(id)>=0 || s.Carry(slot)>=0)return;
             cue="rite"+(input-2);
         }
@@ -287,7 +308,8 @@ public partial class Funeral : NetworkBehaviour
         }
         else {
             int old=s.mistakes,shield=s.sanctuary;
-            if(!s.Apply(i,cue,slot,role,Orders[order][s.step])) return;
+            int proficiency=cue is "dig" or "bury" && Gear(slot)==2?2:cue=="speech" && Gear(slot)==0?0:role;
+            if(!s.Apply(i,cue,slot,proficiency,Orders[order][s.step])) return;
             if(cue=="supply"){
                 s.errand=(s.errand+UnityEngine.Random.Range(1,stops.Length))%stops.Length;
             }
@@ -314,10 +336,13 @@ public partial class Funeral : NetworkBehaviour
             if(cue=="bury" && !s.Has(i,Shift.Buried))cue="fill";
         }
         if(cue!="drop")s.Credit(slot,cue);
+        bool changed=cue=="bury" && s.Advance();
+        if(changed)PrepareWatch(ref s);
+        if(cue=="bury" && s.LastCall)s.storm=s.eventKind=0;
         state.Value=s;
         ActionRpc(slot,cue,i);
         nextAction[slot]=Time.time+(cue=="shovel" || cue=="fill"?.55f:cue=="seal" && role!=1?.72f:.32f);
-        CueRpc(cue,i);
+        if(!changed && !s.LastCall)CueRpc(cue,i);
         if(s.phase==Shift.Won) CueRpc("win",i);
         if(s.phase==Shift.Exposed) CueRpc("lose",i);
     }
@@ -329,7 +354,9 @@ public partial class Funeral : NetworkBehaviour
         ShowCast(S.phase==Shift.Waiting);
         if(S.phase==Shift.Waiting){ PerformKeys(); LobbyTick(); NightAudio.UpdateMix("foyer",foyer.transform.position,S.phase==Shift.Waiting && IsSpawned); return; }
         if(Intro && Local && Keyboard.current?.spaceKey.wasPressedThisFrame==true) SkipRpc();
-        if(IsServer && S.phase==Shift.Active && !Intro) {
+        if(IsServer && S.phase==Shift.Active && !Intro && paused && net.ConnectedClients.Count==1){
+            nextTick+=Time.deltaTime;
+        }else if(IsServer && S.phase==Shift.Active && !Intro) {
             for(int i=0;i<3;i++) {
                 var p=boxes[i].transform.position;
                 if(!S.Has(i,Shift.Buried) && (p.y < -6 || p.y>12 || Mathf.Abs(p.x)>50 || Mathf.Abs(p.z)>50)) ResetBox(i);
@@ -361,6 +388,7 @@ public partial class Funeral : NetworkBehaviour
             else if(k.enterKey.wasPressedThisFrame){if(chatInput.Trim().Length>0)ChatRpc(new Unity.Collections.FixedString128Bytes(chatInput.Trim()));typing=false;chatInput="";}
             return;
         }
+        if(!paused && !mapOpen && PickerKeys(k))return;
         if(k.enterKey.wasPressedThisFrame && !paused){typing=true;return;}
         if(k.escapeKey.wasPressedThisFrame && confirmLeave){confirmLeave=false;return;}
         if(k.escapeKey.wasPressedThisFrame && mapOpen){mapOpen=false;return;}
@@ -371,20 +399,21 @@ public partial class Funeral : NetworkBehaviour
         }
         if(mapOpen)return;
         PerformKeys();
+        if(FieldKeys(k))return;
         RelayInput(k);
         if(k[Interact].wasPressedThisFrame && Target(Local,false).Item1==""){
             int bone=S.Carry(Slot(Local));
             if(bone>=0) Say("Bring "+names[bone]+" closer to its own coffin.");
             else if(Held(Local.OwnerClientId)>=0) Say("Check the matching letter and blessing.");
         }
-        if(k[Interact].wasPressedThisFrame || (k[Interact].isPressed && (Target(Local,false).Item1 is "dig" or "bury") && Time.time>=digAt)){
+        if(k[Interact].wasPressedThisFrame || (k[Interact].isPressed && (Target(Local,false).Item1 is "dig" or "bury" or "seal") && Time.time>=digAt)){
             UseRpc(0); digAt=Time.time+.19f;
         }
         if(Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame) {swingUntil=Time.time+.48f; UseRpc(9);}
 
         if(k.gKey.wasPressedThisFrame) GearRpc(-1);
         if(k.bKey.wasPressedThisFrame)GearRpc(4);
-        if(S.platform==0 || Distance(Local.transform.position,stage)>6){
+        if(S.platform==0 || Distance(Local.transform.position,stage)>4){
             for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)GearRpc(j);
         } else {
         if(k.digit1Key.wasPressedThisFrame) UseRpc(3);

@@ -96,7 +96,7 @@ public static class ParishBuild
         RuleTest();
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{ScenePath}, target=BuildTarget.StandaloneWindows64,
-            locationPathName="Builds/"+(qa?"QA":Environment.GetCommandLineArgs().Contains("-relayBuild")?"Relay":"Windows")+"/TheLastFuneral.exe",
+            locationPathName="Builds/"+(qa?(Environment.GetCommandLineArgs().Contains("-nightBuild")?"NightQA":"QA"):Environment.GetCommandLineArgs().Contains("-nightBuild")?"Night":Environment.GetCommandLineArgs().Contains("-relayBuild")?"Relay":"Windows")+"/TheLastFuneral.exe",
             extraScriptingDefines=qa?new[]{"PARISH_QA"}:Array.Empty<string>(),
             options=BuildOptions.CompressWithLz4 });
         Debug.Log($"PARISH BUILD {result.summary.result} {result.summary.totalSize} bytes");
@@ -134,8 +134,49 @@ public static class ParishBuild
         s.Begin();s.Credit(2,"catch");s.Credit(1,"pair");
         Expect(s.Stats(2).caught==1 && s.Stats(1).paired==1 && s.Stats(1).seconds==1);
         s.Begin(); Expect(s.Stats(2).caught==0 && s.Stats(1).paired==0);
+        NightRules();
         RelayRules();
         Debug.Log("PARISH RULES PASS");
+    }
+    static void NightRules(){
+        void Check(bool pass,string label){if(!pass)throw new Exception("Long Night: "+label);}
+        Shift s=default;s.Begin();s.level=Shift.LongMode;s.siteOffset=7;s.stride=5;
+        Check(!s.Toll() && !s.Advance(),"no shortcut");
+        var sites=new System.Collections.Generic.HashSet<int>();
+        for(int w=0;w<3;w++){
+            if(w>0)Check(s.Advance() && !s.Advance() && s.Total==3*w && s.Wishes==3*w,"bank");
+            for(int i=0;i<3;i++){
+                if(w>0){
+                    Check(sites.Add(s.Site(i)) && !s.Apply(i,"catch",0,3) && !s.Apply(i,"seal",0,1),"locked");
+                    if(w==1){
+                        Check(s.Remember(i,0,1,1) && !s.Remember(i,1,2,1),"preview");
+                        Check(s.Remember(i,2,5,1) && s.Get(i).notes==0,"wrong echo");
+                        for(int j=1;j<=4;j++)Check(s.Remember(i,j,10+j,j),"echo");
+                    }else{
+                        Check(s.TakeLight(i,1) && !s.TakeLight(i,0) && !s.DeliverLight(i,0),"one courier");
+                        s.ReturnLight(i);
+                        Check(s.TakeLight(i,0) && s.DeliverLight(i,0) && !s.DeliverLight(i,0),"recovery");
+                    }
+                }
+                Check(s.Apply(i,"catch",0,0) && s.Apply(i,"place",0,0) && s.Apply(i,"seal",0,0) && s.Apply(i,"stage",0,0),"stage");
+                for(int j=1;j<=4;j++)Check(s.Apply(i,"rite"+j,0,0,j),"rite");
+                for(int j=0;j<2;j++)Check(s.Apply(i,"dig",0,2),"dig");
+                for(int j=0;j<2;j++)Check(s.Apply(i,"bury",0,2),"bury");
+                Check(s.Total==3*w+i+1 && s.phase==Shift.Active && !s.Toll(),"no early victory");
+            }
+        }
+        Check(s.LastCall && s.Bonus==180 && !s.Advance(),"last toll");
+        for(int i=0;i<3;i++){
+            double t=(4.5-i*.37)/.67;
+            Check(sites.Add(s.Site(i)) && !s.Strike(i,t-.7) && s.Strike(i,t) && !s.Strike(i,t+.1) &&
+                s.Strike(i,t+1/.67) && !s.Strike(i,t+2/.67),"bell timing");
+        }
+        Check(sites.Count==9 && s.Toll() && !s.Toll() && s.phase==Shift.Won,"end");
+        s.Begin();Check(s.Total==0 && s.Bonus==0 && s.Bells==0,"reset");
+        Check(s.Apply(0,"organ",0,0) && s.Apply(0,"supply",0,0) && s.Apply(0,"supply",0,0) &&
+            s.Apply(0,"supply",0,0) && s.Apply(0,"water",0,0) && s.Apply(0,"catch",0,0) && s.Bonus==45,"jobs");
+        s.Begin();Check(s.Extras==0,"clear jobs");
+        Debug.Log("PARISH LONG NIGHT PASS 9 plots / 9 sites / 3 jobs / reset");
     }
     static void RelayRules(){
         void Check(bool ok,string name){if(!ok)throw new Exception("Relay check failed: "+name);}

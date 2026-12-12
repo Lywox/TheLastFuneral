@@ -41,6 +41,11 @@ public partial class Funeral
         yield return new WaitForSeconds(1);
         yield return Tap(Key.Space);
         if(Intro || S.remaining!=720)throw new Exception("Expedition intro or clock");
+        yield return Tap(Key.Escape,1.6f);
+        if(!paused || S.remaining!=720)throw new Exception("Solo clock ran during pause");
+        yield return Tap(Key.Escape);
+        if(paused || BlockInput)throw new Exception("Solo pause did not release");
+        Debug.Log("QA SOLO PAUSE PASS");
         yield return Tap(Key.Digit4);yield return Tap(Key.G);
         if(rackA.Value.w!=4)throw new Exception("Missing spare");
         yield return Tap(Key.B);
@@ -241,7 +246,8 @@ public partial class Funeral
         yield return new WaitUntil(()=>CrewCount()==crew);
         yield return new WaitForSeconds(1);
         RegisterRpc(new Unity.Collections.FixedString64Bytes(new[]{"Rowan","Mira","Felix","Nora"}[seat]));
-        if(host){difficulty.Value=0; JobRpc(1);}
+        bool full=Array.IndexOf(args,"-longNight")>=0;
+        if(host){if(!full)difficulty.Value=0; JobRpc(1);}
         if(seat==2)SelectOutfit(1);
         if(seat==1){
             yield return new WaitUntil(()=>Request(0)==1);
@@ -290,6 +296,7 @@ public partial class Funeral
         }
         yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
+        if(full){yield return NightExercise(seat);yield break;}
         if(Array.IndexOf(args,"-relay")>=0){
             yield return RelayExercise(seat);yield break;
         }

@@ -100,6 +100,9 @@ public partial class Funeral
             case "drop":Line(12,2,6,12,6,17,9,21,15,21,18,17,18,12,12,2);Line(9,15,10,18);break;
             case "pin":Ring(12,9,3);Line(12,22,5,13,4,9,6,4,12,2,18,4,20,9,19,13,12,22);break;
             case "diamond":Line(12,1,21,12,12,23,3,12,12,1);Line(12,7,15,12,12,17,9,12,12,7);break;
+            case "smile":Ring(12,12,9);Line(9,9,9,10);Line(15,9,15,10);Line(8,14,10,16,14,16,16,14);break;
+            case "music":Line(9,17,9,6,19,3,19,15);Ring(6,17,2.8f);Ring(16,15,2.8f);break;
+            case "wave":Line(5,12,5,6,9,4,13,6,13,12);Line(9,13,9,21);Line(3,19,6,14,12,14,16,8);Line(16,3,18,5);Line(18,8,21,7);break;
             case "star":Line(12,1,14,10,22,12,14,14,12,23,10,14,2,12,10,10,12,1);break;
             case "candle":Line(8,21,8,10,16,10,16,21);Line(5,21,19,21);Line(12,8,10,6,12,1,14,6,12,8);Line(13,10,13,14);break;
             case "gear":Ring(12,12,3);Ring(12,12,7);for(int j=0;j<8;j++){float a=j*Mathf.PI/4;Line(12+7*Mathf.Cos(a),12+7*Mathf.Sin(a),12+10*Mathf.Cos(a),12+10*Mathf.Sin(a));}break;

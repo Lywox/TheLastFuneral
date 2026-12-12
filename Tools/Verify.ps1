@@ -1,5 +1,5 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$Encore,[switch]$Relay,[switch]$LongNight,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $report=Join-Path $root "EvidenceLocal"
@@ -29,6 +29,10 @@ try {
         if($Crew -ne 4 -or $Encore -or $LobbyOnly){throw "Use Relay with four players and a full start"}
         $size+=" -relay"
     }
+    if($LongNight){
+        if($Crew -ne 2 -or $LobbyOnly -or $Encore -or $Relay){throw "LongNight needs two players and a full start"}
+        $size+=" -longNight"
+    }
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
         $mode=if($i -eq 0){"Host"}else{"Join"}
@@ -36,7 +40,7 @@ try {
         Start-Sleep -Seconds 3
     }
     foreach($player in $players){
-        if(!$player.WaitForExit(210000) -or $player.ExitCode -ne 0){throw "Player did not finish normally"}
+        if(!$player.WaitForExit(300000) -or $player.ExitCode -ne 0){throw "Player did not finish normally"}
     }
     foreach($i in 0..($Crew-1)){
         $mode=if($i -eq 0){"Host"}else{"Join"}
@@ -45,6 +49,12 @@ try {
         if($i -eq 0 -and $log -notmatch "QA READY CANCEL PASS"){throw "Ready cancellation failed"}
         if($i -eq 0 -and $log -notmatch "PARISH ROUTES 19/19"){throw "Unreachable district"}
         if(($Crew -eq 4 -or $Encore) -and $log -notmatch "QA LOBBY EMOTES PASS"){throw "Missing shared lobby emote"}
+        if($LongNight){
+            if($log -notmatch "QA NINE WIN 9" -or $log -notmatch "QA NIGHT RESTART PASS" -or $log -notmatch "QA TOWER PASS" -or $log -notmatch "QA FIELD PASS"){throw "Night failed on $mode"}
+            if($i -eq 0 -and ($log -notmatch "QA CHAPEL TURN" -or $log -notmatch "QA PICKERS PASS")){throw "Controls or guidance failed"}
+            if($i -eq 1 -and $log -notmatch "QA LAUGH RECEIVED"){throw "Gesture missing"}
+            continue
+        }
         if($Encore){
             if($log -notmatch "QA DANCE DUO PASS"){throw "Missing dance bonus"}
             continue
@@ -60,7 +70,7 @@ try {
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}
         if($mode -eq "Host" -and ($log -notmatch 'HOST SAW CLIENT PICKUP' -or $log -notmatch 'HOST SAW CLIENT DROP')){throw "Host did not see both item transitions"}
     }
-    if($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
+    if($LongNight){Write-Output "Nine burials, field tasks, towers, final toll and restart passed"}elseif($Relay){Write-Output "Four skills, pass and seal passed"}elseif($Encore){Write-Output "Dance and distraction passed"}elseif($LobbyOnly){Write-Output "$Crew-player lobby passed"}else{Write-Output "$Crew-player lobby, match and restart passed"}
 } finally {
     foreach($player in $players){if(!$player.HasExited){$player.Kill()}}
 }

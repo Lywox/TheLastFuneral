@@ -145,7 +145,7 @@ public partial class Funeral
     void FinishBook(Shift now){
         if(finished==now.round)return;
         finished=now.round;
-        savings+=now.Bonus+now.Count*25+now.deliveries*15+(now.phase==Shift.Won?60:0);
+        savings+=now.Bonus+now.Total*25+now.deliveries*15+(now.phase==Shift.Won?60:0);
         reputation=Mathf.Clamp(reputation+(now.phase==Shift.Won?10:-4),0,100);
         if(now.phase==Shift.Won)wins++;
 #if !PARISH_QA
@@ -166,7 +166,7 @@ public partial class Funeral
             Text(x+26,y,455,25,Worker(j)+"    /    "+award,16,Brass);
             Text(x+26,y+25,455,23,$"Caught {r.caught}    Carried {r.carried}    Drops {r.dropped}    Rituals {r.rituals}    Errors {r.errors}",14,Chalk);
             Text(x+26,y+47,455,22,$"Dug {r.dug}    Buried {r.buried}    Speeches {r.distracted}    Supplies {r.supplied}    Carry {r.seconds}s",14,Dim);
-            Text(x+26,y+69,455,20,$"Lantern skills {r.skills}    Passes {r.passes}",14,Teal);
+            Text(x+26,y+69,455,20,$"Lantern skills {r.skills}    Passes {r.passes}    Field jobs {r.errands}",14,Teal);
             y+=97;
         }
     }

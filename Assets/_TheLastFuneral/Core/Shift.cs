@@ -2,23 +2,25 @@ using System;
 using Unity.Netcode;
 
 // One authoritative snapshot. Zero means an empty seat reference, otherwise seat + 1.
-public struct Shift : INetworkSerializeByMemcpy
+public partial struct Shift : INetworkSerializeByMemcpy
 {
     public const int Blessed=1, Sealed=2, Dug=4, Loose=8, Buried=16;
     public const int Waiting=0, Active=1, Won=2, Expired=3, Exposed=4;
     public struct Client {
         public int carrier, helper, stun, stability, warning, seen, dig, plot, kind, fill;
         public double lowered;
-        public int wish, outcome, capturedAt, relay;
+        public int wish, outcome, capturedAt, relay, courier, splashed, melody, notes, tuned;
+        public double revealUntil, struck;
     }
     public struct Record {
-        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes;
+        public int caught, carried, dropped, rituals, errors, dug, buried, distracted, supplied, seconds, paired, skills, cooldown, passes, errands;
     }
     Record r0,r1,r2,r3;
     public Record Stats(int slot)=>slot==0?r0:slot==1?r1:slot==2?r2:r3;
     public void Credit(int slot,string action){
         var r=Stats(slot);
         switch(action){
+            case "field":r.errands++;break;
             case "pass":r.passes++;break;
             case "catch":r.caught++;break;
             case "pickup":case "assist":r.carried++;break;
@@ -40,9 +42,9 @@ public struct Shift : INetworkSerializeByMemcpy
     public const int Express=0,Flawless=1,Early=2,Met=1,Missed=2;
     public const int Deadline=18;
     public int sanctuary,convoy,tracked,called;
-    public int Wishes => (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
-    public int Relays => (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
-    public int Bonus => Wishes*20+Relays*10;
+    public int Wishes => bankWishes+ (Has(0,Buried)&&a.outcome==Met?1:0)+(Has(1,Buried)&&b.outcome==Met?1:0)+(Has(2,Buried)&&c.outcome==Met?1:0);
+    public int Relays => bankRelays+ (a.relay==2?1:0)+(b.relay==2?1:0)+(c.relay==2?1:0);
+    public int Bonus => Wishes*20+Relays*10+Extras*15;
     public static int Recharge(int role)=>role switch{0=>36,1=>28,2=>24,_=>26};
     public bool InvokeSkill(int seat,int role,int target=-1,int visible=0){
         if(phase!=Active || seat<0 || seat>3 || role<0 || role>3 || Carry(seat)>=0)return false;
@@ -59,7 +61,7 @@ public struct Shift : INetworkSerializeByMemcpy
                 }
                 break;
             case 2:
-                if(target<0 || target>2 || Has(target,Dug|Buried))return false;
+                if(target<0 || target>2 || Has(target,Dug|Buried|Sleeping))return false;
                 var plot=Get(target);plot.dig=100;Set(target,plot);
                 cases|=Dug<<(6*target);digs++;record.dug++;break;
             case 3:
@@ -106,7 +108,7 @@ public struct Shift : INetworkSerializeByMemcpy
         if(suspicion>=100) phase=Exposed;
     }
     public void Escape(int i) {
-        if(Has(i,Buried)) return;
+        if(Has(i,Buried|Sleeping)) return;
         cases=(cases & ~((Blessed|Sealed)<<(6*i))) | (Loose<<(6*i));
         if(platform==i+1) platform=step=called=0;
         var v=Get(i); if(v.relay==1)v.relay=0; v.carrier=v.stun=v.warning=0; v.stability=80; Set(i,v);
@@ -133,6 +135,7 @@ public struct Shift : INetworkSerializeByMemcpy
             var v=Get(i);
             if(v.wish==Express && v.outcome==0 && v.capturedAt>0 && v.capturedAt-remaining>Deadline)v.outcome=Missed;
             if(v.stun>0) v.stun--;
+            if(v.splashed>0)v.splashed--;
             if(v.seen>0) v.seen--;
             Set(i,v);
         }
@@ -151,17 +154,18 @@ public struct Shift : INetworkSerializeByMemcpy
             speech=35; distraction=role==0?14:8; Alert(-8); return true;
         }
         if(cue=="organ" && organ==0){
-            organ=48; dance=12; distraction=18;Alert(-9);return true;
+            sideJobs|=1;organ=48; dance=12; distraction=18;Alert(-9);return true;
         }
         if(cue=="supply"){
-            bottles=3; water=bell=speech=0; Alert(-12); deliveries++;return true;
+            bottles=3; water=bell=speech=0; Alert(-12); deliveries++;if(deliveries>=2)sideJobs|=2;return true;
         }
         if(cue=="refill"){ bottles=3; return true; }
-        if(Has(i,Buried)) return false;
+        if(Has(i,Buried|Sleeping)) return false;
         if(cue=="water" && water==0 && bottles>0 && Has(i,Loose) && v.carrier==0) {
-            water=3; bottles--; v.stun=4; Set(i,v); return true;
+            water=3; bottles--; v.splashed=v.stun=4; Set(i,v); return true;
         }
         if(cue=="catch" && Has(i,Loose) && v.carrier==0 && Carry(slot)<0) {
+            if(v.stun>0 && v.splashed>0)sideJobs|=4;
             if(v.capturedAt==0)v.capturedAt=remaining;
             v.carrier=slot+1; captures++; if(v.kind==3){bottles=Math.Min(3,bottles+stolen);stolen=0;} if(i==1)dance=0;
         }
@@ -209,7 +213,7 @@ public struct Shift : INetworkSerializeByMemcpy
         Set(i,v);
         cases |= add<<(6*i);
         switch(slot){case 0: score0++;break; case 1: score1++;break; case 2: score2++;break; default: score3++;break;}
-        if(Count==3) phase=Won;
+        if(Count==3 && !Long) phase=Won;
         return true;
     }
 }

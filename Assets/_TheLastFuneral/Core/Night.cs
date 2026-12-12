@@ -70,6 +70,8 @@ public partial class Funeral
         if(reader!=s.reader){s.reader=reader; if(s.platform!=0) SendBook(reader);}
         for(int i=0;i<3;i++){
             var v=s.Get(i);
+            if(v.courier!=0 && !Seat(v.courier-1)){s.ReturnLight(i);continue;}
+            if(s.Has(i,Shift.Sleeping))continue;
             if(s.Has(i,Shift.Loose)){
                 if(v.carrier!=0){
                     var owner=Seat(v.carrier-1);
@@ -138,7 +140,7 @@ public partial class Funeral
             if(held>=0)s.Credit(seat,s.Get(held).helper>0?"pair":"carry");
         }
         for(int i=0;i<3;i++){
-            if(s.Has(i,Shift.Buried))continue;
+            if(s.Has(i,Shift.Buried|Shift.Sleeping))continue;
             var v=s.Get(i);
             if(v.fill>0)continue;
             if(s.Has(i,Shift.Loose)){
@@ -166,6 +168,7 @@ public partial class Funeral
             }
             s.Set(i,v);
         }
+        if(s.LastCall)return;
         if(--s.nextEvent<=0 && s.storm==0){
             s.nextEvent=Random.Range(36,58)*(s.level==0?2:1);
             if(s.level==3)s.nextEvent/=2;
@@ -180,7 +183,7 @@ public partial class Funeral
             if(s.eventKind==3 || s.eventKind==5){s.storm=13;s.eventKind+=10;}
             if(s.eventKind==4 && s.convoy==0){
                 for(int j=0;j<3;j++){
-                    if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried) || s.platform==j+1)continue;
+                    if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried|Shift.Sleeping) || s.platform==j+1)continue;
                     var v=s.Get(j);v.stability=24;v.warning=6;s.Set(j,v);CueRpc("warning",j);break;
                 }
             }

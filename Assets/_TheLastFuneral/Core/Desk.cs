@@ -6,6 +6,8 @@ using System.Linq;
 
 public partial class Funeral
 {
+    float jobUntil;
+    bool Tracking=>lanternOn || (Local && Gear(Slot(Local))==1);
     string lan;
     bool policies,credits,contacts,mapOpen;
     static string Addresses() {
@@ -18,12 +20,19 @@ public partial class Funeral
         foreach(var obj in net.SpawnManager.SpawnedObjectsList) if(obj.IsPlayerObject) count++;
         return count;
     }
-    string TaskName(int i) => S.Has(i,Shift.Buried)?"At rest":S.Get(i).fill>0?"Fill":S.Get(i).carrier>0?"Return":S.Has(i,Shift.Loose)?"Catch!":!S.Has(i,Shift.Sealed)?"Seal":S.platform==i+1?"Ritual":!S.Has(i,Shift.Blessed)?"Chapel":!S.Has(i,Shift.Dug)?"Dig":"Bury";
+    string TaskName(int i) => S.LastCall?(S.Get(i).tuned==2?"In tune":"Bell "+(char)('A'+i)):
+        S.Has(i,Shift.Sleeping)?(S.watch==1?"Echo":S.Get(i).courier>0?"En route":"Flame"):S.Has(i,Shift.Buried)?"At rest":S.Get(i).fill>0?"Fill":S.Get(i).carrier>0?"Return":S.Has(i,Shift.Loose)?"Catch!":!S.Has(i,Shift.Sealed)?"Seal":S.platform==i+1?"Ritual":!S.Has(i,Shift.Blessed)?"Chapel":!S.Has(i,Shift.Dug)?"Dig":"Bury";
     string NextTask() {
         int bone=S.Carry(Slot(Local));
         if(bone>=0) return "Return "+names[bone]+" to the same letter coffin";
+        if(S.LastCall || S.Flame(Slot(Local))>=0)return FieldObjective();
         if(S.platform>0) return "Complete the rite inside the chapel";
-        for(int i=0;i<3;i++) if(!S.Has(i,Shift.Buried|Shift.Loose))return TaskName(i)+"   /   "+names[i];
+        for(int i=0;i<3;i++) if(!S.Has(i,Shift.Buried|Shift.Loose|Shift.Sleeping)){
+            if(!S.Has(i,Shift.Sealed))return "Seal coffin "+names[i][0];
+            if(S.Get(i).fill>0)return "Finish filling plot "+names[i][0];
+            if(boxes[i].HeldBy.Value==Empty)return "Lift coffin "+names[i][0]+" with "+CarryKey+(S.Has(i,Shift.Blessed)?" and take it to its plot":" and take it to the chapel");
+        }
+        if(S.Long && S.watch>0 && !AnyRunner())return FieldObjective();
         return "Aim at a runaway and click to cast the net";
     }
     Camera eyes;
@@ -54,23 +63,23 @@ public partial class Funeral
         Stamp(darkL,0,top,315,152-top,Fade(Ink,.34f));
         Stamp(darkBottom,0,548,width,182-top,Fade(Ink,.8f));
         Glyph("coffin",42,40,28,Brass);
-        Text(68,21,180,39,"Burials    "+S.Count+" / 3",24,Chalk,false,true);
+        Text(68,21,180,39,"Burials    "+S.Total+" / "+S.Goal,24,Chalk,false,true);
         RectFill(32,61,196,1,Rule);
         for(int i=0;i<3;i++) {
             var task=TaskName(i); var col=task=="Catch!"?new Color(1,.76f,.57f):task=="At rest"?Teal:Chalk;
-            Text(34,68+i*25,104,24,names[i],16,Chalk);
+            Text(34,68+i*25,113,24,S.LastCall?places[S.Site(i)]:names[i],S.LastCall?14:16,Chalk);
             Text(150,68+i*25,94,24,task,15,col);
-            if(S.Has(i,Shift.Buried) || Act(slot)!=0) continue;
+            if(S.Has(i,Shift.Buried|Shift.Sleeping) || Act(slot)!=0) continue;
             float d=Distance(Bones(i),Local.transform.position);
             if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0 &&
-                (S.tracked>0 || lanternOn || (d<18 && Clear(Local.transform.position,Bones(i)))))
+                (S.tracked>0 || Tracking || (d<18 && Clear(Local.transform.position,Bones(i)))))
                 Mark(Bones(i)+Vector3.up*2,(S.Get(i).stun>0?"Stunned  ":kinds[S.Get(i).kind]+"  ")+names[i][0]+"   "+Mathf.CeilToInt(d)+"m",Red);
             if(held!=i && (S.Carry(slot)==i || Distance(Local.transform.position,boxes[i].transform.position)<7))
                 Mark(boxes[i].transform.position+Vector3.up*.9f,names[i],Brass);
             if((held==i && S.Has(i,Shift.Blessed)) || Distance(Plot(i),Local.transform.position)<5)
                 Mark(Plot(i)+Vector3.up*1.35f,"Plot "+names[i][0],Teal);
         }
-        if(lanternOn && eyes){
+        if(Tracking && eyes){
             for(int i=0;i<3;i++) if(S.Has(i,Shift.Loose) && S.Get(i).carrier==0)
                 for(int j=0;j<6;j++){
                     var p=tracks[i,j];
@@ -85,11 +94,11 @@ public partial class Funeral
             if(mate && mate!=Local)Mark(mate.transform.position+Vector3.up*1.25f,Worker(j),Teal);
             if(groundTools[j])Mark(groundTools[j].transform.position+Vector3.up*.8f,"B  "+gearNames[lastOnGround[j]],Brass);
         }
-        if(Distance(Local.transform.position,stops[S.errand])<20)Mark(stops[S.errand]+Vector3.up*1.6f,"Shipment   /   "+places[S.errand],Teal);
+        if(FieldAt(S.errand)<0 && Distance(Local.transform.position,stops[S.errand])<20)Mark(stops[S.errand]+Vector3.up*1.6f,"Shipment   /   "+places[S.errand],Teal);
         if(pingUntil>Time.time) Mark(ping,"Crew #"+(pingSeat+1),Teal);
         if(held>=0 && !S.Has(held,Shift.Blessed) && Local.transform.position.z<12)Mark(stage+Vector3.up*4.1f,"Chapel",Brass);
         if(Local.transform.position.z< -9)Mark(new Vector3(4,2,-14),"Tools",Brass);
-        if(Distance(Local.transform.position,bellPoint)<5) Mark(bellPoint+Vector3.up*2.8f,S.bell==0?"Bell":"Bell "+S.bell+"s",Brass);
+        if(!S.LastCall && Distance(Local.transform.position,bellPoint)<5) Mark(bellPoint+Vector3.up*2.8f,S.bell==0?"Bell":"Bell "+S.bell+"s",Brass);
         float mid=width*.5f;
         Text(mid-96,16,192,47,$"{S.remaining/60:00}:{S.remaining%60:00}",35,S.remaining<45?Red:Chalk,true,true);
         Divider(mid-79,66,158,Rule);
@@ -98,7 +107,7 @@ public partial class Funeral
         RectFill(width-242,66,207,4,Fade(Dim,.35f));RectFill(width-242,66,2.07f*S.suspicion,4,S.suspicion>65?Red:Brass);
         if(S.distraction>0)Text(width-242,82,207,27,"Distracted   "+S.distraction+"s",16,Teal,true);
         if(Act(slot)!=0){
-            Text(mid-310,623,620,54,Act(slot)==3?"Perfectly normal.":Act(slot)==2?"Two dancers can distract the guests.":"Over here!",24,Chalk,true,true);
+            Text(mid-310,623,620,54,Act(slot)==4?"No laughing in the chapel.":Act(slot)==3?"Perfectly normal.":Act(slot)==2?"Two dancers can distract the guests.":"Over here!",24,Chalk,true,true);
             return;
         }
         RectFill(mid-2,358,4,4,Chalk);
@@ -107,7 +116,9 @@ public partial class Funeral
             Text(mid-306,89,612,34,note,17,Chalk,true);
         }
         bool ledger=!typing && Keyboard.current?.tabKey.isPressed==true;
-        if(!ledger && S.platform>0 && held<0){
+        var (action,index)=Target(Local,false);
+        FieldHud(mid,action,index,ledger);
+        if(!ledger && S.platform>0 && held<0 && !FieldAction(action) && S.Flame(slot)<0 && (slot+1==S.reader || Distance(Local.transform.position,stage)<7)){
             Panel(mid-290,469,580,90);
             Text(mid-290,481,580,28,"1   Left candle      2   Water      3   Right candle      4   Bell",17,Brass,true);
             string verse="Ask "+Worker(Mathf.Max(0,S.reader-1))+" for the order";
@@ -116,11 +127,12 @@ public partial class Funeral
             else if(slot+1==S.reader && bookOrder>=0)verse+="     V  Call";
             Text(mid-290,512,580,32,verse+"     /     "+S.step+" of 4",18,Teal,true);
         }
-        var (action,index)=Target(Local,false);
         string hint=action=="bell"?(S.bell>0?"Bell ready in "+S.bell+"s":"E   Ring bell"):
             action!=""?"E   "+char.ToUpper(action[0])+action.Substring(1)+" "+names[index]:
-            held>=0 && S.Has(held,Shift.Loose)?"Catch skeleton "+names[held]:
+            held>=0 && S.Has(held,Shift.Loose)?"Drop the empty coffin before catching "+names[held][0]:
             held>=0?(S.Has(held,Shift.Blessed)?"To plot ":"To chapel   ")+names[held]: NextTask();
+        if(FieldAction(action))hint=FieldHint(action,index);
+        if(action=="place")hint="Hold E   Place and seal "+names[index][0];
         if(action=="equip") hint="E    Borrow "+new[]{"book","lantern","shovel","net"}[(Gear(slot)+1)%4];
         if(action=="dig") hint="Hold E    Dig "+names[index]+"    "+S.Get(index).dig+"%";
         if(action=="supply")hint="E    Collect shipment   /   "+places[S.errand];
@@ -135,7 +147,7 @@ public partial class Funeral
             Text(mid-200,542,400,33,(v.helper>0?"Pair":"Solo")+"   /   Stability "+v.stability+"%",16,v.stability<35?Red:Teal,true);
         }
         var (carry,n)=Target(Local,true);
-        if(carry!="") hint+="      /      F   "+(carry=="release"?"Release":carry=="assist"?"Assist":held>=0?"Drop":"Carry "+names[n]);
+        if(carry!="") hint+="      /      F   "+(carry==Return?"Return flame":carry=="release"?"Release":carry=="assist"?"Assist":held>=0?"Drop":"Carry "+names[n]);
         if(settings.bind==1)hint=hint.Replace("E   ","~   ").Replace("F   ","E   ").Replace("~   ","F   ").Replace("Hold E ","Hold F ");
         float length=Mathf.Clamp(hint.Length*8.9f+54,220,720);
         Stamp(bloom,mid-length,543,length*2,117,Fade(Ink,.98f));
@@ -147,9 +159,10 @@ public partial class Funeral
         Text(78,674,299,25,"Q    Holy water",15,Chalk);
         for(int i=0;i<3;i++)Glyph("drop",210+i*22,687,17,i<S.bottles?Teal:Fade(Dim,.39f));
         if(S.water>0)Text(276,672,69,30,S.water+"s",15,Brass);
-        Text(width-348,646,318,25,"M   Map       Tab   Wishes       Enter   Chat",15,Chalk,true);
-        Text(width-384,674,354,24,"T   Camera     L   Lamp     V   Ping     Esc   Guide",15,Chalk,true);
+        if(jobUntil>Time.time)Text(width-310,264,280,30,"Side job complete    +$15",18,Teal,true);
+        Text(width-384,674,354,24,"Alt   Click     M   Map     Tab   Jobs     Esc   Guide",15,Chalk,true);
         if(Witness(Local.transform.position))Text(width-277,120,269,32,S.speech>0?"Speech   "+S.speech+"s":"R   Distract guests",16,Brass,true);
         RelayHud(mid,slot,held);
+        Belt(mid,slot,action!=Recall && !(S.platform>0 && Distance(Local.transform.position,stage)<=4));
     }
 }
