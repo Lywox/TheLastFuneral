@@ -38,6 +38,7 @@ public partial class Funeral
             if(id==occupants[i])continue;
             occupants[i]=id;
             NameAt(i).Value=default;
+            colours.Value&=~(3<<(i*2));
             // A new group should explicitly confirm the start again.
             readyMask.Value=requests.Value=0;
             departure.Value=0;
@@ -86,6 +87,7 @@ public partial class Funeral
         if(!registered && Local && Slot(Local)>=0){
             registered=true;
             RegisterRpc(new FixedString64Bytes(nickname.Trim()));
+            DressRpc(look);
         }
         if(!IsServer)return;
         RefreshRoster();
@@ -129,7 +131,7 @@ public partial class Funeral
                 cast[i]=Undertaking.Make(models[i]).transform;
                 cast[i].SetParent(root.transform,false);
                 if(roleTools!=null && roleTools.Length==4){
-                    var tool=Prop(roleTools[i],cast[i],new Vector3(.40f,i==0?.80f:i==1?.72f:.79f,.32f));
+                    var tool=Prop(roleTools[i],Undertaking.Grip(cast[i].gameObject),Vector3.zero);
                     tool.transform.localRotation=Quaternion.Euler(i==0?-58:0,0,-16);
                     tool.transform.localScale=Vector3.one*(i>=2?.73f:1);
                 }
@@ -143,6 +145,12 @@ public partial class Funeral
         for(int i=0;i<4;i++){
             float t=Time.time*1.65f+i;
             var model=cast[Role(i)];
+            int shade=Seat(i)?Look(i):0;
+            int role=Role(i);
+            if(castLooks[role]!=shade){
+                Wear(model.gameObject,role,shade);castLooks[role]=shade;
+            }
+            Undertaking.Pose(model.gameObject,Ready(i) && t%10<1.8f?"wave":"idle",t);
             model.localPosition=new Vector3((i-1.5f)*2.28f,-.92f+.014f*Mathf.Sin(t),4);
             model.localRotation=Quaternion.Euler(0,180+(i-1.5f)*6+Mathf.Sin(t)*4,1.2f*Mathf.Sin(t));
         }
@@ -157,13 +165,13 @@ public partial class Funeral
         int mine=Slot(Local), count=CrewCount(), ready=0;
         float x=(width-992)/2;
         RectFill(0,-720,width,2160,new Color(.015f,.03f,.05f,.73f));
-        Text(x,22,486,24,"R I V E R H I L L    /    NIGHT SHIFT",14,Brass);
-        Text(x,46,470,60,"Crew lobby",42,Chalk,false,true);
-        Text(x,105,490,26,count+" / 4 on duty     •     Choose a role, then ready up.",16,Dim);
+        Tailor(mine,x+262);
+        Text(x,36,254,60,"Crew lobby",38,Chalk,false,true);
+        Text(x,105,490,26,count+" / 4 on duty",16,Dim);
         RectFill(x+524,31,468,100,Ink);
         var ips=IsServer?lan.Split(new[]{"   /   "},System.StringSplitOptions.RemoveEmptyEntries):new[]{address};
 #if PARISH_QA
-        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-lobbyOnly")>=0)ips=new[]{"127.0.0.1"};
+        ips=new[]{"127.0.0.1"};
 #endif
         bool valid=ips.Length>0 && System.Net.IPAddress.TryParse(ips[addressIndex%ips.Length],out _);
         string host=valid?ips[addressIndex%ips.Length]:"No LAN address";
@@ -171,7 +179,7 @@ public partial class Funeral
         Text(x+543,72,198,44,host,19,Chalk);
         if(ips.Length>1 && Button(x+738,72,81,"Next"))addressIndex=(addressIndex+1)%ips.Length;
         if(valid && Button(x+830,72,144,"Copy IP")){
-            GUIUtility.systemCopyBuffer=host; Say("Host IP copied. Friends can paste it into Join Lobby.");
+            GUIUtility.systemCopyBuffer=host; Say("Copied. Share this address on your LAN.");
         }
         const float top=154;
         if(lineup)GUI.DrawTexture(new Rect(x,top+55,992,248),lineup);
@@ -201,8 +209,15 @@ public partial class Funeral
         string status=count<2?"Waiting for a friend   /   LAN only":ready+" of "+count+" ready";
         if(departure.Value>0)status="Shift begins in "+Mathf.Max(1,Mathf.CeilToInt((float)(departure.Value-net.ServerTime.Time)));
         if(noteUntil>Time.time)status=note;
-        Text(x+151,613,540,30,status,17,Teal);
-        Text(x+151,643,525,28,"All connected players must be ready. Changing role resets readiness.",14,Dim);
+        Text(x+151,613,331,30,status,16,Teal);
+        string mode=modes[difficulty.Value]+"   "+(limits[difficulty.Value]/60)+" min";
+        if(IsServer && departure.Value==0){
+            if(Button(x+487,621,220,mode+"   ›")){
+                difficulty.Value=(difficulty.Value+1)%modes.Length;
+                readyMask.Value=0;
+            }
+        }else Text(x+487,621,220,44,mode,17,Brass,true);
+        Text(x+151,643,334,28,"Everyone must be ready to begin.",14,Dim);
         if(IsServer && count==1){
             if(Button(x+725,621,247,"Practise alone") && net.ConnectedClients.Count==1) Begin();
         } else if(Button(x+725,621,247,Ready(mine)?"Cancel ready":"Ready",!Ready(mine)))ReadyRpc(!Ready(mine));

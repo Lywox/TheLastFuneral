@@ -458,6 +458,7 @@ MonoBehaviour:
   bookArt: {fileID: 100000, guid: f4a0e97ec4f5b53f66ede9252ae6efbc, type: 3}
   candleArt: {fileID: 100000, guid: b2e69a1912bdce9ab6d1001ae835a3f2, type: 3}
   waterArt: {fileID: 100000, guid: 44399720c3be74b6963557846b704fab, type: 3}
+  moundArt: {fileID: 100000, guid: e32698ea89b0e897e23bd0c7995d1a76, type: 3}
 --- !u!114 &528252591
 MonoBehaviour:
   m_ObjectHideFlags: 0

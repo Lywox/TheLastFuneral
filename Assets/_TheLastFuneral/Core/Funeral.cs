@@ -20,10 +20,10 @@ public partial class Funeral : NetworkBehaviour
     }
     readonly NetworkVariable<int> roles = new(228); // two bits per seat, identity order
     static readonly string[] jobs={"Priest","Undertaker","Gravedigger","Bone Hunter"};
-    static readonly string[] names={"A · Aldo","B · Belle","C · Cyril"};
+
     const ulong Empty=ulong.MaxValue;
     readonly float[] nextAction=new float[4];
-    static Vector3 Plot(int i)=>new((i-1)*5,0,7);
+
     static Vector3 Dock(int i)=>new((i-1)*5,.38f,-5);
     static readonly Vector3 bellPoint=new(3.35f,0,18.9f), altarPoint=new(0,0,19.3f), stage=new(0,0,16.5f);
     int Role(int seat) => (roles.Value>>(seat*2))&3;
@@ -34,12 +34,15 @@ public partial class Funeral : NetworkBehaviour
     bool connecting,leaving,paused,muted;
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
-    public static bool BlockInput => Instance && (Instance.paused || Instance.S.phase!=Shift.Active);
+    public static bool BlockInput => Instance && (Instance.paused || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
     public float SpeedFactor {
         get {
             if(!Local) return .52f;
             int i=Held(Local.OwnerClientId);
-            return i<0?.52f:S.Get(i).helper>0?.56f:Role(Slot(Local))==1?.44f:.32f;
+            float factor=i<0?.52f:S.Get(i).helper>0?.56f:Role(Slot(Local))==1?.44f:.32f;
+            if(i>=0 && S.Get(i).kind==2 && S.Get(i).helper==0)factor*=.68f;
+            if(S.eventKind==15 && S.storm>1 && !Witness(Local.transform.position))factor*=.78f;
+            return factor;
         }
     }
     void Awake() { Instance=this; Application.runInBackground=true; Application.targetFrameRate=90; }
@@ -47,13 +50,19 @@ public partial class Funeral : NetworkBehaviour
         net.OnClientStopped+=Stopped;
         net.OnTransportFailure+=Failed;
         SetupView();
+        BootOptions();
         SmokeStart();
     }
     void Stopped(bool _) { if(!leaving && connecting) Failed(); }
-    void Failed() { if(!leaving) StartCoroutine(Leave("Connection closed. Check the host address.")); }
+    void Failed() {
+        if(leaving)return;
+        var reason=net.DisconnectReason;
+        StartCoroutine(Leave(string.IsNullOrEmpty(reason)?"Check the address, game version and LAN.":reason));
+    }
     public override void OnDestroy() {
         if(net) {net.OnClientStopped-=Stopped; net.OnTransportFailure-=Failed;}
-        DisposeCast();
+        Shader.SetGlobalFloat("_ParishMist",0);
+        DisposeCast(); FreeRoutes(); FreeOptions();
         if(Instance==this) Instance=null;
         base.OnDestroy();
     }
@@ -62,11 +71,13 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=3; // Reject clients with the old Shift layout before scene sync.
+        net.NetworkConfig.ProtocolVersion=4; // Reject clients with the old Shift layout before scene sync.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
         var args=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(args,"-tour")>=0)port=7788;
+        if(Array.IndexOf(args,"-parishShots")>=0)port=7787;
         if(Array.IndexOf(args,"-three")>=0) port=7783;
         if(Array.IndexOf(args,"-four")>=0) port=7784;
 #endif
@@ -95,20 +106,28 @@ public partial class Funeral : NetworkBehaviour
     public override void OnNetworkDespawn() { state.OnValueChanged-=Changed; }
     void Changed(Shift prev,Shift now) {
         if(now.phase==prev.phase && now.round==prev.round) return;
-        paused=false;
+        paused=typing=mapOpen=policies=false;
+        if(now.phase==Shift.Won || now.phase==Shift.Exposed || now.phase==Shift.Expired)FinishBook(now);
+        if(now.phase==Shift.Active){
+            SyncGraves(now); bookOrder=-1;
+            endCamera=false;
+            for(int j=0;j<3;j++)filled[j].transform.rotation=Quaternion.Euler(0,180,0);
+        }
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
-        if(now.phase==Shift.Waiting) registered=false;
+        if(now.phase==Shift.Waiting){registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;
         departure.Value=0; readyMask.Value=requests.Value=0;
         borrowed.Value=0;
+        for(int j=0;j<4;j++)Rack(j).Value=Vector4.zero;
         Array.Clear(nextAction,0,4);
         for(int i=0;i<3;i++) ResetBox(i);
         var s=S; s.Begin(); StartNight(ref s); state.Value=s;
-        nextTick=Time.timeAsDouble+1;
+        dawn.Value=net.ServerTime.Time+6.5;
+        nextTick=Time.timeAsDouble+7.5;
         if(GameManager.Instance.CurrentState.Value==GameState.Lobby) GameManager.Instance.StartGameRpc();
         else ResetCrewRpc();
         CueRpc("start",0);
@@ -152,6 +171,13 @@ public partial class Funeral : NetworkBehaviour
             if(d<nearest && Clear(pos,point)) {nearest=d; best=(action,i);}
         }
         if(!carry && held<0) {
+            if(Distance(pos,stops[S.errand])<3.5f && Clear(pos,stops[S.errand]))return ("supply",0);
+            if(Distance(pos,stops[2])<3.5f)return ("equip",0);
+            if(S.platform>0){
+                int sign=PointedSign(player);
+                if(sign>0)return ("rite"+sign,S.platform-1);
+            }
+            if(S.organ==0) Offer("organ",0,new Vector3(-3.4f,0,18.9f),2.6f);
             if(Distance(pos,new Vector3(4,0,-14))<2.7f) return ("equip",0);
             Offer("bell",0,bellPoint,2);
             if(S.bottles<3) Offer("refill",0,altarPoint,2.4f);
@@ -161,7 +187,7 @@ public partial class Funeral : NetworkBehaviour
             var box=boxes[i];
             Vector3 p=box.transform.position;
             if(carry) {
-                if(S.platform==i+1) continue;
+                if(S.platform==i+1 || S.Get(i).fill>0) continue;
                 if(box.HeldBy.Value==Empty) Offer("pickup",i,p,3.2f);
                 else if(S.Get(i).helper==0) Offer("assist",i,p);
                 continue;
@@ -182,7 +208,7 @@ public partial class Funeral : NetworkBehaviour
     [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
     void UseRpc(int input,RpcParams rpc=default) {
         ulong id=rpc.Receive.SenderClientId;
-        if(S.phase!=Shift.Active || !net.ConnectedClients.TryGetValue(id,out var client)) return;
+        if(S.phase!=Shift.Active || Intro || !net.ConnectedClients.TryGetValue(id,out var client)) return;
         var player=client.PlayerObject;
         int slot=Slot(player);
         if(slot<0 || slot>=4 || Time.time<nextAction[slot] || input<0 || input>9) return;
@@ -205,14 +231,16 @@ public partial class Funeral : NetworkBehaviour
             i=s.platform-1;
             if(i<0 || Distance(pos,stage)>4 || Distance(boxes[i].transform.position,stage)>1 ||
                 Distance(pos,input==6?bellPoint:altarPoint)>5.6f || !Clear(pos,stage)) return;
+            if(Held(id)>=0 || s.Carry(slot)>=0)return;
             cue="rite"+(input-2);
         }
-        if(input==7) { cue="speech"; i=0; if(pos.z<13 || Mathf.Abs(pos.x)>6)return; }
+        if(input==7) { cue="speech"; i=0; if(!Witness(pos))return; }
         if(input==8) {
             nextAction[slot]=Time.time+.7f;
             PingRpc(pos+player.transform.forward*4,slot); return;
         }
         if(cue=="") return;
+        if(cue.StartsWith("rite") && (s.platform!=i+1 || Distance(boxes[i].transform.position,stage)>1))return;
         var box=boxes[i];
         var v=s.Get(i);
         if(cue=="equip"){
@@ -232,7 +260,7 @@ public partial class Funeral : NetworkBehaviour
                 box.Release(); v.helper=0;
                 bool safe=Distance(box.transform.position,stage)<2.3f || Distance(box.transform.position,Plot(i))<2.5f;
                 if(!safe) {
-                    s.drops++; v.stability=Math.Max(0,v.stability-38);
+                    s.Credit(slot,"drop"); s.drops++; v.stability=Math.Max(0,v.stability-38);
                     if(Witness(pos) && s.distraction==0) s.Alert(12);
                 }
             }
@@ -241,10 +269,16 @@ public partial class Funeral : NetworkBehaviour
         else {
             int old=s.mistakes;
             if(!s.Apply(i,cue,slot,role,Orders[order][s.step])) return;
+            if(cue=="supply"){
+                s.errand=(s.errand+UnityEngine.Random.Range(1,stops.Length))%stops.Length;
+            }
             if(cue=="bury" || cue=="stage") {
                 box.Release(); v=s.Get(i); v.helper=0; s.Set(i,v);
                 var rb=box.GetComponent<Rigidbody>(); rb.isKinematic=true;
-                rb.position=cue=="bury"?Plot(i)+Vector3.down:stage+Vector3.up*.5f;
+                if(cue=="bury" && v.lowered==0){
+                    v.lowered=net.ServerTime.Time; s.Set(i,v);
+                }
+                rb.position=cue=="bury"?Plot(i)+Vector3.down*.63f:stage+Vector3.up*.5f;
                 rb.rotation=Quaternion.identity;
                 box.transform.SetPositionAndRotation(rb.position,rb.rotation);
                 if(cue=="stage"){order=UnityEngine.Random.Range(0,Orders.Length); SendBook(s.reader);}
@@ -257,9 +291,12 @@ public partial class Funeral : NetworkBehaviour
                 } else cue="verse";
             }
             if(cue=="dig" && !s.Has(i,Shift.Dug)) cue="shovel";
+            if(cue=="bury" && !s.Has(i,Shift.Buried))cue="fill";
         }
+        if(cue!="drop")s.Credit(slot,cue);
         state.Value=s;
-        nextAction[slot]=Time.time+(cue=="shovel"?.55f:cue=="seal" && role!=1?.72f:.32f);
+        ActionRpc(slot,cue,i);
+        nextAction[slot]=Time.time+(cue=="shovel" || cue=="fill"?.55f:cue=="seal" && role!=1?.72f:.32f);
         CueRpc(cue,i);
         if(s.phase==Shift.Won) CueRpc("win",i);
         if(s.phase==Shift.Exposed) CueRpc("lose",i);
@@ -267,13 +304,14 @@ public partial class Funeral : NetworkBehaviour
     void Update() {
         if(leaving) return;
         if(connecting && !Local && Time.realtimeSinceStartup-connectAt>18) {Failed();return;}
-        if(!IsSpawned) { MenuView(); return; }
+        if(!IsSpawned) { MenuView(); NightAudio.UpdateMix("waltz",foyer.transform.position,false); return; }
         ShowCast(S.phase==Shift.Waiting);
-        if(S.phase==Shift.Waiting){ LobbyTick(); return; }
-        if(IsServer && S.phase==Shift.Active) {
+        if(S.phase==Shift.Waiting){ LobbyTick(); NightAudio.UpdateMix("waltz",foyer.transform.position,false); return; }
+        if(Intro && Local && Keyboard.current?.spaceKey.wasPressedThisFrame==true) SkipRpc();
+        if(IsServer && S.phase==Shift.Active && !Intro) {
             for(int i=0;i<3;i++) {
                 var p=boxes[i].transform.position;
-                if(!S.Has(i,Shift.Buried) && (p.y < -3 || p.y>6 || Mathf.Abs(p.x)>14.8f || p.z>20 || p.z< -18)) ResetBox(i);
+                if(!S.Has(i,Shift.Buried) && (p.y < -6 || p.y>12 || Mathf.Abs(p.x)>50 || Mathf.Abs(p.z)>50)) ResetBox(i);
             }
             Simulate();
             while(Time.timeAsDouble>=nextTick && S.phase==Shift.Active) {
@@ -285,58 +323,91 @@ public partial class Funeral : NetworkBehaviour
             }
         }
         if(!Local || Slot(Local)<0) return;
-        UpdateView();
+        UpdateView(); SceneBeat(); Ambient();
+        if(Intro)return;
+        if(S.phase==Shift.Active){
+            var p=Local.transform.position;
+            if(p.y< -7 || Mathf.Abs(p.x)>51 || Mathf.Abs(p.z)>51){
+                var motor=Local.GetComponent<CharacterController>();
+                motor.enabled=false; Local.transform.position=Spawn(Slot(Local)); motor.enabled=true;
+                Say("Back at the loading bay.");
+            }
+        }
         var k=Keyboard.current;
         if(k==null || S.phase!=Shift.Active) return;
+        if(typing){
+            if(k.escapeKey.wasPressedThisFrame){typing=false; chatInput="";}
+            else if(k.enterKey.wasPressedThisFrame){if(chatInput.Trim().Length>0)ChatRpc(new Unity.Collections.FixedString128Bytes(chatInput.Trim()));typing=false;chatInput="";}
+            return;
+        }
+        if(k.enterKey.wasPressedThisFrame && !paused){typing=true;return;}
+        if(k.escapeKey.wasPressedThisFrame && mapOpen){mapOpen=false;return;}
         if(k.escapeKey.wasPressedThisFrame) Pause(!paused);
         if(paused) return;
-        if(k.eKey.wasPressedThisFrame && Target(Local,false).Item1==""){
+        if(k[Interact].wasPressedThisFrame && Target(Local,false).Item1==""){
             int bone=S.Carry(Slot(Local));
             if(bone>=0) Say("Bring "+names[bone]+" closer to its own coffin.");
             else if(Held(Local.OwnerClientId)>=0) Say("Check the matching letter and blessing.");
         }
-        if(k.eKey.wasPressedThisFrame || (k.eKey.isPressed && Target(Local,false).Item1=="dig" && Time.time>=digAt)){
+        if(k[Interact].wasPressedThisFrame || (k[Interact].isPressed && (Target(Local,false).Item1 is "dig" or "bury") && Time.time>=digAt)){
             UseRpc(0); digAt=Time.time+.19f;
         }
         if(Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame) {swingUntil=Time.time+.48f; UseRpc(9);}
+        if(k.mKey.wasPressedThisFrame)mapOpen=!mapOpen;
+        if(k.gKey.wasPressedThisFrame) GearRpc(-1);
+        if(k.bKey.wasPressedThisFrame)GearRpc(4);
+        if(S.platform==0 || Distance(Local.transform.position,stage)>6){
+            for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)GearRpc(j);
+        } else {
         if(k.digit1Key.wasPressedThisFrame) UseRpc(3);
         if(k.digit2Key.wasPressedThisFrame) UseRpc(4);
         if(k.digit3Key.wasPressedThisFrame) UseRpc(5);
         if(k.digit4Key.wasPressedThisFrame) UseRpc(6);
+        }
         if(k.rKey.wasPressedThisFrame) UseRpc(7);
         if(k.lKey.wasPressedThisFrame) lanternOn=!lanternOn;
         if(k.vKey.wasPressedThisFrame) UseRpc(8);
-        if(k.fKey.wasPressedThisFrame) UseRpc(1);
+        if(k[CarryKey].wasPressedThisFrame) UseRpc(1);
         if(k.qKey.wasPressedThisFrame) UseRpc(2);
     }
     void Pause(bool value) {
-        paused=value; Cursor.visible=value;
+        policies=mapOpen=false;paused=value; Cursor.visible=value;
         Cursor.lockState=value?CursorLockMode.None:CursorLockMode.Locked;
     }
     void Say(string text) {note=text; noteUntil=Time.time+2.8f;}
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void CueRpc(string cue,int i) {
-        var loc=cue=="dig"||cue=="bury"?Plot(i):cue=="bell"?bellPoint:cue=="catch"?Bones(i):boxes[i].transform.position;
+        var loc=cue=="dig"||cue=="bury"||cue=="shovel"||cue=="fill"?Plot(i):cue=="bell"?bellPoint:cue=="catch"?Bones(i):boxes[i].transform.position;
         if(cue=="verse" || cue=="mistake" || cue=="bless") loc=altarPoint;
-        Effect(cue switch {"shovel"=>"dig","place"=>"pickup","stage"=>"seal","verse"=>"click","mistake"=>"escape",_=>cue},loc);
+        Effect(cue switch {"shovel" or "fill"=>"dig","place"=>"pickup","stage"=>"seal","verse"=>"click","mistake"=>"mistake",_=>cue},loc);
         if(cue=="start"){
             NightAudio.Play("bell");
             for(int j=0;j<3;j++) for(int k=0;k<6;k++) tracks[j,k]=Vector3.zero;
         }
         if(cue=="bless") NightAudio.Play("bell");
+        if(cue=="witness") NightAudio.At(S.suspicion>70?"panic":"guest",stage+Vector3.up);
         string id=names[i];
         Say(cue switch {
             "escape" => id+" is taking a walk. Catch the skeleton!",
             "rattle" => id+" popped the lid. Seal it again!",
             "catch" => id+" caught! Return to the matching coffin.",
-            "bell" => "Runners frozen. Belle loves this song!",
+            "bell" => "Runners frozen. The dancer loves this song!",
             "water" => "Stunned! Cast the net now.",
             "bury" => id+" has finally clocked out.",
             "bless" => id+" blessed. Carry to the matching plot.",
             "seal" => id+" secured. Take it inside the chapel.",
             "dig" => "Plot "+id+" is ready.",
-            "pickup" => "Carrying "+id+"  /  F to drop",
+            "pickup" => "Carrying "+id+"  /  "+CarryKey+" to drop",
             "drop" => "Mind the toes!",
+            "fill" => "Hold the action key to cover the coffin.",
+            "mist" => "Fog rolling in. Use L to track footprints.",
+            "rain" => "Muddy paths ahead. Watch your speed.",
+            "waltz" => "The organ is about to play!",
+            "dance" => "The dancer is on the loose!",
+            "thief" => "The thief took water! Catch them to recover it.",
+            "witness" => "The guests saw a skeleton!",
+            "organ" => "Organ playing. Keep the dancer away!",
+            "supply" => "Shipment collected. Supplies restored.",
             "start" => "Midnight! All three clients have escaped.",
             "place" => "Close the lid before they get out!",
             "stage" => "Read the book. Follow the four signs.",
@@ -346,7 +417,7 @@ public partial class Funeral : NetworkBehaviour
             "speech" => "Heads bowed. Make it quick!",
             "refill" => "Three splashes ready.",
             "assist" => "Two on the handles. Walk together.",
-            "shovel" => "Keep holding E to dig.",
+            "shovel" => "Keep holding "+Interact+" to dig.",
             "warning" => "Lid rattling! Stop and steady the coffin.",
             _ => ""
         });

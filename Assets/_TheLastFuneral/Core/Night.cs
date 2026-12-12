@@ -3,7 +3,15 @@ using UnityEngine;
 
 public partial class Funeral
 {
-    static readonly int[][] Orders={new[]{1,2,3,4},new[]{3,1,2,4},new[]{2,3,1,4}};
+    public static readonly int[][] Orders=GenerateOrders();
+    static int[][] GenerateOrders(){
+        var list=new System.Collections.Generic.List<int[]>();
+        for(int a=1;a<=4;a++)for(int b=1;b<=4;b++)for(int d=1;d<=4;d++){
+            if(a==b || b==d || a==d)continue;
+            list.Add(new[]{a,b,d,10-a-b-d});
+        }
+        return list.ToArray();
+    }
     readonly NetworkVariable<Vector3> runnerA=new(), belle=new(), runnerC=new();
     readonly Vector3[] travel=new Vector3[3], lastLead=new Vector3[3], lastHelp=new Vector3[3], lastFacing=new Vector3[3];
     readonly float[] steer=new float[3];
@@ -12,34 +20,28 @@ public partial class Funeral
     Vector3 ping;
     NetworkVariable<Vector3> Position(int i)=>i==0?runnerA:i==1?belle:runnerC;
     Vector3 Bones(int i)=>Position(i).Value;
-    void MoveBone(int i,Vector3 p) {
-        p.y=0; p.x=Mathf.Clamp(p.x,-8,8); p.z=Mathf.Clamp(p.z,-11,18);
-        if(p.z>12) p.x=Mathf.Clamp(p.x,-1,1);
-        Position(i).Value=p;
-    }
     NetworkObject Seat(int seat){
         if(seat<0 || !net || !net.IsListening) return null;
         foreach(var o in net.SpawnManager.SpawnedObjectsList)
             if(o.IsPlayerObject && Slot(o)==seat) return o;
         return null;
     }
+    static readonly RaycastHit[] hits=new RaycastHit[48];
+    static readonly Collider[] overlaps=new Collider[32];
     static bool Clear(Vector3 p,Vector3 q) {
-        // Only the masonry interrupts the low interaction ray.
-        p.y=q.y=1.28f;
-        foreach(var hit in Physics.RaycastAll(p,q-p,Vector3.Distance(p,q)))
-            if(hit.collider.GetComponentInParent<Churchyard>()) return false;
+        p.y=Churchyard.FloorHeight(p)+1.35f;
+        q.y=Churchyard.FloorHeight(q)+1.35f;
+        if(Mathf.Abs(p.y-q.y)>2.2f)return false;
+        int n=Physics.RaycastNonAlloc(p,q-p,hits,Vector3.Distance(p,q),~0,QueryTriggerInteraction.Ignore);
+        for(int j=0;j<n;j++) if(hits[j].collider.GetComponentInParent<Churchyard>())return false;
         return true;
     }
     bool Aimed(NetworkObject actor,int i){
         var delta=Bones(i)-actor.transform.position; delta.y=0;
         return delta.magnitude<1.35f || Vector3.Dot(delta.normalized,actor.transform.forward)>.56f;
     }
-    static bool Witness(Vector3 p)=>p.z>14.3f && Mathf.Abs(p.x)<6;
     void StartNight(ref Shift s){
-        for(int i=0;i<3;i++){
-            MoveBone(i,new Vector3((i-1)*5,0,i==1?2:-1));
-            steer[i]=0; lastLead[i]=lastHelp[i]=Vector3.zero;
-        }
+        Assign(ref s);
         s.reader=Reader();
     }
     int Reader(){
@@ -71,7 +73,7 @@ public partial class Funeral
             if(s.Has(i,Shift.Loose)){
                 if(v.carrier!=0){
                     var owner=Seat(v.carrier-1);
-                    if(!owner){s.Escape(i); v=s.Get(i);}
+                    if(!owner){s.Escape(i); MoveBone(i,Bones(i)); v=s.Get(i);}
                     else Position(i).Value=owner.transform.position+owner.transform.forward*.96f-Vector3.up*.65f;
                 } else if(v.stun==0 && (i!=1 || s.dance==0)) Roam(i,dt);
             }
@@ -98,46 +100,55 @@ public partial class Funeral
         }
         state.Value=s;
     }
-    public bool PairPose(PickupItem box,Transform lead) {
+    // Carry only poses that fit the loaded scenery. Keep the last good anchor
+    // when the forward sweep is blocked and let go if the carrier walks away.
+    public void CarryPose(PickupItem box,Transform lead) {
         int i=System.Array.IndexOf(boxes,box);
-        if(i<0) return false;
+        if(i<0)return;
         var other=Seat(S.Get(i).helper-1);
-        if(!other) return false;
-        Vector3 axis=other.transform.position-lead.position; axis.y=0;
-        if(axis.sqrMagnitude<.1f)return false;
-        box.transform.SetPositionAndRotation((lead.position+other.transform.position)*.5f-Vector3.up*.23f,Quaternion.LookRotation(axis));
-        return true;
-    }
-    void Roam(int i,float dt){
-        var p=Bones(i);
-        if(Time.time>=steer[i]){
-            steer[i]=Time.time+Random.Range(.38f,.85f);
-            Vector3 dir=Quaternion.Euler(0,Random.Range(0,360),0)*Vector3.forward;
-            float near=6;
-            for(int j=0;j<4;j++){
-                var actor=Seat(j); if(!actor)continue;
-                var delta=p-actor.transform.position; delta.y=0;
-                if(delta.magnitude>=near)continue;
-                near=delta.magnitude; dir=Quaternion.Euler(0,Random.Range(-32,32),0)*delta.normalized;
-            }
-            if(i==1 && near>5) dir=(stage-p).normalized;
-            if(p.z>10 && Mathf.Abs(p.x)>1) dir.x=-Mathf.Sign(p.x);
-            if(Mathf.Abs(p.x)>7.5f) dir.x=-Mathf.Sign(p.x)*.48f;
-            if(p.z< -9) dir.z=.52f;
-            if(p.z>16.8f) dir.z=-.55f;
-            travel[i]=dir.normalized*(i==1?1.18f:near<6?2.3f:1.15f);
+        var anchor=lead.position-Vector3.up*.23f;
+        var forward=lead.forward;
+        float reach=1.85f;
+        if(other){
+            var axis=other.transform.position-lead.position; axis.y=0;
+            if(axis.sqrMagnitude>.1f){forward=axis.normalized; reach=axis.magnitude*.5f;}
+            anchor.y=(lead.position.y+other.transform.position.y)*.5f-.23f;
         }
-        var next=p+travel[i]*dt;
-        if(next.z>12 && Mathf.Abs(next.x)>1.15f) next.z=Mathf.Min(12,next.z);
-        if(Clear(p,next)) MoveBone(i,next); else steer[i]=0;
+        var rotation=Quaternion.LookRotation(forward);
+        for(int j=0;j<4;j++){
+            var target=anchor+forward*(reach-.29f*j);
+            if(!Clear(lead.position,target))continue;
+            int n=Physics.OverlapBoxNonAlloc(target,new Vector3(.47f,.31f,1.01f),overlaps,rotation,~0,QueryTriggerInteraction.Ignore);
+            bool blocked=false;
+            for(int k=0;k<n;k++)if(overlaps[k].GetComponentInParent<Churchyard>() || (overlaps[k].GetComponent<PickupItem>() && overlaps[k].gameObject!=box.gameObject)){blocked=true;break;}
+            if(blocked)continue;
+            box.transform.SetPositionAndRotation(target,rotation);
+            return;
+        }
+        if(Distance(lead.position,box.transform.position)>3.4f || !Clear(lead.position,box.transform.position)){
+            box.Release(); CueRpc("drop",i);
+        }
     }
     void NightTick(ref Shift s){
+        for(int seat=0;seat<4;seat++){
+            var player=Seat(seat);
+            if(!player)continue;
+            int held=Held(player.OwnerClientId);
+            if(held>=0)s.Credit(seat,s.Get(held).helper>0?"pair":"carry");
+        }
         for(int i=0;i<3;i++){
             if(s.Has(i,Shift.Buried))continue;
             var v=s.Get(i);
+            if(v.fill>0)continue;
             if(s.Has(i,Shift.Loose)){
+                if(v.kind==3 && v.carrier==0 && v.stun==0 && s.stolen==0 && s.bottles>0 && Distance(Bones(i),new Vector3(4,0,-14))<2.4f){
+                    s.stolen=1;s.bottles--;CueRpc("thief",i);
+                }
+                if(v.kind==5 && v.carrier==0 && v.stun==0 && s.platform>0 && s.step>0 && Distance(Bones(i),stage)<3 && s.storm==0){
+                    s.eventKind=1;s.storm=5;CueRpc("wind",i);
+                }
                 if(Witness(Bones(i)) && s.distraction==0 && v.seen==0 && v.carrier==0){
-                    s.Alert(i==1 && s.dance>0?20:10); v.seen=16;
+                    s.Alert(i==1 && s.dance>0?20:10); v.seen=s.level==2?10:16; CueRpc("witness",i);
                 }
             } else if(s.platform!=i+1){
                 bool unsealed=!s.Has(i,Shift.Sealed);
@@ -153,8 +164,24 @@ public partial class Funeral
             }
             s.Set(i,v);
         }
-        if(s.platform>0 && s.step>0 && s.remaining%71==4) CueRpc("wind",s.platform-1);
-        if(s.platform>0 && s.step>0 && s.remaining%71==1) {s.lit=s.step=0; CueRpc("blackout",s.platform-1);}
+        if(--s.nextEvent<=0 && s.storm==0){
+            s.nextEvent=Random.Range(36,58)*(s.level==0?2:1);
+            if(s.level==3)s.nextEvent/=2;
+            s.eventKind=s.platform>0?1:Random.Range(2,6);
+            s.storm=5;
+            CueRpc(new[]{"","wind","waltz","mist","rattle","rain"}[s.eventKind],0);
+        }
+        if(s.storm==1){
+            if(s.eventKind==1 && s.platform>0 && s.step>0){s.lit=s.step=0;CueRpc("blackout",s.platform-1);}
+            if(s.eventKind==2){s.dance=12;CueRpc("dance",1);}
+            if(s.eventKind==3 || s.eventKind==5){s.storm=13;s.eventKind+=10;}
+            if(s.eventKind==4){
+                for(int j=0;j<3;j++){
+                    if(s.Has(j,Shift.Loose|Shift.Blessed|Shift.Buried) || s.platform==j+1)continue;
+                    var v=s.Get(j);v.stability=24;v.warning=6;s.Set(j,v);CueRpc("warning",j);break;
+                }
+            }
+        }
         if(s.phase==Shift.Exposed)CueRpc("lose",0);
     }
 }

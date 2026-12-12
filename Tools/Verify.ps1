@@ -1,14 +1,25 @@
 # Build a local 2–4 process QA player. Unity Editor must be closed for this checkout.
-param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
+param([ValidateRange(2,4)][int]$Crew=2,[switch]$LobbyOnly,[switch]$Tour,[switch]$ReuseBuild,[string]$Editor="C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe")
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $report=Join-Path $root "EvidenceLocal"
 New-Item -ItemType Directory -Force $report | Out-Null
+if(!$ReuseBuild){
 $build=Start-Process -WindowStyle Hidden -FilePath $Editor -ArgumentList "-batchmode -nographics -quit -projectPath `"$root`" -logFile `"$report\check.log`" -executeMethod ParishBuild.Check" -Wait -PassThru
 if($build.ExitCode -ne 0){throw "Build failed, see $report\check.log"}
+}
 $exe=Join-Path $root "Builds\QA\TheLastFuneral.exe"
 $players=@()
 try {
+    if($Tour){
+        $tourLog=Join-Path $report "tour.log"
+        $players+=Start-Process -WindowStyle Hidden -FilePath $exe -WorkingDirectory $report -ArgumentList "-batchmode -nographics -tour -logFile `"$tourLog`"" -PassThru
+        if(!$players[0].WaitForExit(300000) -or $players[0].ExitCode -ne 0){throw "Route tour did not finish"}
+        $text=Get-Content -Raw $tourLog
+        if($text -notmatch "QA OUTFIT / CHAT / GEAR PASS" -or $text -notmatch "QA TOUR FINISHED" -or $text -notmatch "PARISH ROUTES 19/19" -or ([regex]::Matches($text,"QA TOUR PASS")).Count -ne 9){throw "Inspect tour.log"}
+        Write-Output "Outfit, chat, gear and nine stops passed"
+        return
+    }
     $size=@("","","","-three","-four")[$Crew]
     if($LobbyOnly){$size+=" -lobbyOnly"}
     foreach($i in 0..($Crew-1)){
@@ -24,6 +35,7 @@ try {
         $log=Get-Content -Raw (Join-Path $report "$i.log")
         if($log -notmatch "QA SWAP PASS" -or $log -notmatch "QA ALL READY START $Crew" -or $log -match "Exception"){throw "$mode lobby failed"}
         if($i -eq 0 -and $log -notmatch "QA READY CANCEL PASS"){throw "Ready cancellation failed"}
+        if($i -eq 0 -and $log -notmatch "PARISH ROUTES 19/19"){throw "Unreachable district"}
         if($LobbyOnly){continue}
         if($log -match 'Exception|\[Error\]' -or $log -notmatch 'QA WIN 3' -or $log -notmatch 'QA RESTART PASS'){throw "$mode simulation failed"}
         if(($log -match "QA SPAWN 1") -and ($log -notmatch 'QA CLIENT CARRY 1' -or $log -notmatch 'QA CLIENT DROP -1' -or $log -notmatch 'QA WALK ')){throw "Client failed to move or carry"}

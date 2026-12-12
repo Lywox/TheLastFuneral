@@ -12,37 +12,92 @@ public partial class Funeral
         if(Array.IndexOf(args,"-film")>=0) StartCoroutine(Film());
         if(Array.IndexOf(args,"-parishHost")>=0) StartCoroutine(Exercise(true));
         else if(Array.IndexOf(args,"-parishJoin")>=0) StartCoroutine(Exercise(false));
+        else if(Array.IndexOf(args,"-tour")>=0)StartCoroutine(Tour());
         else if(Array.IndexOf(args,"-parishShots")>=0) StartCoroutine(Photos());
     }
     IEnumerator Film(){
         System.IO.Directory.CreateDirectory("Frames");
         Application.targetFrameRate=30;
         int frame=0;
-        while(frame<3600){
+        while(frame<4100){
             yield return new WaitForEndOfFrame();
             var image=ScreenCapture.CaptureScreenshotAsTexture();
             System.IO.File.WriteAllBytes($"Frames/{frame:D5}.jpg",image.EncodeToJPG(90));
             Destroy(image);
-            if(frame%30==0) Debug.Log($"FILM {frame} tick {S.remaining} held {(Local?Held(Local.OwnerClientId):-1)}");
+            if(frame%15==0) Debug.Log($"FILM {frame} tick {S.remaining} held {(Local?Held(Local.OwnerClientId):-1)} platform {S.platform} caught {S.captures} buried {S.Count}");
             frame++;
         }
     }
-    IEnumerator Photos() {
-        yield return new WaitForSeconds(3);
-        ScreenCapture.CaptureScreenshot("Reception.png");
-        yield return new WaitForSeconds(1);
+    IEnumerator Tour(){
+        pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
+        yield return null;
         Connect(true);
-        yield return new WaitUntil(()=>Local);
+        yield return new WaitUntil(()=>Local && Slot(Local)>=0);
+        yield return new WaitForSeconds(.35f);
+        SelectOutfit(1);
+        if(Look(0)!=1)throw new Exception("Outfit not synchronized");
+        difficulty.Value=4;Begin();
         yield return new WaitForSeconds(1);
-        ScreenCapture.CaptureScreenshot("Lobby.png");
-        yield return new WaitForSeconds(1);
-        Begin();
-        yield return new WaitForSeconds(3);
-        ScreenCapture.CaptureScreenshot("Shift.png");
-        yield return new WaitForSeconds(1);
-        yield return new WaitForSeconds(12);
-        ScreenCapture.CaptureScreenshot("Escape.png");
-        yield return new WaitForSeconds(1);
+        yield return Tap(Key.Space);
+        if(Intro || S.remaining!=720)throw new Exception("Expedition intro or clock");
+        yield return Tap(Key.Digit4);yield return Tap(Key.G);
+        if(rackA.Value.w!=4)throw new Exception("Missing spare");
+        yield return Tap(Key.B);
+        if(rackA.Value.w!=0 || Gear(0)!=3)throw new Exception("Spare collection failed");
+        ChatRpc(new Unity.Collections.FixedString128Bytes("Meet at the market"));
+        if(!line.EndsWith("Meet at the market"))throw new Exception("No chat echo");
+        Debug.Log("QA OUTFIT / CHAT / GEAR PASS");
+        var path=new UnityEngine.AI.NavMeshPath();
+        foreach(int j in new[]{4,8,0,1,2,3,6,7,5}){
+            var from=Local.transform.position;
+            var goal=stops[j];
+            if(!UnityEngine.AI.NavMesh.SamplePosition(from,out var spot,2.5f,-1) ||
+               !UnityEngine.AI.NavMesh.CalculatePath(spot.position,goal,-1,path) ||
+               path.status!=UnityEngine.AI.NavMeshPathStatus.PathComplete) {
+                Debug.LogError("QA TOUR NO PATH "+places[j]);continue;
+            }
+            foreach(var corner in path.corners){
+                if(Distance(Local.transform.position,corner)<.5f)continue;
+                yield return Walk(corner,.46f,true);
+                if(Distance(Local.transform.position,corner)>1.1f)break;
+            }
+            var here=Local.transform.position;
+            if(Distance(here,goal)<2 && Mathf.Abs(here.y-1-goal.y)<1.3f)Debug.Log("QA TOUR PASS "+places[j]+" "+here);
+            else Debug.LogError("QA TOUR FAILED "+places[j]+" "+here);
+        }
+        Debug.Log("QA TOUR FINISHED");
+        Application.Quit();
+    }
+    IEnumerator Photos() {
+        pad=Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
+        yield return new WaitForSeconds(2);
+        ScreenCapture.CaptureScreenshot("TownMenu.png");
+        yield return new WaitForSeconds(.55f);
+        guide=true;
+        yield return new WaitForSeconds(.4f);
+        ScreenCapture.CaptureScreenshot("Guide.png");
+        yield return new WaitForSeconds(.6f);
+        guide=false;
+        Connect(true);
+        yield return new WaitUntil(()=>Local && Slot(Local)>=0);
+        yield return new WaitForSeconds(.8f);
+        difficulty.Value=4; Begin();
+        yield return new WaitForSeconds(1.4f);
+        ScreenCapture.CaptureScreenshot("Overlook.png");
+        yield return new WaitUntil(()=>!Intro);
+        yield return new WaitForSeconds(1.2f);
+        ScreenCapture.CaptureScreenshot("VillageHUD.png");
+        yield return new WaitForSeconds(.8f);
+        yield return Tap(Key.M);
+        ScreenCapture.CaptureScreenshot("Chart.png");
+        yield return new WaitForSeconds(.8f);
+        yield return Tap(Key.M);
+        int frame=Time.frameCount;
+        float start=Time.realtimeSinceStartup;
+        yield return new WaitForSecondsRealtime(7);
+        Debug.Log($"QA PERF {Screen.width}x{Screen.height} Medium fps {(Time.frameCount-frame)/(Time.realtimeSinceStartup-start):F1}");
         Application.Quit();
     }
     Keyboard pad;
@@ -50,11 +105,21 @@ public partial class Funeral
     IEnumerator Tap(Key key,float wait=.45f){
         Keys(key); yield return null; Keys(); yield return new WaitForSeconds(wait);
     }
-    IEnumerator Walk(Vector3 point,float range=.58f) {
+    IEnumerator Walk(Vector3 point,float range=.58f,bool followLine=false) {
         var t=Local.transform;
         float start=Time.time;
-        while(Distance(t.position,point)>range && Time.time-start<10){
-            Vector3 d=t.InverseTransformDirection(point-t.position);
+        var origin=t.position;
+        var segment=point-origin; segment.y=0;
+        var axis=segment.normalized;
+        while(Distance(t.position,point)>range && Time.time-start<14){
+            // Follow the straight NavMesh edge using short alternating keyboard steps.
+            // A sustained W+D would diverge from all edges except 45-degree diagonals.
+            var aim=point;
+            if(followLine){
+                float along=Vector3.Dot(t.position-origin,axis);
+                aim=origin+axis*Mathf.Clamp(along+.7f,0,segment.magnitude);
+            }
+            Vector3 d=t.InverseTransformDirection(aim-t.position);
             var keys=new System.Collections.Generic.List<Key>();
             if(Mathf.Abs(d.x)>.28f) keys.Add(d.x>0?Key.D:Key.A);
             if(Mathf.Abs(d.z)>.28f) keys.Add(d.z>0?Key.W:Key.S);
@@ -70,8 +135,8 @@ public partial class Funeral
         string[] args=Environment.GetCommandLineArgs();
         int crew=Array.IndexOf(args,"-four")>=0?4:Array.IndexOf(args,"-three")>=0?3:2;
         yield return null;
-        if(host && Array.IndexOf(args,"-film")>=0)yield return new WaitForSeconds(5);
-        if(host && Array.IndexOf(args,"-lobbyOnly")>=0 && !Application.isBatchMode){
+        if(host && Array.IndexOf(args,"-film")>=0)yield return new WaitForSeconds(2);
+        if(host && !Application.isBatchMode){
             yield return new WaitForSeconds(.6f);
             nickname="Rowan";
             friends.entries.Clear();
@@ -91,7 +156,8 @@ public partial class Funeral
         yield return new WaitUntil(()=>CrewCount()==crew);
         yield return new WaitForSeconds(1);
         RegisterRpc(new Unity.Collections.FixedString64Bytes(new[]{"Rowan","Mira","Felix","Nora"}[seat]));
-        if(host) JobRpc(1);
+        if(host){difficulty.Value=0; JobRpc(1);}
+        if(seat==2)SelectOutfit(1);
         if(seat==1){
             yield return new WaitUntil(()=>Request(0)==1);
             JobRpc(0);
@@ -127,6 +193,7 @@ public partial class Funeral
             yield return new WaitForSeconds(host?2:1);
             Application.Quit();yield break;
         }
+        yield return new WaitUntil(()=>!Intro);
         yield return new WaitForSeconds(.8f);
         if(seat==1){
             yield return Walk(new Vector3(0,1,-7.2f));
@@ -184,7 +251,7 @@ public partial class Funeral
                 yield return Tap(Key.F);
                 yield return Walk(new Vector3(0,1,10));
                 yield return Walk(Plot(i)+Vector3.back*1.9f);
-                Keys(Key.E);yield return new WaitForSeconds(2.7f);Keys();
+                Keys(Key.E);yield return new WaitForSeconds(5.2f);Keys();
                 yield return new WaitForSeconds(.56f);yield return Tap(Key.E);
                 Debug.Log($"QA BURIAL {i} count={S.Count} flags={S.cases} held={Held(0)}");
                 if(S.Count!=count+1)break;
@@ -193,7 +260,7 @@ public partial class Funeral
         if(host && S.phase!=Shift.Won) {Debug.LogError("QA INCOMPLETE"); Application.Quit(2);yield break;}
         yield return new WaitUntil(()=>S.phase==Shift.Won);
         Debug.Log("QA WIN "+S.Count);
-        if(host) {yield return new WaitForSeconds(2); ReturnToLobby();}
+        if(host) {yield return new WaitForSeconds(5); ReturnToLobby();}
         yield return new WaitUntil(()=>S.phase==Shift.Waiting);
         yield return new WaitForSeconds(.5f);
         ReadyRpc(true);

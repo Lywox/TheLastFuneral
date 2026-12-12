@@ -17,6 +17,7 @@ public static class ParishBuild
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var player=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Multiplayer Controller.prefab"));
         player.name="Employee";
+        player.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled=false;
         player.transform.localScale=Vector3.one;
         Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         Object.DestroyImmediate(player.GetComponent<PlayerInteraction>());
@@ -85,7 +86,7 @@ public static class ParishBuild
         var game=Object.FindFirstObjectByType<Funeral>();
         const string props=Root+"World/InteractiveProps/Prefabs/";
         GameObject Art(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(props+name+".prefab") ?? throw new Exception("Missing prop "+name);
-        game.coffinArt=Art("Coffin");
+        game.coffinArt=Art("Coffin");game.moundArt=Art("DirtMound");
         game.roleTools=new[]{Art("RitualBook"),Art("Lantern"),Art("Shovel"),Art("CatchingNet")};
         game.altarArt=Art("Altar"); game.bookArt=Art("RitualBook");
         game.candleArt=Art("Candles"); game.waterArt=Art("HolyWaterBottle");
@@ -103,6 +104,8 @@ public static class ParishBuild
     }
     public static void RuleTest() {
         void Expect(bool ok) { if(!ok) throw new Exception("Shift test failed"); }
+        Expect(Funeral.Orders.Length==24 && Funeral.Orders.Select(r=>string.Join("",r)).Distinct().Count()==24);
+        foreach(var row in Funeral.Orders)Expect(row.OrderBy(x=>x).SequenceEqual(new[]{1,2,3,4}));
         Shift s=default; s.Begin();
         Expect(!s.Apply(0,"bury",0,2));
         for(int j=0;j<20;j++)s.Tick();
@@ -119,6 +122,7 @@ public static class ParishBuild
                 Expect(!s.Apply(i,"bury",1,2));
                 Expect(s.Apply(i,"rite"+j,j%2,0,j));
             }
+            Expect(s.Apply(i,"bury",1,2) && !s.Has(i,Shift.Buried) && s.Get(i).fill==50);
             Expect(s.Apply(i,"bury",1,2) && !s.Apply(i,"bury",1,2));
         }
         Expect(s.phase==Shift.Won && s.Count==3 && s.mistakes==3);
@@ -127,6 +131,9 @@ public static class ParishBuild
         Expect(s.Carry(1)<0 && s.Has(0,Shift.Loose));
         s.remaining=1; s.Tick(); Expect(s.phase==Shift.Expired);
         s.Begin(); s.Alert(100); Expect(s.phase==Shift.Exposed);
+        s.Begin();s.Credit(2,"catch");s.Credit(1,"pair");
+        Expect(s.Stats(2).caught==1 && s.Stats(1).paired==1 && s.Stats(1).seconds==1);
+        s.Begin(); Expect(s.Stats(2).caught==0 && s.Stats(1).paired==0);
         Debug.Log("PARISH RULES PASS");
     }
 }

@@ -17,6 +17,7 @@ Shader "Funeral/ParishStone" {
             SAMPLER(sampler_Pools);
             float4 _Lamps[24];
             float _LampCount;
+            float _ParishMist;
 
             struct Interpolators {
                 float4 clipPos: SV_POSITION;
@@ -81,7 +82,7 @@ Shader "Funeral/ParishStone" {
                 lit += float3(1,.32,.064)*halo*.73;
                 lit += step(.9,i.color.a) * float3(2.5,1.6,.87)*albedo*flicker;
                 float mist=saturate(1-p.y*.81)*(.5+.5*sin(p.x*.42+p.z*.67+_Time.y*.48));
-                float fog = 1-exp2(-.00043*dist*dist-.006*dist*mist);
+                float fog = 1-exp2(-(.00043+.0045*_ParishMist)*dist*dist-.006*dist*mist);
                 float3 dusk = lerp(float3(.041,.100,.192),float3(.073,.154,.242),saturate(1-p.y*.36));
                 return half4(lerp(lit,dusk,fog),1);
             }
