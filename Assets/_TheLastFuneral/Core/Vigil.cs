@@ -18,28 +18,51 @@ public partial class Funeral {
         "Guide the traveller","Bless the children","Preserve the light","Raise a song",
         "Still the clock","Open the door","Guard the secret","Lead the dance"
     };
-    static readonly string[] vigilChapters={"First light","Second light","Remembrance","The reading","Intercession","The response","Recessional","Benediction"};
+    static readonly string[] vigilChapters={"First light","Second light","Remembrance","The reading","Intercession","The response","Recessional","Benediction","Quiet the knocking","Head seal","Foot seal","Final commendation"};
     float prayerUntil;
     static int FirstWick(CallSheet c)=>c.offer.pattern%2;
     static int Verse(CallSheet c)=>c.beat>=4?(c.offer.kind+1+c.offer.plot%7)%8:c.offer.kind;
     static int Answer(CallSheet c)=>(c.offer.pattern/16+c.offer.plot+c.beat)%3;
-    static bool PrayerHold(CallSheet c)=>c.beat is 0 or 1 or 3 or 5 or 7;
-    static float VerseTime(CallSheet c)=>c.beat switch{0 or 1=>2.65f,7=>c.incident==4?8.7f:5.3f,_=>7.2f+c.offer.risk*.65f+(c.offer.rule==3?2:0)};
-    static Vector3 PrayerAt(CallSheet c)=>c.beat<2?votives[c.beat^FirstWick(c)]:c.beat==6?votives[FirstWick(c)]:serviceDesk;
-    static bool AtPrayer(Vector3 p,CallSheet c)=>Within(p,PrayerAt(c),c.beat<2 || c.beat==6?1.51f:1.92f);
+    static bool PrayerHold(CallSheet c)=>c.beat is 0 or 1 or 3 or 5 or 7 or 9 or 10 or 11;
+    static float VerseTime(CallSheet c)=>c.beat switch{0 or 1=>2.65f,9 or 10=>3.45f,11=>4.6f,7=>c.incident==4?8.7f:5.3f,_=>7.2f+c.offer.risk*.65f+(c.offer.rule==3?2:0)};
+    static Vector3 PrayerAt(CallSheet c)=>c.beat>=8?bier+new Vector3(1.14f,0,c.beat==9?.89f:c.beat==10?-.89f:0):c.beat<2?votives[c.beat^FirstWick(c)]:c.beat==6?votives[FirstWick(c)]:serviceDesk;
+    static bool AtPrayer(Vector3 p,CallSheet c)=>Within(p,PrayerAt(c),c.beat>=8?.83f:c.beat<2 || c.beat==6?1.51f:1.92f);
     void NextVerse(ref CallSheet c,int seat){
+        if(c.beat==8 && c.calm<3 || c.beat>=9 && c.calm!=3)return;
+        if(c.beat==9 || c.beat==10){
+            c.seals|=1<<(c.beat-9);CallCueRpc("lock",seat);
+        }
+        if(c.beat==11 && c.seals!=3)return;
         c.verses++;c.beat++;c.span=c.work=c.penalty=0;prayerUntil=0;
-        if(c.beat==8){Change(ref c,Duty.Dig);CallCueRpc("bless",seat);return;}
-        CallCueRpc(c.beat<=2?"candle":c.beat==7?"bell":"paper",seat);
+        if(c.beat==vigilChapters.Length){Change(ref c,Duty.Dig);CallCueRpc("bless",seat);return;}
+        CallCueRpc(c.beat==8?"knock":c.beat<=2?"candle":c.beat==7?"bell":"paper",seat);
     }
     void Pray(ref CallSheet c,Vector3 p,int seat,OrderKey key){
         if(!AtPrayer(p,c) || c.penalty>0 || Role(seat)!=0)return;
+        if(c.beat==8 && key==OrderKey.Special){
+            if(c.span<.31f)return;
+            if(QuietWindow(c)){
+                c.calm++;c.span=0;CallCueRpc("bless",seat);
+                if(c.calm==3)NextVerse(ref c,seat);
+            }else{
+                c.penalty=.73f;c.span=0;CallCueRpc("knock",seat);
+            }
+            return;
+        }
         if(c.beat==6 && key==OrderKey.Special){NextVerse(ref c,seat);return;}
         if(c.beat!=2 && c.beat!=4 || key<OrderKey.One || key>OrderKey.Three)return;
         if((int)key-(int)OrderKey.One==Answer(c))NextVerse(ref c,seat);
         else{c.penalty=c.HasKit(6)?.8f:2.1f;ErrorFee(ref c,5);}
     }
+    // Wait out the rattle, then answer in the quiet interval. Each knock has a different cadence.
+    static float KnockPeriod(CallSheet c)=>2.35f-.17f*((c.offer.plot+c.calm)%3);
+    static float KnockPhase(CallSheet c)=>Mathf.Repeat(c.span/KnockPeriod(c),1);
+    static bool QuietWindow(CallSheet c)=>KnockPhase(c)>=.47f && KnockPhase(c)<=.85f;
     void TickPrayer(ref CallSheet c,float dt){
+        if(c.beat==8){
+            if(c.span>dt && KnockPhase(c)<dt/KnockPeriod(c))CallCueRpc("knock",-1);
+            return;
+        }
         if(!PrayerHold(c))return;
         int priest=OwnerOf(0);
         var reader=Seat(priest);
@@ -51,7 +74,25 @@ public partial class Funeral {
         c.work+=dt;
         if(c.work>=VerseTime(c))NextVerse(ref c,priest);
     }
+    readonly GameObject[] waxSeals=new GameObject[2];
+    GameObject prayerRing;
     void BuildVigil(Transform root){
+        prayerRing=Group("Priest station",root);
+        Ring(prayerRing.transform,.55f,28,JobColour(Brass));
+        for(int end=0;end<2;end++){
+            var seal=Group("Parish seal",pall.transform);
+            waxSeals[end]=seal;
+            seal.transform.localPosition=new Vector3(0,.682f,end==0?.643f:-.643f);
+            var wax=JobColour(new Color(.63f,.044f,.032f),true);
+            var foil=JobColour(new Color(1,.74f,.31f));
+            Piece(seal.transform,new(0,.009f,0),new(.32f,.026f,.32f),wax,PrimitiveType.Cylinder);
+            Piece(seal.transform,new(0,.041f,0),new(.039f,.018f,.212f),foil);
+            Piece(seal.transform,new(0,.042f,.032f),new(.153f,.019f,.037f),foil);
+            for(int side=-1;side<=1;side+=2){
+                Piece(seal.transform,new(side*.259f,-.01f,0),new(.33f,.025f,.11f),wax);
+                Piece(seal.transform,new(side*.431f,-.24f,0),new(.03f,.475f,.11f),wax);
+            }
+        }
         Material oak=JobColour(new Color(.24f,.105f,.064f),true),gold=JobColour(Brass,true),ivory=JobColour(PaperIvory,true);
         var lectern=Group("Book of rest",root).transform;
         lectern.position=serviceDesk;
@@ -76,6 +117,19 @@ public partial class Funeral {
         Piece(desk,new(0,.126f,-.08f),new(.025f,.016f,.49f),JobColour(Wax,true));
     }
     void ShowVigil(CallSheet c,float t){
+        bool vigil=c.step==Duty.Play;
+        prayerRing.SetActive(vigil && Role(Slot(Local))==0);
+        if(prayerRing.activeSelf)prayerRing.transform.position=PrayerAt(c);
+        for(int j=0;j<2;j++){
+            float applied=(c.seals&(1<<j))!=0?1:vigil && c.beat==9+j?Mathf.Clamp01(c.work/VerseTime(c)):0;
+            waxSeals[j].SetActive(applied>0);
+            waxSeals[j].transform.localScale=Vector3.one*Mathf.SmoothStep(.02f,1,applied);
+        }
+        if(vigil && c.beat==8){
+            float rattle=Mathf.Clamp01(1-KnockPhase(c)*2.3f)*(1-c.calm*.29f);
+            pall.transform.localRotation=Quaternion.Euler(0,0,rattle*4.5f*Mathf.Sin(t*41));
+            pall.transform.position+=Vector3.up*(.045f*rattle*Mathf.Abs(Mathf.Sin(t*32)));
+        }
         for(int j=0;j<2;j++){
             bool lit=c.step==Duty.Play && c.beat>(j^FirstWick(c)) || c.AtCemetery;
             lamps[j].SetActive(lit);
@@ -85,6 +139,23 @@ public partial class Funeral {
     void VigilHud(CallSheet c,int mine,Vector3 p,ref string dest,ref string action,ref string help,ref float ratio,ref string gauge){
         bool here=AtPrayer(p,c),priest=Role(mine)==0;
         int b=c.beat,v=Verse(c);
+        if(b>=8){
+            dest=b==9?"Head of coffin":b==10?"Foot of coffin":"West bay";
+            action=!here?"Stand on the brass circle beside the coffin":b==8?
+                c.penalty>0?"Listen for the next knock":QuietWindow(c)?"Q    Calm the spirit now":"Wait for the lid to fall quiet":
+                b==9?"Hold E    Press the first seal":b==10?"Hold E    Press the second seal":"Hold E    Commit the soul to rest";
+            help=b==8?"Answer in the gold band    /    "+c.calm+" of 3 responses":
+                b==11?"Both seals are set. The ground may now receive you.":"Keep still until the wax sets";
+            if(!priest || !here)return;
+            if(b==8){
+                float x0=width*.5f-165;
+                RectFill(x0-8,483,346,35,Ink);
+                RectFill(x0,495,330,10,Slate);
+                RectFill(x0+330*.47f,495,330*.38f,10,Brass);
+                RectFill(x0+330*KnockPhase(c)-2,488,4,24,Chalk);
+            }else{ratio=c.work/VerseTime(c);gauge=b==11?"PRAYER":"WAX";}
+            return;
+        }
         dest=b<2 || b==6?(PrayerAt(c).z<17?"Aisle candle":"Altar candle"):"Prayer book";
         action=!here?"Approach the "+dest.ToLowerInvariant():b<2?"Hold E    Light the candle":
             b==6?"Q    Sound the passing bell":b==7?"Hold E    Give the final blessing":

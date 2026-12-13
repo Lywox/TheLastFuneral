@@ -14,7 +14,7 @@ public partial class Funeral
     int lookAt=-1,inspect=-1,oldReady=-1;
     float enterAt;
     bool starting;
-    static readonly string[] duties={"Leads the prayers and vigil","Drives, repairs and straps in","Shovel & stretcher duty","Finds and catches the client"};
+    static readonly string[] duties={"Calms and seals the coffin","Drives, repairs and straps in","Shovel & stretcher duty","Finds and catches the client"};
     static readonly string[] badge={"book","candle","spade","net"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();
@@ -112,8 +112,8 @@ public partial class Funeral
                 tr.localPosition+=Vector3.up*Mathf.Abs(Mathf.Sin(age*7))*.058f;
             }
             Undertaking.Pose(model.gameObject,move,act>0?age:clock*.82f+i*1.17f);
-            stageTools[role].SetActive(move=="idle");
-            if(move=="idle")StageGrip(model,stageTools[role].transform,role,clock+i);
+            stageTools[role].SetActive(role!=1 && move=="idle");
+            if(role!=1 && move=="idle")StageGrip(model,stageTools[role].transform,role,clock+i);
             spots[i].intensity=(here?3.9f:.35f)+glow*1.8f+.082f*Mathf.Sin(t*3+i);
         }
         oldReady=readyMask.Value;

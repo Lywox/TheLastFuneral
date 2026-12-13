@@ -53,13 +53,13 @@ public partial class Funeral {
         EndJoke(ref c);
         prayerUntil=0;
         c.step=step;c.clock=c.work=c.hold=c.lean=0;c.lead=c.lastHand=-1;c.beat=0;
-        if(!c.Desk)AssignDuty(JobFor(c));
         c.digger=-1;c.stroke=0;shovelUntil=0;
         gasUntil=0;lastPedals=-1;c.speed=c.helm=c.park=c.tow=0;c.tailLights=0;
         if(step==Duty.Out || step==Duty.Back)c.runDistance=0;
         if(step==Duty.Catch)c.harried=0;
+        if(c.Haul)c.handled=0;
         if(!c.Trip){c.driver=-1;c.riders=0;}
-        if(step==Duty.Strap && (c.incident==1 || c.offer.contract==2) && (c.extra&2)==0)c.breakdown=1;
+        if(step==Duty.Strap && c.repairs<3 && (c.incident==1 || c.offer.contract==2) && (c.extra&2)==0)c.breakdown=1;
         if(step==Duty.Receipt){
             c.paid=Mathf.Max(35,c.offer.price-c.damage)+(c.damage==0?35:0)+c.rescues*5+c.heirloom*30;
             c.night+=c.paid;c.completed++;if(c.damage==0)c.perfect++;
@@ -69,6 +69,7 @@ public partial class Funeral {
             c.standing+=Rating(c);
             if(c.heirloom>0)c.clues=Mathf.Min(8,c.clues+1);
             SaveBooks(c);
+            roles.Value=preShiftRoles;
         }
 #if PARISH_QA
         Debug.Log($"QA CALL {c.serial} {step} seat={c.driver} damage={c.damage} cash={c.cash}");
@@ -88,7 +89,7 @@ public partial class Funeral {
         if(sound=="net" && Local && seat==Slot(Local))swingUntil=Time.time+.41f;
         NightAudio.Play(sound);
     }
-    enum OrderKey:byte { Take,Other,Pack,Use,Grip,Special,One,Two,Three,Work,Drive,Letter,Pray,Buy,Joke }
+    enum OrderKey:byte { Take,Other,Pack,Use,Grip,Special,One,Two,Three,Work,Drive,Letter,Pray,Buy,Joke,Cover }
     void RequestCall(OrderKey action,int input=0){
         var c=Run;
         CallRpc(c.seed,c.serial,c.step,c.beat,action,input);
@@ -101,6 +102,10 @@ public partial class Funeral {
         var actor=client.PlayerObject;int i=Slot(actor);
         if(i<0 || i>=4)return;
         var p=actor.transform.position;
+        if(action==OrderKey.Cover){
+            if(i==0)CoverVacancy(c);
+            return;
+        }
         if(action==OrderKey.Joke){
             JokeInput(ref c,i,p,input);
             slip.Value=c;
@@ -122,7 +127,7 @@ public partial class Funeral {
             return;
         }
         if(action==OrderKey.Drive){
-            if(!c.Trip || c.driver!=i || !c.Riding(i) || input<0 || input>35)return;
+            if(!c.Trip || Role(i)!=1 || c.driver!=i || !c.Riding(i) || input<0 || input>35)return;
             throttle=input%3-1;turnInput=input/3%3-1;brake=input%18>=9;recoveryHeld=input>=18;gasUntil=Time.time+.28f;return;
         }
         if(action==OrderKey.Work){
@@ -158,7 +163,7 @@ public partial class Funeral {
                 if(use && Mathf.Abs(c.speed)<.25f && !c.InBay){
                     c.riders&=~(1<<i);
                     if(c.driver==i){c.driver=-1;gasUntil=0;}
-                }else if(special && c.step==Duty.Back && c.timeLeft>0){
+                }else if(special && Role(i)==1 && c.step==Duty.Back && c.timeLeft>0){
                     c.timeLeft=0;c.roadHits++;c.rescues++;
                     c.noise=Mathf.Max(0,c.noise-16);CallCueRpc("lock",i);
                 }else if(action==OrderKey.Grip && Role(i)==1 && Mathf.Abs(c.speed)<.25f && c.driver!=i){c.driver=i;gasUntil=0;}
@@ -172,13 +177,14 @@ public partial class Funeral {
             if(c.incident==6 && c.clock<=65)c.rescues+=6;
             Change(ref c,Duty.Catch);c.patient=c.offer.House;CallCueRpc("knock",i);
         }else if(c.step==Duty.Catch){
+            if(Role(i)!=3 || Gear(i)!=3)return;
             if(special && c.guard<=0 && c.hold<=0 && Within(p,c.patient,LureRange(c))){
                 // A dive, a pose, a rush toward the voice or a delayed bow.
                 c.guard=3.85f;c.span=0;
-                c.lure=OpenTime(c)+.56f+(c.offer.nature==4?.8f:0)+(c.offer.kind==7?.41f:0)+(Role(i)==3?.24f:0);
+                c.lure=OpenTime(c)+.56f+(c.offer.nature==4?.8f:0)+(c.offer.kind==7?.41f:0)+.24f;
                 c.lastHand=i;c.axis=(p-c.patient);c.axis.y=0;c.axis=c.axis.normalized;
                 CallCueRpc("bell",i);
-            }else if(use && Within(p,c.patient,Role(i)==3?2.94f:2.38f)){
+            }else if(use && Within(p,c.patient,2.94f)){
                 var to=c.patient-p;to.y=0;
                 if(to.magnitude>.62f && Vector3.Dot(actor.transform.forward,to.normalized)<.78f)return;
                 CallCueRpc("net",i);useAt[i]=Time.time+.52f;
@@ -203,6 +209,7 @@ public partial class Funeral {
                 }
             }
         }else if(c.Haul){
+            if(Role(i)!=Porter)return;
             if(c.breakdown==2){
                 if(special && Within(p,c.cot,3.15f)){
                     c.breakdown=0;c.lean=0;c.hold=2;CallCueRpc("lock",i);
@@ -212,14 +219,14 @@ public partial class Funeral {
             if(action==OrderKey.Grip){
                 if(i==c.lead)c.lead=-1;
                 else if(Within(p,c.cot,2.55f)){
-                    if(c.lead<0)c.lead=i;
+                    if(c.lead<0){c.lead=i;c.handled=1;}
                     else return;
                     CallCueRpc("accept",i);
                 }
             }else if(special && Within(p,c.cot,3.4f) && c.guard<=0){
                 c.guard=1.8f;if(c.lean>40)c.rescues++;
                 c.lean=0;c.hold=1;CallCueRpc("lock",i);
-            }else if(use && Within(p,c.cot,3.4f) && Within(c.cot,DropSpot(c),3.55f)){
+            }else if(use && c.handled!=0 && Within(p,c.cot,3.4f) && Within(c.cot,DropSpot(c),3.55f)){
                 c.cot=c.step==Duty.Chapel?bier:DropSpot(c);c.axis=Vector3.forward;
                 Change(ref c,c.step==Duty.Lift?Duty.Strap:c.step==Duty.Chapel?Duty.Play:Duty.Lower);
                 CallCueRpc("drop",i);
@@ -261,6 +268,7 @@ public partial class Funeral {
             if(k.eKey.wasPressedThisFrame)RequestCall(OrderKey.Use);
             return;
         }
+        if(k.f5Key.wasPressedThisFrame && IsServer && Vacant(c)){RequestCall(OrderKey.Cover);return;}
         if(k.rKey.wasPressedThisFrame && !c.Trip)RequestCall(OrderKey.Letter);
         if(k.fKey.wasPressedThisFrame){
             if(BreakTime(c))RequestCall(OrderKey.Joke,Act(Slot(Local))==3 && Within(Local.transform.position,c.Tail,2.08f)?1:0);

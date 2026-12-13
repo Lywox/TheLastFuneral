@@ -1,3 +1,7 @@
+## The Seal · 0.17.0
+
+Use protocol 17 and `-sealBuild` with ParishBuild.Check or ParishBuild.Build. `-calls -four -posts` uses a focused four-client fixture beginning at an overloaded hearse. See Docs/OYNA.md for F5 vacancy handovers and the twelve-stage vigil. Seat offsets match Tools/Gameplay/nightcrew.py. Keep the wax seals parented to the pall and separate from the stationary lectern.
+
 ## Company · 0.16.0
 
 Use `codex/house-calls`, protocol 16, `-companyBuild`, `ParishBuild.Check` and `ParishBuild.Build`. CompanyQA is the QA player. Start with Docs/COMPANY_PROMPT.md, Docs/OYNA.md and Docs/TEST_RESULTS.md. JobFor selects the current role on the server. Vigil.cs owns the eight stages. The central handoff and the parked bier use separate coordinates. Tools/World/estates.py and Dispatch.cs share 24 addresses. Verify any Blender regeneration with Tools/World/verify.py.

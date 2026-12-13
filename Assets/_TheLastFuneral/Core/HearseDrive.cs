@@ -85,7 +85,6 @@ public partial class Funeral {
     void FixedUpdate(){
         if(!IsSpawned || !IsServer || !OnDuty || !Run.Trip)return;
         var c=Run;
-        AssignDuty(JobFor(c));
         float dt=Time.fixedDeltaTime;
         c.clock+=dt;c.span+=dt;c.impact=Mathf.Max(0,c.impact-dt);
         for(int i=0;i<4;i++)if(c.Riding(i) && !Seat(i))c.riders&=~(1<<i);
@@ -133,7 +132,9 @@ public partial class Funeral {
             if(speed<2)c.noise=Mathf.Max(0,c.noise-dt*6);
             if(c.noise>=100){
                 c.spill++;c.noise=c.guard=c.lure=0;
-                c.patient=c.Car;Change(ref c,Duty.Catch);ErrorFee(ref c,24);return;
+                c.timeLeft=0;
+                c.patient=c.escapeOrigin=ExitPoint(c.Car,Vector3.Cross(Vector3.up,c.Facing),c.Facing,c.spill%2==0?1:-1,2)-Vector3.up*1.1f;
+                Change(ref c,Duty.Catch);ErrorFee(ref c,24);return;
             }
         }
         // Do not award a delivery for crossing the marker at full speed.

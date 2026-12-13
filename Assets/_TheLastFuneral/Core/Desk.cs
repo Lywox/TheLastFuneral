@@ -7,7 +7,7 @@ using System.Linq;
 public partial class Funeral
 {
     float jobUntil;
-    bool Tracking=>lanternOn || (Local && Gear(Slot(Local))==1);
+    bool Tracking=>!S.Yard && (lanternOn || (Local && Gear(Slot(Local))==1));
     string lan;
     bool policies,credits,contacts,mapOpen;
     static string Addresses() {

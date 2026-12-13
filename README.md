@@ -2,19 +2,21 @@
 
 *The family wants a quiet service. The deceased has other plans.*
 
-## The company · 0.16.0
+## The Seal · 0.17.0
 
-[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.16.0-company) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Design prompt](Docs/COMPANY_PROMPT.md) · [Verification](Docs/TEST_RESULTS.md)
+[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.0-seal) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Design prompt](Docs/COMPANY_PROMPT.md) · [Verification](Docs/TEST_RESULTS.md)
 
-**Create lobby → Start solo**, or have everyone choose a role and ready up on a trusted LAN with protocol 16, UDP 7777. Voice is opt-in. Hold P to talk. Hold Tab for case notes and M for the map.
+**Create lobby → Start solo**, or have everyone choose a role and ready up on a trusted LAN with protocol 17, UDP 7777. Voice is opt-in. Hold P to talk. Hold Tab for case notes and M for the map.
 
-The Driver takes the wheel, maintains the coach and locks the lid. The Tracker finds the keepsake and catches the client. The Porter handles every transfer and the grave. The Priest leads the service. Each post has one holder. When the next job is vacant, the host takes that role. The server checks the sender before accepting work.
+The Driver takes the wheel, maintains the coach and locks the lid. The Tracker finds the keepsake and catches the client. The Porter handles every transfer and the grave. The Priest leads the service. Each post has one holder. For short crews and solo, press F5 as host to cover the current vacancy. Occupied roles stay locked. The original assignments return on payment. I shows only the active role’s kit. The server checks the sender before accepting work.
 
-The Porter sets the coffin down in the west bay. The Priest lights two candles, matches two wishes to readings at a lectern, sounds the bell and delivers a blessing. Only then can the Porter dig the grave, fetch the coffin, lower it level and return the soil. Other workers can do optional jobs with R.
+The Porter sets the coffin down in the west bay. The Priest lights two candles, matches two wishes to readings at a lectern, sounds the bell and delivers a blessing. At the coffin the Priest must then answer three knocks in the quiet band with Q, hold E to seal each end with wax, and finish a final prayer. Only then can the Porter dig the grave, fetch the coffin, lower it level and return the soil. Other workers can do optional jobs with R.
+
+The new Blender coach has four fixed seats. Driver and Priest sit in front, Porter and Tracker behind. If cargo escapes, the Tracker must recapture it and the Porter must take the stretcher handle before reloading.
 
 New firms start with a $240 debt and owe $490 after every third burial. Press H at dispatch to visit the office or U to open the books. The host can spend the balance on eight upgrades. Completed services and purchases persist locally. The map has 24 addresses, including 12 upstairs studies. Contracts reuse authored locations and rules. Fifteen variants and ten client behaviours recur across unlimited shifts.
 
-For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. Use `-batchmode -nographics -quit -companyBuild -executeMethod ParishBuild.Build` with the project path for the Windows build. For scripted testing use `ParishBuild.Check`.
+For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. Use `-batchmode -nographics -quit -sealBuild -executeMethod ParishBuild.Build` with the project path for the Windows build. For scripted testing use `ParishBuild.Check`.
 
 [Dispatch](Docs/Screenshots/CompanyDispatch.jpg) · [Office](Docs/Screenshots/CompanyOffice.jpg) · [Company books](Docs/Screenshots/CompanyBooks.jpg) · [Vigil](Docs/Screenshots/CompanyPrayer.jpg) · [Receipt](Docs/Screenshots/CompanyReceipt.jpg)
 

@@ -6,7 +6,6 @@ public partial class Funeral {
         if(dt<.033f)return;
         callSim=Time.time;dt=Mathf.Min(dt,.105f);
         var c=Run;
-        AssignDuty(JobFor(c));
         TickJoke(ref c,dt);
         c.clock+=dt;c.span+=dt;
         c.hold=Mathf.Max(0,c.hold-dt);c.guard=Mathf.Max(0,c.guard-dt);c.penalty=Mathf.Max(0,c.penalty-dt);
@@ -46,11 +45,11 @@ public partial class Funeral {
         int job=c.offer.kind;
         float x=job switch{0=>0,1=>1.15f*Mathf.Sin(phase*2),3=>1.27f*swing,5=>Mathf.Sign(swing),7=>Mathf.Cos(2*phase),_=>.82f*swing};
         float z=job switch{0=>4.15f*Mathf.Sign(swing),1=>1.18f*Mathf.Cos(phase),2=>3.67f*Mathf.Sign(Mathf.Sin(phase*.45f)),4=>Mathf.Round(swing*2),6=>2.23f*Mathf.Sign(swing),_=>3.8f*Mathf.Cos(phase)};
-        return (c.spill==0?c.offer.House:c.Car)+new Vector3(x,0,z)*(c.spill==0?1:.46f);
+        return (c.spill==0?c.offer.House:c.escapeOrigin)+new Vector3(x,0,z)*(c.spill==0?1:.46f);
     }
     void RestlessClient(ref CallSheet c,float dt){
         c.lure=Mathf.Max(0,c.lure-dt);
-        var origin=c.spill>0?c.Car:c.offer.House;
+        var origin=c.spill>0?c.escapeOrigin:c.offer.House;
         Vector3 target=Wander(c);
         float speed=3.13f+.33f*c.offer.risk+.28f*c.work;
         Vector3 closest=origin;float dist=10;
@@ -94,6 +93,10 @@ public partial class Funeral {
         target.x=Mathf.Clamp(target.x,origin.x-1.34f,origin.x+1.34f);
         target.z=Mathf.Clamp(target.z,origin.z-reach,origin.z+reach);
         Vector3 next=Vector3.MoveTowards(c.patient,target,dt*speed);
+        if(c.spill>0){
+            Vector3 offset=next-c.Car;
+            if(Mathf.Abs(Vector3.Dot(offset,c.Facing))<2.92f && Mathf.Abs(Vector3.Dot(offset,Vector3.Cross(Vector3.up,c.Facing)))<1.58f)return;
+        }
         if(Clear(c.patient,next))c.patient=next;
     }
     void WheelCot(ref CallSheet c,float dt){

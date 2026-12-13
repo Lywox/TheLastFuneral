@@ -25,6 +25,19 @@ public partial class Funeral {
         }
         return goal;
     }
+    void DrawSeatPlan(CallSheet c,int mine){
+        int count=0;
+        for(int j=0;j<4;j++){
+            int slot=OwnerOf(j),place=CoachPlace(j);
+            bool aboard=c.Riding(slot);
+            if(aboard)count++;
+            float x=39+116*(place%2),y=193+31*(place/2);
+            RectFill(x,y,111,27,Fade(Ink,.88f));
+            RectFill(x,y,4,27,aboard?Jade:Rule);
+            Type(x+10,y,100,27,jobs[j]+(slot==mine?"   •":""),15,aboard?Jade:slot==mine?Pulp:Dim);
+        }
+        Type(39,162,284,25,"HEARSE     /     "+count+" of 4 aboard",15,Chalk);
+    }
     void YardHud(){
         if(!Local || picker!=0)return;
         int mine=Slot(Local);if(mine<0)return;
@@ -44,7 +57,7 @@ public partial class Funeral {
         Stamp(darkTop,0,top,width,168-top,Fade(Ink,.78f));
         Stamp(bloom,-341,-149,1165,403,Fade(Ink,.73f));
         Type(39,28,510,26,cases[a.contract]+"    /    "+Dispatch.Client[a.kind]+"    /    "+fronts[Front(c)],16,Pulp);
-        Text(37,53,492,49,OnCase(c)?cases[a.contract]:s==Duty.Play?(c.beat+1)+" / 8    "+vigilChapters[c.beat]:NextCall[(int)s],29,Chalk,false,true);
+        Text(37,53,492,49,OnCase(c)?cases[a.contract]:s==Duty.Play?(c.beat+1)+" / "+vigilChapters.Length+"    "+vigilChapters[c.beat]:c.spill>0 && s==Duty.Catch?"Recapture the escapee":c.spill>0 && s==Duty.Lift?"Reload the coffin":NextCall[(int)s],29,Chalk,false,true);
         if(Role(mine)==3 && CanCollect(c) && !OnCase(c)){
             if(Within(p,LetterAt(c),7))Mark(LetterAt(c)+Vector3.up*1.6f,"R   Letter   +$30",Pulp);
         }
@@ -52,6 +65,7 @@ public partial class Funeral {
         Color tint=Jade;
         float ratio=-1;
         if(c.Trip){
+            DrawSeatPlan(c,mine);
             if(!riding){
                 action="E    Board the hearse";
                 help=c.driver<0?"Only the Driver can take the wheel.":"Driver    /    "+Worker(c.driver);
@@ -97,7 +111,7 @@ public partial class Funeral {
             RectFill(mid-3,357,6,6,cast && clear && facing && delta.magnitude<range?Jade:Chalk);
         }else if(c.Haul){
             bool free=c.lead<0;
-            bool deliver=Within(c.cot,DropSpot(c),3.55f);
+            bool deliver=c.handled!=0 && Within(c.cot,DropSpot(c),3.55f);
             goal=free?c.cot:DropSpot(c);
             dest=free?"Stretcher":s==Duty.Lift?"Rear hatch":s==Duty.Chapel?"Chapel aisle":"Plot "+(a.plot+1);
             action=deliver?(s==Duty.Lift?"E    Slide into the coffin":s==Duty.Chapel?"E    Set down in the west bay":"E    Set down at the grave"):free?"F    Take a handle":c.Carrying(mine)?"Walk to the marker    /    F   Let go":"Porter only";
@@ -143,7 +157,7 @@ public partial class Funeral {
         ExtraHud(c,mine,p,ref goal,ref dest,ref action,ref help);
         if(!riding)CountyDial(c,mine,goal,dest,false);
         float distance=Distance(p,goal);
-        if(dest.Length>0 && distance>(c.Earthwork || s==Duty.Play || OnCase(c)?1.08f:2.95f)){
+        if(dest.Length>0 && distance>(s==Duty.Play && c.beat>=8?.83f:c.Earthwork || s==Duty.Play || OnCase(c)?1.08f:2.95f)){
             var dir=Local.transform.InverseTransformDirection(BurialTurn(c,p,goal)-p);
             float angle=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
             float rad=angle*Mathf.Deg2Rad;
@@ -200,6 +214,11 @@ public partial class Funeral {
         }
         ExtraHud(c,mine,p,ref goal,ref dest,ref action,ref help);
         JokeHud(c,mine,p,ref action,ref help);
+        if(Vacant(c)){
+            action=IsServer?"F5    Take the vacant "+jobs[taskRole]+" post":"Waiting for host to staff the "+jobs[taskRole]+" post";
+            help="This task is locked until a "+jobs[taskRole]+" takes over.";
+            ratio=-1;
+        }
         Stamp(darkBottom,0,479,width,250-top,Ink);
         Stamp(bloom,mid-478,498,956,263,Fade(Ink,.76f));
         if(ratio>=0 && (s!=Duty.Catch || c.guard>0)){
@@ -219,7 +238,7 @@ public partial class Funeral {
                 Glyph("smile",width-235,674,19,Pulp);
                 Type(width-214,659,98,31,"Y   Emotes",16,Chalk);
                 Glyph(badge[Gear(mine)],width-109,674,20,Brass);
-                Type(width-89,659,87,31,"I   Tools",16,Chalk);
+                Type(width-89,659,87,31,"I   Kit",16,Chalk);
             }
         }
         if(Keyboard.current!=null && Keyboard.current.tabKey.isPressed)FoldedRoute(c);

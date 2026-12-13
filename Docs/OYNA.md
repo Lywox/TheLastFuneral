@@ -1,6 +1,6 @@
 # The Last Funeral · Dörd nəfərlik şirkət
 
-[Windows üçün 0.16.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.16.0-company) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
+[Windows üçün 0.17.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.0-seal) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
 
 ## Şirkəti necə ayaqda saxlamalı
 
@@ -13,7 +13,7 @@
 
 ## Rol qaydası
 
-Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək rolu göstərir. Başqasının alətini götürə bilməzsən. Dörd nəfərdən az oynayanda boş vəzifə lazım olan anda avtomatik hosta keçir. Dolu yer sahibində qalır. Əsas işi görməyənlər özlərinə aid əlavə işi xəritədə tapıb **R** ilə 15 dollar qazana bilirlər.
+Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək rolu göstərir. **I** yalnız öz alətini göstərir. Başqasının alətini götürmək, yerə atmaq və dəyişmək olmur. Tək oynayanda və ya komandada dörd nəfər olmayanda tələb olunan rol boşdursa, host **F5** ilə həmin rola keçir. Köhnə rolun aləti onda qalmır. Sifariş bitəndə lobbi seçimi bərpa olunur. Dolu yer sahibində qalır. Əsas işi görməyənlər özlərinə aid əlavə işi xəritədə tapıb **R** ilə 15 dollar qazana bilirlər.
 
 | Rol | İş |
 | --- | --- |
@@ -22,13 +22,26 @@ Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək r
 | Porter | Xərəyi **F** ilə götür və burax. **Q** tarazlığı düzəldir, çıxmış təkəri yerinə salır. Maşının arxasında və kilsədə **E** ilə təhvil ver. Ayindən sonra North Rest qəbiristanlığına get. Yalnız Porter qaza, tabutu daşıya, endirə və torpaqla örtə bilər. |
 | Priest | Kilsədə ayini tək aparır. Sifarişdən asılı olaraq evdə nikah andı, qapıların möhürlənməsi və son arzu da ona düşür. |
 
+## Maşında dörd yer
+
+Sürücü solda, Priest sağda, Porter sürücünün arxasında, Tracker isə Priest-in arxasında oturur. Minmə sırası yeri dəyişmir. Ekranda dolu yerlər yaşıl görünür. Sürücü enəndə sərnişinlərə sükan keçmir.
+
+Skelet tabutdan qaçsa, yalnız Tracker **Q** ilə onu cəlb edib torla yenidən tutur. Sonra Porter **F** ilə xərəyi götürməli, yük yerinə yaxınlaşıb **E** ilə skeleti tabuta qoymalıdır. Driver qayışları bağlayandan sonra yol davam edir.
+
 ## Dostlarla zarafat
 
 Evdə axtarış və tutma zamanı **C** ilə özünü ölü kimi göstər. Boş maşının arxasında dərhal **F** basanda altı saniyəlik tabuta girirsən. Başqa yerdə eyni emosiyanı göstərsən, yaxınlıqdakı Porter **F** ilə səni yeddi saniyəlik daşıya bilər. Hər iki halda **F** ilə vaxtından əvvəl çıxmaq olur.
 
-## Kilsədə səkkiz mərhələ
+## Kilsədə on iki mərhələ
 
-Porter tabutu mərkəzi keçiddən gətirib **E** basır. Tabut qərbdə dayanır. Priest şərqdə işarələnmiş birinci və ikinci şama yaxınlaşıb hər biri üçün **E** saxlayır. Kitaba keç, arzunu oxu və **1**, **2** və ya **3** ilə uyğun duanı seç. **E** saxlayaraq oxu. Ailənin arzusu üçün də eyni qaydada cavab ver. Səhv cavabın cəriməsi 5 dollardır, əvvəlki mərhələlər qalır. Birinci şama qayıdıb **Q** ilə zəngi çal. Kitabın yanında **E** saxlayıb xeyir-duanı bitir.
+Porter tabutu mərkəzi keçiddən gətirib **E** basır. Tabut qərbdə dayanır. Priest şərqdə işarələnmiş birinci və ikinci şama yaxınlaşıb hər biri üçün **E** saxlayır. Kitaba keç, arzunu oxu və **1**, **2** və ya **3** ilə uyğun duanı seç. **E** saxlayaraq oxu. Ailənin arzusu üçün də eyni qaydada cavab ver. Səhv cavabın cəriməsi 5 dollardır, əvvəlki mərhələlər qalır. Birinci şama qayıdıb **Q** ilə zəngi çal. Kitabın yanında **E** saxlayıb xeyir-dua ver.
+
+Son dörd mərhələ tabutun yanındadır.
+
+1. Yan tərəfdəki halqada dayan. Qapaq döyüləndə gözlə, hərəkətli işarə qızılı zolağa çatanda **Q** bas. Üç düzgün cavab skeleti sakitləşdirir. Tez bassan, artıq verdiyin düzgün cavablar qalır.
+2. Baş tərəfdəki halqaya keçib **E** saxla. Birinci mum möhürü qapağın üstünə oturur.
+3. Ayaq tərəfdəki halqada eyni qaydada ikinci möhürü vur.
+4. Ortaya qayıt və **E** saxlayıb son duanı tamamla. Yalnız bundan sonra Porter qazmağa başlaya bilər.
 
 ## Dəfn
 

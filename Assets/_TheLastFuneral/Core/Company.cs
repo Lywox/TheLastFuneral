@@ -37,7 +37,7 @@ public partial class Funeral
     }
     [Rpc(SendTo.Server,InvokePermission=RpcInvokePermission.Everyone)]
     void GearRpc(int gear,RpcParams rpc=default){
-        if(S.phase!=Shift.Active || Intro || gear< -1 || gear>4 || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
+        if(S.Yard || S.phase!=Shift.Active || Intro || gear< -1 || gear>4 || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return;
         var actor=client.PlayerObject;
         int seat=Slot(actor);
         if(seat<0 || S.Heist && (S.Flame(seat)>=0 || !S.CanRun(seat)) || Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0 || nextAction[seat]>Time.time)return;

@@ -15,6 +15,7 @@ public partial class Funeral : NetworkBehaviour
     readonly NetworkVariable<Shift> state = new();
     readonly NetworkVariable<int> borrowed=new();
     int Gear(int seat){
+        if(S.Yard)return Role(seat);
         int code=(borrowed.Value>>(seat*3))&7;
         return code==0?Role(seat):code-1;
     }
@@ -84,7 +85,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=16; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=17; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -287,6 +288,7 @@ public partial class Funeral : NetworkBehaviour
         HandleCallKeys(k);
         if(DeskOpen || InCoach)return;
         PerformKeys();
+        if(S.Yard){if(k.vKey.wasPressedThisFrame)UseRpc(8);return;}
         if(k.lKey.wasPressedThisFrame)lanternOn=!lanternOn;
         if(k.gKey.wasPressedThisFrame)GearRpc(-1);
         if(k.bKey.wasPressedThisFrame)GearRpc(4);

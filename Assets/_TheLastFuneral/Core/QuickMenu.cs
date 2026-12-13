@@ -42,6 +42,7 @@ public partial class Funeral
             if(k.escapeKey.wasPressedThisFrame || Mouse.current?.rightButton.wasPressedThisFrame==true){
                 SelectPanel(0);return true;
             }
+            if(S.Yard && picker==Tools)return true;
             for(int i=0;i<4;i++)if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame){Choose(i);return true;}
             if(picker==Emotes){
                 if(k.zKey.wasPressedThisFrame)Choose(0);
@@ -75,6 +76,16 @@ public partial class Funeral
         RectFill(0,top,width,screenH,Fade(Ink,.76f*ease));
         Stamp(bloom,mid-456,-35,912,800,Fade(Ink,.85f));
         if(Bare(mid+221,99,95,"Close","close","back")){SelectPanel(0);return;}
+        if(!emote && S.Yard){
+            int role=Role(Slot(Local));
+            Stationery(mid-212,226,424,239);
+            Type(mid-187,248,374,26,jobs[role].ToUpperInvariant()+"    /    ISSUED KIT",16,Wax,true);
+            Glyph(badge[role],mid,308,41,Wax);
+            Text(mid-192,330,384,44,KitTitle(role),28,Print,true,true);
+            Text(mid-197,382,394,30,duties[role],18,Sepia,true);
+            Type(mid-190,419,380,24,"Bound to your role    /    Esc to close",15,Wax,true);
+            return;
+        }
         int hover=-1;
         for(int i=0;i<4;i++){
             float angle=i*Mathf.PI*.5f;
@@ -105,10 +116,13 @@ public partial class Funeral
         Text(mid-335,592,670,34,tip,20,Chalk,true);
         Type(mid-318,633,636,24,emote?"Z   WAVE      X   DANCE      C   PLAY DEAD       /       ESC   CLOSE":"WHEEL   CYCLE       G   DROP       B   COLLECT       /       ESC   CLOSE",14,Dim,true);
     }
+    static string KitTitle(int role)=>role==1?"Hearse keys":gearNames[role];
     void Belt(float mid,int slot,bool numbers){
         int active=Gear(slot);
         float x=mid-204;
-        for(int i=0;i<4;i++){
+        if(S.Yard){
+            Type(mid-180,661,360,34,jobs[active]+"   /   "+KitTitle(active),18,Chalk,true);
+        }else for(int i=0;i<4;i++){
             var r=new Rect(x+104*i,656,96,45);
             bool over=pointer && r.Contains(Event.current.mousePosition);
             bool selected=active==i;

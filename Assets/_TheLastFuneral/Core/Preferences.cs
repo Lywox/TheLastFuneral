@@ -133,7 +133,7 @@ public partial class Funeral
             "Only the Driver drives. E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
             "Tracker takes the keepsake with E. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
             "Porter uses F to carry, Q to steady and E to deliver. Driver fastens both straps on green.",
-            "Priest lights candles and reads. Porter holds E to dig, delivers, alternates Q/E and holds E to fill.",
+            "Priest prays, calms with Q and seals with E. Porter holds E to dig, delivers, alternates Q/E and holds E to fill.",
             "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);

@@ -1,3 +1,17 @@
+## The Seal · 0.17.0
+
+Rebuilt NightCrew in Blender 4.5.17 and the QA and Windows players with `-sealBuild` on Unity 6000.3.5f2. Protocol 17.
+
+One targeted four-player loopback run used `-calls -four -posts`. The test positions the hearse near church, boards the three passengers before the Driver and triggers the escape threshold. It uses assisted positioning for individual interactions.
+
+- Four different seat centres were verified on every client. Passenger steering, tool substitution and takeover attempts were rejected.
+- Only the Tracker could lure the escapee and recapture it. Only the Porter could grip and reload it. Driver secured the cargo and drove the crew to church.
+- Three non-Priests could not light the first candle. The Priest completed twelve stages including a wrong response and retry, three quiet responses, both seals and final prayer in 51.4 simulated seconds. The Porter alone dug and covered the grave. All four reached payment.
+- After the receipt, the harness reported “Repeat payment” and the peers timed out waiting for the next order. That assertion combined unrelated checks and required both a 30 m trip and a letter from a house that the 9 m fixture skips. The log shows one receipt. I separated the checks and corrected the fixture expectations in the QA source, compiled it, and did not repeat the run. The transition to a new order is unverified in this build.
+- This focused run was headless. It does not verify visual fit, short-crew handovers or networking across separate PCs.
+
+Windows ZIP SHA-256 `0bc6cd98080b558c82861ff92d46a941b7c65ad719ec46de7e7cb2b313f40d27`.
+
 ## The Company · 0.16.0
 
 Unity 6000.3.5f2 built both Windows players with `-companyBuild`. Protocol 16. Blender 4.5.17 regenerated Midnight. The standalone Python audit validated 698,405 triangles, 1,114 obstacles, 275 light positions, 24 addresses, 12 staircases, the arterial roads, the west bay and both candle stands.

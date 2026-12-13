@@ -73,10 +73,6 @@ public partial class Funeral
             }
             if(waterArt) Prop(waterArt,altar.transform.Find("Markers/HolyWaterSocket"),Vector3.zero);
         }
-        for(int j=0;j<4;j++) {
-            if(roleTools!=null && roleTools.Length==4)
-                Prop(roleTools[j],null,new Vector3(2.5f+j,1.15f,-15.24f));
-        }
         if(coffinArt) Prop(coffinArt,null,new Vector3(-4,.97f,-15.29f)).transform.rotation=Quaternion.Euler(0,90,0);
         for(int i=0;i<3;i++) {
             var box=boxes[i];
@@ -106,7 +102,7 @@ public partial class Funeral
     partial void UpdateView() {
         float t=(float)net.ServerTime.Time;
         bool stroke=Time.time-shovelAt[Slot(Local)]<.57f;
-        int localRole=stroke?2:Time.time<swingUntil?3:Gear(Slot(Local));
+        int localRole=OnDuty?Role(Slot(Local)):stroke?2:Time.time<swingUntil?3:Gear(Slot(Local));
         if(!handLight){
             handLight=new GameObject("Tracking lamp").AddComponent<Light>();
             handLight.color=new Color(1,.74f,.4f); handLight.range=8; handLight.intensity=5;
@@ -153,12 +149,12 @@ public partial class Funeral
             arms.SetActive(working && !showFull && S.Job==0);
             bool occupied=Run.Carrying(mineSlot) || Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
             bool digging=stroke;
-            bool cast=Time.time<swingUntil;
+            bool cast=Time.time<swingUntil && (!OnDuty || roleKey==3);
             string action=digging?"dig":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
                 Local.GetComponent<CharacterController>().velocity.sqrMagnitude>.5f?"walk":"idle";
             bool reading=OnDuty && Run.step==Duty.Play && roleKey==0 && Run.work>0;
-            Undertaking.Pose(arms,reading?"book":action,t);
-            for(int j=0;j<4;j++)handTools[j].SetActive((!occupied || stroke || cast) && j==localRole);
+            Undertaking.Pose(arms,reading?(Run.beat is 9 or 10?"seal":"book"):action,t);
+            for(int j=0;j<4;j++)handTools[j].SetActive((!occupied || stroke || cast) && j==localRole && (!OnDuty || j!=1));
             handTools[2].transform.localScale=Vector3.one*.38f;
             handTools[2].transform.localPosition=new Vector3(.033f,-.026f,0);
             float swing=reading?-13+4*Mathf.Sin(t*2):cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
@@ -294,19 +290,19 @@ public partial class Funeral
             int act=Act(seat);
             string action=seated?"sit":S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
-            if(OnDuty && Run.step==Duty.Play && role==0 && Run.work>0 && !moving)action=Run.beat<2?"wave":"book";
+            if(OnDuty && Run.step==Duty.Play && role==0 && Run.work>0 && !moving)action=Run.beat<2?"wave":Run.beat is 9 or 10?"seal":"book";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);
             bool shovelling=OnDuty && Run.Earthwork && Run.digger==seat;
             bool scooping=shovelling || Time.time-shovelAt[seat]<.57f;
-            int key=scooping || action=="dig"?2:action=="net"?3:Gear(seat);
+            int key=OnDuty?role:scooping || action=="dig"?2:action=="net"?3:Gear(seat);
             if(issued[seat]!=key){
                 if(staffTools[seat])Destroy(staffTools[seat]);
                 issued[seat]=key;
                 staffTools[seat]=Prop(roleTools[key],Undertaking.Grip(actor),Vector3.zero);
                 staffTools[seat].transform.localRotation=Quaternion.Euler(key==0?-58:0,0,-16);
             }
-            staffTools[seat].SetActive(shovelling || S.Job==0 && (!carrying || scooping) && act==0);
+            staffTools[seat].SetActive((!OnDuty || key!=1) && (shovelling || S.Job==0 && (!carrying || scooping) && act==0));
             if(shovelling)ShovelPose(actor,staffTools[seat],Run);
             else if(scooping)WorkStroke(actor,staffTools[seat],seat,false);
             else if(key==2){

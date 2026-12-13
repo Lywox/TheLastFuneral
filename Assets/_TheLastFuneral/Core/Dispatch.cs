@@ -97,7 +97,8 @@ public struct CallSheet : INetworkSerializeByMemcpy {
     public int Limit=>Level>=15?24:Level>=12?20:Level>=8?19:Level>=3?17:16;
     public int heirloom,driver,riders,lead,beat,lastHand,head,foot,slips,roadHits,harried,rescues,spill;
     public float clock,work,speed,lean,hold,lure,guard,noise,timeLeft,penalty,span;
-    public Vector3 patient,cot,axis;
+    public Vector3 patient,cot,axis,escapeOrigin;
+    public int handled,calm,seals;
     public Dispatch.Offer Choice(int pick){
         var next=Dispatch.Deal(seed,serial,pick,lastHome,lastKind,lastPlot,Limit);
         if(HasKit(7))next.price+=45;

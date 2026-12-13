@@ -92,19 +92,21 @@ public partial class Funeral {
         }
         return centre+right*side*.53f+forward*(place<2?.84f:-.84f)+Vector3.up*1.1f;
     }
+    // Local X in NightCrew is the wagon's longitudinal axis. Seat assignment never
+    // depends on join order or on whether the driver has boarded yet.
+    static int CoachPlace(int job)=>job switch{1=>0,0=>1,2=>2,_=>3};
+    static Vector3 SeatCentre(Vector3 origin,Vector3 forward,int place){
+        return origin+forward*(place<2?1.08f:.055f)+Vector3.Cross(Vector3.up,forward)*(place%2==0?-.485f:.485f)+Vector3.up*1.56f;
+    }
     void PutInSeat(CallSheet c,int seat){
         bool riding=c.Riding(seat);
         if(!riding && !wasRiding)return;
         Vector3 right=Vector3.Cross(Vector3.up,rideDir);
-        int place=0;
-        if(c.driver!=seat){
-            place=1;
-            for(int i=0;i<seat;i++)if(i!=c.driver && c.Riding(i))place++;
-        }
+        int place=CoachPlace(Role(seat));
         if(riding)lastSeat=place;
         else place=lastSeat;
         float side=place%2==0?-1:1;
-        var dest=ridePos+rideDir*(place<2?.67f:-1.11f)+right*side*(place<2?.44f:.92f)+Vector3.up*1.54f;
+        var dest=SeatCentre(ridePos,rideDir,place);
         if(!riding){
             var centre=c.Car;
             dest=ExitPoint(centre,right,rideDir,side,place);
@@ -133,7 +135,7 @@ public partial class Funeral {
             if(c.step==Duty.Strap || c.step==Duty.Dig || c.step==Duty.Play || c.step==Duty.Chapel){
                 NightAudio.Play(c.step==Duty.Play?"paper":"lock");
             }
-            if(c.step==Duty.Catch && c.spill>0)Say("Loose cargo! Catch them here and reload.");
+            if(c.step==Duty.Catch && c.spill>0)Say("Escape! Tracker recaptures. Porter reloads.");
             if(c.step==Duty.Receipt){
 #if !PARISH_QA
                 savings+=Mathf.Max(1,c.paid/4);
@@ -197,7 +199,7 @@ public partial class Funeral {
             if(a.nature==9)restless.transform.position+=Vector3.up*(.22f+.18f*Mathf.Sin(t*2));
             Undertaking.Pose(restless,Feign(c)?"slip":a.nature==4 && !CanCatch(c)?"dance":CanCatch(c)?(a.kind==2?"wave":"alert"):a.kind==7?"dance":"run",t);
             if(mirror.activeSelf){
-                mirror.transform.position=2*(c.spill>0?c.Car:a.House)-c.patient;
+                mirror.transform.position=2*(c.spill>0?c.escapeOrigin:a.House)-c.patient;
                 Undertaking.Pose(mirror,"dance",t);
             }
         }

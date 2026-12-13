@@ -84,7 +84,6 @@ public partial class Funeral {
                 else c.rescues+=3;
             }
             c.guard=0;
-            AssignDuty(JobFor(c));
         }
     }
     void CaseHud(CallSheet c,Vector3 p,int mine,ref Vector3 goal,ref string dest,ref string action,ref string help,ref float ratio,ref string gauge){

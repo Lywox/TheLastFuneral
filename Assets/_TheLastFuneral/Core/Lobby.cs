@@ -39,13 +39,14 @@ public partial class Funeral
         Duty.Out or Duty.Back or Duty.Strap=>1,
         _=>Porter
     };
-    // Unoccupied posts rotate through the host. Never swap two present workers.
-    void AssignDuty(int job){
-        int owner=OwnerOf(job);
-        if(owner<0 || Seat(owner) || !Seat(0))return;
-        SwapRoles(0,owner);
-        borrowed.Value &= ~(7 | (7<<(owner*3)));
-        Say("Vacant post   /   You are now the "+jobs[job]);
+    // In a short crew a deliberate handover is possible only into an unoccupied role.
+    bool Vacant(CallSheet c)=>!c.Desk && !Seat(OwnerOf(JobFor(c)));
+    void CoverVacancy(CallSheet c){
+        if(!IsServer || !OnDuty || !Vacant(c) || !Seat(0) || c.friend!=0 || c.Carrying(0))return;
+        int job=JobFor(c);
+        SwapRoles(0,OwnerOf(job));
+        borrowed.Value=0;
+        Say("Now on duty   /   "+jobs[job]);
     }
 
     bool MayEquip(int seat,int gear)=>!S.Yard || gear==Role(seat);
