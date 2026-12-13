@@ -33,12 +33,21 @@ def obstacles(x,z,r,floor=None):
     return [box for box in trunks if abs(box[0]-x)<box[3]*.5+r and abs(box[2]-z)<box[5]*.5+r
             and box[1]-box[4]*.5<floor+2.14 and box[1]+box[4]*.5>floor+.19]
 stops=[(-30,-22),(-21,-22),(30,-22),(21,-22),(0,-30),(0,37),(30,15),(12,39),(0,-40)]
-plots=[(x,7) for x in (-22,-12,-5,0,5,12,22)]+[(-22,-7),(22,-7)]
+plots=[(x,61) for x in (-14,-7,0,7,14)]+[(x,69) for x in (-10.5,-3.5,3.5,10.5)]
 for x,z in plots+stops:
     assert not obstacles(x,z,.86),(x,z,obstacles(x,z,.86))
     if (x,z) in plots:
+        assert not obstacles(x-1.43,z-.26,.65),("worker",x,z)
+        assert not obstacles(x-2.55,z+.45,1.15),("soil",x,z)
+        assert min(abs(z-path) for path in (52,57.35,65))>3.5
         for t in (-1,1):
-            assert not obstacles(x,z+t,.86),(x,z+t,obstacles(x,z+t,.86))
+            assert not obstacles(x,z+t,.4),(x,z+t,obstacles(x,z+t,.86))
+for side in (-1,1):
+    for x,z,X,Z in [(10.75,10.5,10.75,27),(10.75,27,7,27),(7,27,7,57.35),(3.5,57.35,3.5,65),(0,57.35,14,57.35),(0,65,13,65)]:
+        for step in range(161):
+            u=step/160
+            a,b=side*(x+(X-x)*u),z+(Z-z)*u
+            assert not obstacles(a,b,.78),(a,b,obstacles(a,b,.78))
 # Sample 1.5m wide carrying routes at quarter-metre intervals.
 for h in (-10.5,0,10.5):
     for j in range(-172,173):

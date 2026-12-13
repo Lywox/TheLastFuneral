@@ -333,12 +333,18 @@ for _ in range(3050):
     for j in (-1,0,1):
         a=x+j*.06
         part([(a-.04,0,z),(a+h*j*.6,h*u(.7,1.34),z+u(-.06,.06)),(a+.04,0,z+.029)],[(0,1,2)],pick(moss))
+memorial_count={-1:0,1:0}
 for side in (-1,1):
     for i in range(3):
         for j in range(10):
             x,z=side*(9.6+i*2.15)+u(-.52,.52),-15+j*3.15+u(-.48,.48)
             if min(abs(z),abs(abs(z)-10.5))<1.72 or abs(abs(x)-12)<1.5: continue
             if abs(z-7)<2.4:continue
+            # Retain the worn stones in rows against the far cemetery wall.
+            slot=memorial_count[side]
+            memorial_count[side]+=1
+            x=side*(1+(slot%9)*1.87)
+            z=73.2+1.65*(slot//9)
             s=u(.67,1.25)
             blockers.append((x,.71,z,.98*s,1.42,.52))
             block(dark,(x,.12,z),(1.27*s,.24,.6))

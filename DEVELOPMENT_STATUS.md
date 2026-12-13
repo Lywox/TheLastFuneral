@@ -1,3 +1,7 @@
+## North Rest · 0.15.0
+
+Use `codex/house-calls`, protocol 15 and `-burialBuild` for ParishBuild.Check or ParishBuild.Build. The chapel service leads to Dig, Grave, Lower and Fill in that order. The host verifies the unique Porter, equipped shovel and work position on each load. The chart and carrying trial use Routes.CemeteryWalk. Keep the plot positions in sync with Tools/World/village.py and verify.py. [Controls](Docs/OYNA.md) · [Tests](Docs/TEST_RESULTS.md)
+
 ## Riverhill County · 0.14.0 · 13 December 2026
 
 Use `codex/house-calls`, protocol 14 and `-countyBuild` with `ParishBuild.Check` or `ParishBuild.Build`. Keep the sixteen addresses in Dispatch.cs and Tools/World/estates.py in sync. Odd indices have a second floor. Blender generates the treads, landing and floor opening. Churchyard provides the matching walkable slope. The survey in ParishChart.cs uses the offer’s waypoints. Hold M for the full county. The host validates line of sight, aim, the pause and each additional cast. [Controls](Docs/OYNA.md) · [Verification](Docs/TEST_RESULTS.md)

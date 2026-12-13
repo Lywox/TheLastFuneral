@@ -1,6 +1,6 @@
 using UnityEngine;
 public partial class Funeral {
-    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,organ,restless,mirror,cutaway,covered,dirt,uniformCap,showPiece;
+    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,organ,restless,mirror,uniformCap,showPiece;
     readonly GameObject[] treasures=new GameObject[8],ties=new GameObject[2],ropes=new GameObject[2],lamps=new GameObject[3];
     Vector3 ridePos,rideDir=Vector3.right;
     int observedTurn=-1;
@@ -14,7 +14,7 @@ public partial class Funeral {
     Quaternion loadingPose;
     float deepHead,deepFoot;
     void FencePlot(CallSheet c,int mine){
-        bool active=c.step>=Duty.Dig && c.step<=Duty.Fill;
+        bool active=c.AtCemetery;
         if(!active){
             if(graveEdge)graveEdge.enabled=false;
             return;
@@ -25,10 +25,10 @@ public partial class Funeral {
             graveEdge.size=new Vector3(1.22f,1.31f,2.26f);
         }
         if(!graveEdge.enabled || graveEdge.transform.position.y==0){
-            graveEdge.transform.position=c.cot+Vector3.up*.62f;
+            graveEdge.transform.position=GraveSite(c)+Vector3.up*.62f;
             graveEdge.enabled=true;
         }
-        var delta=Local.transform.position-c.cot;
+        var delta=Local.transform.position-GraveSite(c);
         if(Mathf.Abs(delta.x)<.87f && Mathf.Abs(delta.z)<1.37f){
             float side=Mathf.Abs(delta.x)<.08f?(mine%2==0?-1:1):Mathf.Sign(delta.x);
             var motor=Local.GetComponent<CharacterController>();
@@ -74,9 +74,7 @@ public partial class Funeral {
         uniformCap.transform.localPosition=Vector3.up*(skull?.31f:1.39f);
         uniformCap.transform.localScale=Vector3.one*.84f;
         Aura(restless,Jade,2.45f).transform.localPosition=new Vector3(.2f,1.3f,.49f);
-        cutaway=Undertaking.Make("Plot");cutaway.transform.SetParent(root,false);
-        covered=Undertaking.Make("Filled");covered.transform.SetParent(root,false);
-        dirt=Prop(moundArt,root,Vector3.zero);
+        BuildBurialGround(root);
         for(int i=0;i<8;i++){
             var ob=treasures[i]=NightModels.Spawn(Dispatch.Object[i],root);
             Aura(ob,Brass,2.85f).transform.localPosition=Vector3.up*.34f;
@@ -200,10 +198,10 @@ public partial class Funeral {
                 Undertaking.Pose(mirror,"dance",t);
             }
         }
-        bool rest=s>=Duty.Dig && s<=Duty.Fill;
+        bool rest=s==Duty.Lower || s==Duty.Fill;
         deepHead=Mathf.MoveTowards(deepHead,c.head,dt*4.5f);
         deepFoot=Mathf.MoveTowards(deepFoot,c.foot,dt*4.5f);
-        stretcher.SetActive(c.Haul || s==Duty.Play);
+        stretcher.SetActive(c.Haul || s==Duty.Play || s==Duty.Dig);
         if(stretcher.activeSelf){
             var bed=stretcher.transform;
             var aim=Quaternion.LookRotation(c.axis)*Quaternion.Euler(0,0,c.lean*.135f*Mathf.Sin(t*5));
@@ -231,28 +229,23 @@ public partial class Funeral {
                 tr.localScale=Vector3.one*.69f;
             }
         }
-        pall.SetActive(s==Duty.Chapel || s==Duty.Play || s==Duty.Grave || rest);
+        pall.SetActive(s==Duty.Chapel || s==Duty.Play || s==Duty.Dig || s==Duty.Grave || rest);
         if(pall.activeSelf){
             if(!rest)pall.transform.SetPositionAndRotation(stretcher.transform.TransformPoint(0,.94f,0),stretcher.transform.rotation);
             else{
-                float y=.91f-(deepHead+deepFoot)*.141f;
+                float y=.94f-(deepHead+deepFoot)*.221f;
                 pall.transform.SetPositionAndRotation(c.cot+Vector3.up*y,Quaternion.Euler((deepHead-deepFoot)*9,0,0));
             }
         }
         for(int i=0;i<2;i++){
             ropes[i].SetActive(s==Duty.Lower);
             if(s==Duty.Lower){
-                float y=1.11f-(i==0?deepHead:deepFoot)*.202f;
+                float y=1.13f-(i==0?deepHead:deepFoot)*.442f;
                 ropes[i].transform.position=c.cot+new Vector3(0,y,i==0?.65f:-.65f);
                 ropes[i].transform.localScale=new Vector3(1.85f,.077f,.11f);
             }
         }
-        cutaway.SetActive(rest || s==Duty.Grave);
-        cutaway.transform.position=plots[a.plot]+Vector3.up*.027f;
-        covered.SetActive(s==Duty.Receipt);covered.transform.position=cutaway.transform.position;
-        dirt.SetActive(rest && s!=Duty.Lower);
-        dirt.transform.position=plots[a.plot];
-        dirt.transform.localScale=new Vector3(1,s==Duty.Fill?c.work*.01f:1-c.work*.01f,1);
+        DrawBurialGround(c,changed);
         int cue=-1;
         if(s==Duty.Play){
             int cycle=Mathf.FloorToInt(c.clock/.67f)%(a.Beats+3);

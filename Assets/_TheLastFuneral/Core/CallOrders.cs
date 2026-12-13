@@ -11,7 +11,14 @@ public partial class Funeral {
     float callSim,gasUntil,sendAt;
     int throttle,turnInput;
     bool brake;
-    readonly float[] useAt=new float[4],workUntil=new float[4],scoopAt=new float[4];
+    readonly float[] useAt=new float[4];
+    float shovelUntil;
+    const int SpadeLoads=8;
+    const float StrokeSeconds=1.04f;
+    static Vector3 GraveSite(CallSheet c)=>plots[c.offer.plot];
+    static Vector3 WorkSpot(CallSheet c)=>GraveSite(c)+new Vector3(-1.43f,0,-.26f);
+    static Vector3 SoilHeap(CallSheet c)=>GraveSite(c)+new Vector3(-2.55f,0,.45f);
+    static bool AtWorkSpot(Vector3 p,CallSheet c)=>Mathf.Abs(p.y-1.08f)<.68f && Within(p,WorkSpot(c),1.08f);
     static readonly Vector3 serviceDesk=new(0,0,18.55f);
     static Vector3 Souvenir(CallSheet c)=>c.offer.House+(c.offer.Study?
         new Vector3(-4.21f,3.55f,-1.56f):new Vector3(-4.25f,0,-1.62f));
@@ -37,12 +44,12 @@ public partial class Funeral {
         int n=c.serial+1;
         c=new CallSheet{seed=c.seed,serial=n,lastHome=c.lastHome,lastKind=c.lastKind,lastPlot=c.lastPlot,
             completed=c.completed,perfect=c.perfect,cash=c.cash,profit=c.profit,night=(n-1)%3==0?0:c.night,
-            driver=-1,lead=-1,mate=-1,lastHand=-1,axis=Vector3.forward};
+            driver=-1,lead=-1,mate=-1,lastHand=-1,digger=-1,axis=Vector3.forward};
         c.offer=c.Choice(0);
     }
     void Change(ref CallSheet c,Duty step){
         c.step=step;c.clock=c.work=c.hold=c.lean=0;c.lead=c.mate=c.lastHand=-1;c.beat=0;
-        System.Array.Clear(workUntil,0,4);
+        c.digger=-1;c.stroke=0;shovelUntil=0;
         gasUntil=0;lastPedals=-1;c.speed=c.helm=c.park=c.tow=0;c.tailLights=0;
         if(step==Duty.Out || step==Duty.Back)c.runDistance=0;
         if(!c.Trip){c.driver=-1;c.riders=0;}
@@ -64,7 +71,7 @@ public partial class Funeral {
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void CallCueRpc(string sound,int seat){
         if(Application.isBatchMode)return;
-        if(sound=="dig" && seat>=0)shovelAt[seat]=Time.time;
+        if(sound=="dig"){NightAudio.At("dig",WorkSpot(Run));return;}
         if(sound=="net" && Local && seat==Slot(Local))swingUntil=Time.time+.41f;
         if(sound=="note"){NightAudio.Pipe(seat);return;}
         NightAudio.Play(sound);
@@ -87,7 +94,14 @@ public partial class Funeral {
             throttle=input%3-1;turnInput=input/3%3-1;brake=input%18>=9;recoveryHeld=input>=18;gasUntil=Time.time+.28f;return;
         }
         if(action==OrderKey.Work){
-            if((c.step==Duty.Dig || c.step==Duty.Fill) && Within(p,c.cot))workUntil[i]=Time.time+.24f;
+            if(!c.Earthwork || Role(i)!=Porter || Gear(i)!=Shovel || !AtWorkSpot(p,c))return;
+            if(c.digger>=0 && c.digger!=i)return;
+            if(c.step==Duty.Fill && c.clock<.55f)return;
+            shovelUntil=Time.time+.29f;
+            if(c.digger<0){
+                c.digger=i;
+                slip.Value=c;
+            }
             return;
         }
         if(useAt[i]>Time.time)return;
@@ -158,7 +172,7 @@ public partial class Funeral {
                 c.lean=0;c.hold=1;CallCueRpc("lock",i);
             }else if(use && Within(p,c.cot,3.4f) && Within(c.cot,DropSpot(c),3.55f)){
                 c.cot=DropSpot(c);c.axis=Vector3.forward;
-                Change(ref c,c.step==Duty.Lift?Duty.Strap:c.step==Duty.Chapel?Duty.Play:Duty.Dig);
+                Change(ref c,c.step==Duty.Lift?Duty.Strap:c.step==Duty.Chapel?Duty.Play:Duty.Lower);
                 CallCueRpc("drop",i);
             }
         }else if(c.step==Duty.Strap && use && Within(p,c.Tail,3.8f)){
@@ -177,7 +191,7 @@ public partial class Funeral {
                     c.beat++;c.lastHand=i;c.span=0;
                     if(c.offer.Wish==Dispatch.Finale.Pose)PhotoCallRpc(i,key);
                     else CallCueRpc("note",key);
-                    if(c.beat==c.offer.Beats){Change(ref c,Duty.Grave);CallCueRpc("bless",i);}
+                    if(c.beat==c.offer.Beats){Change(ref c,Duty.Dig);CallCueRpc("bless",i);}
                 }else{
                     c.beat=c.beat/3*3;c.lastHand=-1;c.penalty=.58f;ErrorFee(ref c,8);
                 }
@@ -232,6 +246,6 @@ public partial class Funeral {
         lastPedals=-1;
         if(Time.time<sendAt)return;
         sendAt=Time.time+.075f;
-        if(k.eKey.isPressed && (c.step==Duty.Dig || c.step==Duty.Fill))RequestCall(OrderKey.Work);
+        if(k.eKey.isPressed && c.Earthwork)RequestCall(OrderKey.Work);
     }
 }

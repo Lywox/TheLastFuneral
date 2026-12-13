@@ -1,3 +1,14 @@
+## North Rest · 0.15.0
+
+Windows 64-bit builds with Unity 6000.3.5f2 and `-burialBuild`. Both ParishBuild.Check and ParishBuild.Build passed. Rebuilt Midnight in Blender 4.5.17. The final render pass also completed the solo call with the closed soil mesh. The Python audit checks the nine work positions, the spoil heaps and the walking routes from the chapel to both cemetery gates.
+
+- The rendered solo run checked all 32 vehicle legs, rejected pickup before excavation, rejected digging and filling with other tools and checked that an interrupted stroke did not count. The player walked the coffin from the chapel into North Rest.
+- On four loopback players, direct shovel requests from seats 0, 1 and 3 were rejected. Seat 2 was Porter. The host carried the coffin and the Porter did the digging and filling. All four returned to the lobby.
+- Six consecutive accelerated solo orders passed Play → Dig → Grave → Lower → Fill → Receipt and opened the next order. Test input uses keys and assisted positioning for individual interactions. The four clients ran on one computer.
+- Screenshots show the earlier terrain render used for the interaction test. The release uses a solid updated spoil heap. [Digging](Screenshots/BurialDigging.jpg) · [Pit](Screenshots/BurialEmptyPlot.jpg) · [Lowered](Screenshots/BurialLowered.jpg) · [Backfill](Screenshots/BurialReturningSoil.jpg)
+
+Windows ZIP SHA-256 `6e8eecea8a1feaf13deb91e82d6e8a030da9413a262c1474ac891db8404abd45`.
+
 ## Riverhill County · 0.14.0 · 13 December 2026
 
 Unity 6000.3.5f2 on one Windows PC. `ParishBuild.Check` and `ParishBuild.Build` passed with `-countyBuild`. The playable folder is Builds/County. Builds/CountyQA contains test-only entry points.

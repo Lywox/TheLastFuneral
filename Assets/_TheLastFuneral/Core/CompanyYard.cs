@@ -5,10 +5,28 @@ public partial class Funeral {
     static readonly string[] Kits={"Soft wheels","Wide ratchet","Long lure"};
     static readonly string[] Benefits={"Less sway and a steadier ride","More time to fasten and react","A longer opening for the net"};
     static readonly string[] NextCall={"Dispatch","Drive to the house","Find the keepsake","Catch the client","Load the hearse",
-        "Fasten both straps","Return to church","Enter the chapel","Play the farewell","Take the coffin out","Prepare the grave","Lower together","Cover the grave","Account settled"};
+        "Fasten both straps","Return to church","Enter the chapel","Play the farewell","Prepare the grave","Bring the coffin","Lower together","Cover the grave","Account settled"};
     string ShiftLine(CallSheet c)=>$"NIGHT   {(c.serial-1)/3+1:00}      /      CALL   {(c.serial-1)%3+1} OF 3";
     static readonly string[] WishTitle={"Play the farewell","Keep the beat","Remember the keys","Pose for the portrait"};
     static readonly string[] PoseTitle={"Wave","Dance","Fall"};
+    int guidedPlot=-1;
+    Vector3[] cemeteryPath;
+    Vector3 BurialTurn(CallSheet c,Vector3 p,Vector3 goal){
+        if(!c.AtCemetery || Clear(p,goal))return TurnToward(p,goal);
+        bool returning=c.step==Duty.Grave && c.lead<0 && Distance(c.cot,stage)<3;
+        if(c.step==Duty.Grave && c.lead<0 && !returning)return goal;
+        if(guidedPlot!=c.offer.plot){
+            guidedPlot=c.offer.plot;
+            cemeteryPath=CemeteryWalk(guidedPlot);
+        }
+        int direction=returning?-1:1;
+        // Look for the furthest visible waypoint in the direction of travel.
+        for(int j=returning?0:cemeteryPath.Length-1;j>=0 && j<cemeteryPath.Length;j-=direction){
+            var waypoint=cemeteryPath[j];
+            if(Distance(p,waypoint)>1.15f && Clear(p,waypoint))return waypoint;
+        }
+        return goal;
+    }
     void YardHud(){
         if(!Local || picker!=0)return;
         int mine=Slot(Local);if(mine<0)return;
@@ -122,14 +140,29 @@ public partial class Funeral {
                 action="Q    Head   "+c.head+"/5          E    Foot   "+c.foot+"/5";help="Alternate ends. Keep the coffin level.";
                 ratio=(c.head+c.foot)*.1f;gauge="DEPTH";
             }else{
-                action=s==Duty.Dig?"Hold E    Dig together":"Hold E    Fill the grave";
-                help="Every pair of hands helps";ratio=c.work*.01f;gauge="SOIL";
+                bool excavating=s==Duty.Dig;
+                goal=WorkSpot(c);
+                dest="North Rest   /   Plot "+(a.plot+1);
+                int porter=OwnerOf(Porter);
+                if(porter!=mine){
+                    string job=excavating?"dig":"cover the coffin";
+                    action=c.digger==porter?Worker(porter)+(excavating?" is digging":" is covering the coffin"):
+                        "Waiting for "+Worker(porter)+" to "+job;
+                    help=excavating?"Porter only    /    The coffin stays in the chapel":"Porter only    /    Keep the edge clear";
+                }else{
+                    action=!AtWorkSpot(p,c)?"Stand on the brass marker at plot "+(a.plot+1):
+                        Gear(mine)!=Shovel?"3    Equip the shovel":
+                        excavating?"Hold E    Dig the grave":"Hold E    Return the soil";
+                    help=excavating?"Leave the coffin at church until the grave is ready":"Use the pile beside the grave";
+                }
+                gauge=(int)c.work+" / "+SpadeLoads;
+                ratio=(c.work+c.stroke)/SpadeLoads;
             }
         }
         if(!riding)CountyDial(c,mine,goal,dest,false);
         float distance=Distance(p,goal);
-        if(dest.Length>0 && distance>2.95f){
-            var dir=Local.transform.InverseTransformDirection(TurnToward(p,goal)-p);
+        if(dest.Length>0 && distance>(c.Earthwork?1.08f:2.95f)){
+            var dir=Local.transform.InverseTransformDirection(BurialTurn(c,p,goal)-p);
             float angle=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
             float rad=angle*Mathf.Deg2Rad;
             Vector2 arrow=new Vector2(Mathf.Sin(rad),-Mathf.Cos(rad));
@@ -150,6 +183,14 @@ public partial class Funeral {
         if(distance>4.2f && !riding && (c.Trip || s==Duty.Find && Distance(p,a.House)>8 || c.Haul && c.lead<0)){
             action=(c.Trip?"Walk to the hearse":s==Duty.Find?(Distance(p,a.House)<3.5f?"Walk up to the "+dest.ToLowerInvariant():"Enter "+a.Address):"Return to the stretcher");
             help="W A S D    Move      •      Shift    Run";
+        }
+        if(s==Duty.Grave && c.lead<0 && Distance(c.cot,stage)<3 && distance>4){
+            action="Return to the chapel for the coffin";
+            help="F    Take the handle by the organ";
+        }
+        if(s==Duty.Dig && distance>5 && Role(mine)==Porter){
+            action="Go to North Rest   /   Plot "+(a.plot+1);
+            help="Take the path beside the crypt. Press 3 for the shovel.";
         }
         if(s==Duty.Play && !Within(p,serviceDesk,3.85f)){
             action="Walk up to the organ";help="Use the centre aisle";

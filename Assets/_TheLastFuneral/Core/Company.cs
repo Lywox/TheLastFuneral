@@ -41,8 +41,10 @@ public partial class Funeral
         var actor=client.PlayerObject;
         int seat=Slot(actor);
         if(seat<0 || S.Heist && (S.Flame(seat)>=0 || !S.CanRun(seat)) || Held(actor.OwnerClientId)>=0 || S.Carry(seat)>=0 || nextAction[seat]>Time.time)return;
+        if(!MayEquip(seat,gear))return;
         var pos=actor.transform.position;
         if(gear==-1){
+            if(S.Yard && Gear(seat)==Shovel)return;
             if(Rack(seat).Value.w>0)return;
             var p=pos+actor.transform.forward*1.35f;
             if(!Clear(pos,p))return;
@@ -52,7 +54,7 @@ public partial class Funeral
             int found=-1;
             for(int i=0;i<4;i++){
                 var v=Rack(i).Value;
-                if(v.w>0 && Distance(pos,v)<2.35f && Clear(pos,v)){found=i;gear=(int)v.w-1;break;}
+                if(v.w>0 && MayEquip(seat,(int)v.w-1) && Distance(pos,v)<2.35f && Clear(pos,v)){found=i;gear=(int)v.w-1;break;}
             }
             if(found<0)return;
             Rack(found).Value=Vector4.zero;

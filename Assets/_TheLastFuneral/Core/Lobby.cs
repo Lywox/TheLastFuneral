@@ -24,6 +24,26 @@ public partial class Funeral
         for(int i=0;i<4;i++) if(Role(i)==job)return i;
         return -1;
     }
+    const int Porter=2;
+    const int Shovel=2;
+    int preShiftRoles;
+
+    void SwapRoles(int first,int second){
+        int a=first*2,b=second*2;
+        roles.Value=(roles.Value & ~((3<<a)|(3<<b))) | (Role(second)<<a) | (Role(first)<<b);
+    }
+
+    // Seats form a permutation. When the Porter seat is empty, the host covers it.
+    void EnsurePorter(){
+        int owner=OwnerOf(Porter);
+        if(owner<0 || Seat(owner) || !Seat(0))return;
+        SwapRoles(0,owner);
+        borrowed.Value &= ~(7 | (7<<(owner*3)));
+        Say("You are the Porter. Press 3 for the shovel.");
+    }
+
+    bool MayEquip(int seat,int gear)=>!S.Yard || gear!=Shovel || Role(seat)==Porter;
+
     int LobbySeat(RpcParams rpc){
         if(S.phase!=Shift.Waiting || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return -1;
         int i=Slot(client.PlayerObject);
@@ -70,8 +90,7 @@ public partial class Funeral
             return;
         }
         // Roles always form a permutation, including the previews of empty seats.
-        int a=seat*2,b=other*2;
-        roles.Value=(roles.Value & ~((3<<a)|(3<<b))) | (job<<a) | (Role(seat)<<b);
+        SwapRoles(seat,other);
         readyMask.Value&=~((1<<seat)|(1<<other));
         departure.Value=0;
         requests.Value=0;
@@ -106,6 +125,10 @@ public partial class Funeral
         if(!IsServer || S.phase==Shift.Active && !S.Yard)return;
         readyMask.Value=requests.Value=0;
         departure.Value=0;
+        if(S.Yard && S.phase==Shift.Active){
+            roles.Value=preShiftRoles;
+            borrowed.Value=0;
+        }
         state.Value=new Shift{round=S.round};
     }
 

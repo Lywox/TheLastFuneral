@@ -2,15 +2,19 @@
 
 *The family wants a quiet service. The deceased has other plans.*
 
-## Riverhill County · 0.14.0
+## North Rest · 0.15.0
 
 Run Riverhill’s night shift alone or with up to three friends. Pick a family, retrieve their restless relative, transport the coffin to church, perform the farewell and bury the client. Each case has one keepsake and a different tune. Rent is $490 every third funeral. Continue into another night with the same session balance, even in debt.
 
-[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.14.0-county) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
+[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.15.0-burial) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
 
-Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 14 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
+Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 15 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
 
-For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -countyBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -burialBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+
+**North Rest cemetery.** After the service, the Porter takes the footpath beside the crypt. Press 3 for the shovel, stand on the brass ring and hold E for eight loads. The rest of the crew can take the coffin from the chapel with F once the pit is ready. Use E to place it, then alternate Q and E to lower it. The Porter returns the soil with E. The host becomes Porter for the shift if that seat is empty.
+
+Earlier playtest frames · [Excavating](Docs/Screenshots/BurialDigging.jpg) · [Open grave](Docs/Screenshots/BurialEmptyPlot.jpg) · [Coffin on the ropes](Docs/Screenshots/BurialLower.jpg) · [Lowered coffin](Docs/Screenshots/BurialLowered.jpg) · [Returning soil](Docs/Screenshots/BurialReturningSoil.jpg)
 
 **Explore Riverhill.** Hold M to read the county chart. The red line follows the suggested driving route. Eight red house symbols mark homes with a second storey. Look for a staircase along the east wall, cross the landing and search the study. Family letters are optional and always downstairs.
 

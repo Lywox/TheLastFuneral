@@ -75,6 +75,8 @@ public partial class Funeral : NetworkBehaviour
         if(mapTexture){mapTexture.Release();Destroy(mapTexture);}
         StopVoice();DisposeJobs();DisposeCast(); FreeRoutes(); FreeOptions(); FreeWeather();
         if(Instance==this) Instance=null;
+        if(heapMesh)Destroy(heapMesh);
+        CloseExcavation();
         base.OnDestroy();
     }
     void Connect(bool host) {
@@ -82,7 +84,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=14; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=15; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -143,7 +145,7 @@ public partial class Funeral : NetworkBehaviour
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
-        if(now.phase==Shift.Waiting){NightAudio.Engine(false,0);if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
+        if(now.phase==Shift.Waiting){CloseExcavation();NightAudio.Engine(false,0);if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;
@@ -152,11 +154,13 @@ public partial class Funeral : NetworkBehaviour
         for(int j=0;j<4;j++)Rack(j).Value=Vector4.zero;
         Array.Clear(nextAction,0,4);Array.Clear(oddReady,0,4);
         for(int i=0;i<3;i++) ResetBox(i);
+        preShiftRoles=roles.Value;
         StartCalls();
         dawn.Value=0;
         state.Value=new Shift{phase=Shift.Active,round=S.round+1,level=Shift.YardMode};
         if(GameManager.Instance.CurrentState.Value==GameState.Lobby) GameManager.Instance.StartGameRpc();
         else ResetCrewRpc();
+        EnsurePorter();
     }
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void ResetCrewRpc() {
@@ -287,7 +291,7 @@ public partial class Funeral : NetworkBehaviour
         if(k.lKey.wasPressedThisFrame)lanternOn=!lanternOn;
         if(k.gKey.wasPressedThisFrame)GearRpc(-1);
         if(k.bKey.wasPressedThisFrame)GearRpc(4);
-        if(Run.step!=Duty.Play)for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)GearRpc(j);
+        if(Run.step!=Duty.Play)for(int j=0;j<4;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)SelectTool(j);
         if(k.vKey.wasPressedThisFrame)UseRpc(8);
     }
     void Pause(bool value) {

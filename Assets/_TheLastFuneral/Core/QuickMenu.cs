@@ -19,10 +19,17 @@ public partial class Funeral
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         NightAudio.Play(value==0?"back":"paper");
     }
+    void SelectTool(int tool){
+        if(!MayEquip(Slot(Local),tool)){
+            Say("Only the Porter carries the shovel");
+            return;
+        }
+        GearRpc(tool);
+    }
     void Choose(int i){
         if(!LobbyOpen && HandsFull){Say("Free your hands first.");SelectPanel(0);return;}
         if(picker==Emotes)AnticRpc(i+1);
-        else GearRpc(i);
+        else SelectTool(i);
         SelectPanel(0);
     }
     bool PickerKeys(Keyboard k){
@@ -51,7 +58,13 @@ public partial class Funeral
         }
         if(pointer)return true;
         float wheel=Mouse.current?.scroll.ReadValue().y??0;
-        if(wheel!=0 && !HandsFull)GearRpc((Gear(Slot(Local))+(wheel>0?3:1))%4);
+        if(wheel!=0 && !HandsFull){
+            int seat=Slot(Local);
+            int delta=wheel>0?3:1;
+            int next=(Gear(seat)+delta)%4;
+            if(!MayEquip(seat,next))next=(next+delta)%4;
+            SelectTool(next);
+        }
         return false;
     }
     void DrawPicker(){
@@ -68,23 +81,26 @@ public partial class Funeral
             float cx=mid+Mathf.Sin(angle)*202,cy=347-Mathf.Cos(angle)*153;
             var r=new Rect(cx-87,cy-59,174,118);
             float f=Focused(r);
+            bool locked=!emote && !MayEquip(Slot(Local),i);
             bool active=!emote && Gear(Slot(Local))==i;
             if(r.Contains(Event.current.mousePosition))hover=i;
             float x=cx-87,y=cy-59+10*(1-ease)-5*f;
+            if(locked)f=0;
             Color col=active?PaperIvory:Color.Lerp(Slate,Pulp,f);
-            Color text=active?Soot:Color.Lerp(Chalk,Soot,f);
+            Color text=locked?Dim:active?Soot:Color.Lerp(Chalk,Soot,f);
             RectFill(x,y,174,118,col);
             Outline(x+5,y+5,164,108,Fade(text,.42f));
             Type(x+13,y+10,55,20,"0"+(i+1),14,text);
             if(active)Glyph("check",x+150,y+20,17,Soot);
             Glyph(emote?faces[i]:badge[i],cx,y+44,40+5*f,text);
-            Type(x+5,y+75,164,30,(emote?moves[i]:gearNames[i]).ToUpperInvariant(),18,text,true);
+            Type(x+5,y+75,164,30,locked?"PORTER ONLY":(emote?moves[i]:gearNames[i]).ToUpperInvariant(),18,text,true);
             if(Press(r)){Choose(i);return;}
         }
         Glyph(emote?"smile":"coat",mid,310,24,Brass);
         Text(mid-113,327,226,47,emote?"Emotes":"Equipment",29,Chalk,true,true);
         Type(mid-107,373,214,24,"1   /   2   /   3   /   4",14,Pulp,true);
         string tip=hover<0?(emote?"Choose a gesture":"Choose your tool"):emote?moveInfo[hover]:gearInfo[hover];
+        if(!emote && hover==Shovel && S.Yard)tip=MayEquip(Slot(Local),hover)?"Your shovel stays with you":"Only the Porter can dig and fill graves";
         if(!emote && S.Heist && hover==0)tip="Strengthens speeches during the roundup";
         Text(mid-335,592,670,34,tip,20,Chalk,true);
         Type(mid-318,633,636,24,emote?"Z   WAVE      X   DANCE      C   PLAY DEAD       /       ESC   CLOSE":"WHEEL   CYCLE       G   DROP       B   COLLECT       /       ESC   CLOSE",14,Dim,true);
@@ -102,8 +118,8 @@ public partial class Funeral
             Cut(r.x,y,96,45,selected?Jade:over?Pulp:Fade(Ink,.96f),false);
             if(numbers)Type(r.x+6,y+1,16,18,(i+1).ToString(),12,col);
             Glyph(badge[i],r.x+22,y+24,20,col);
-            Type(r.x+37,y+1,60,43,gearNames[i],14,col);
-            if(pointer && picker==0 && Press(r) && !HandsFull)GearRpc(i);
+            Type(r.x+37,y+1,60,43,MayEquip(slot,i)?gearNames[i]:"Porter",14,col);
+            if(pointer && picker==0 && Press(r) && !HandsFull)SelectTool(i);
         }
         var em=new Rect(width-315,635,134,37);
         var bag=new Rect(width-171,635,134,37);

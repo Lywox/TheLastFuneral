@@ -18,6 +18,7 @@ Shader "Funeral/ParishStone" {
             float4 _Lamps[24];
             float _LampCount;
             float _ParishMist;
+            float4 _Excavation;
 
             struct Interpolators {
                 float4 clipPos: SV_POSITION;
@@ -44,6 +45,10 @@ Shader "Funeral/ParishStone" {
             }
             half4 Frag(Interpolators i) : SV_TARGET {
                 float3 p=i.world, n=normalize(i.normal);
+                if (_Excavation.z > 0 && p.y < .003) {
+                    float2 edge = abs(p.xz - _Excavation.xy) - _Excavation.zw;
+                    clip(max(edge.x,edge.y));
+                }
                 float3 delta = _WorldSpaceCameraPos - p;
                 float dist = length(delta)*(1-unity_OrthoParams.w);
                 float3 albedo = pow(i.color.rgb,2.2);

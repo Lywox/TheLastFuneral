@@ -295,7 +295,8 @@ public partial class Funeral
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);
-            bool scooping=Time.time-shovelAt[seat]<.57f;
+            bool shovelling=OnDuty && Run.Earthwork && Run.digger==seat;
+            bool scooping=shovelling || Time.time-shovelAt[seat]<.57f;
             int key=scooping || action=="dig"?2:action=="net"?3:Gear(seat);
             if(issued[seat]!=key){
                 if(staffTools[seat])Destroy(staffTools[seat]);
@@ -303,14 +304,9 @@ public partial class Funeral
                 staffTools[seat]=Prop(roleTools[key],Undertaking.Grip(actor),Vector3.zero);
                 staffTools[seat].transform.localRotation=Quaternion.Euler(key==0?-58:0,0,-16);
             }
-            staffTools[seat].SetActive(S.Job==0 && (!carrying || scooping) && act==0);
-            if(scooping){
-                if(OnDuty && (Run.step==Duty.Dig || Run.step==Duty.Fill)){
-                    var toward=Run.cot-tr.position;toward.y=0;
-                    if(toward.sqrMagnitude>.01f)tr.rotation=Quaternion.LookRotation(toward);
-                }
-                WorkStroke(actor,staffTools[seat],seat,false);
-            }
+            staffTools[seat].SetActive(shovelling || S.Job==0 && (!carrying || scooping) && act==0);
+            if(shovelling)ShovelPose(actor,staffTools[seat],Run);
+            else if(scooping)WorkStroke(actor,staffTools[seat],seat,false);
             else if(key==2){
                 staffTools[seat].transform.localPosition=Vector3.zero;
                 staffTools[seat].transform.localRotation=Quaternion.Euler(0,0,-16);

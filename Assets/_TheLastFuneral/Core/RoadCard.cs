@@ -47,9 +47,10 @@ public partial class Funeral {
         var facing=riding?c.Facing:Local.transform.forward;
         var a=c.offer;
         var chart=routePrint??=new ParishChart();
-        chart.Prepare(a,false);
+        int burialPlot=c.AtCemetery?a.plot:-1;
+        chart.Prepare(a,false,burialPlot);
         if(full || chart.Offset(p).magnitude>.39f || chart.Offset(goal).magnitude>.4f){
-            chart=countyPrint??=new ParishChart();chart.Prepare(a,true);
+            chart=countyPrint??=new ParishChart();chart.Prepare(a,true,burialPlot);
         }
         float size=full?574:riding?232:178;
         float x=full?width*.5f:width-size*.5f-24,y=full?354:18+size*.5f;
@@ -75,6 +76,8 @@ public partial class Funeral {
             Type(x-15,y+245,30,28,"S",16,Brass,true);
             Type(x-274,y-14,30,28,"W",16,Brass,true);
             Type(x+244,y-14,30,28,"E",16,Brass,true);
+            var cemetery=Pin(new Vector3(0,0,84));
+            Type(cemetery.x-53,cemetery.y-12,106,22,"North Rest",15,Sepia,true);
             var chapel=Pin(new Vector3(0,0,18));
             Type(chapel.x-41,chapel.y-31,82,20,"Chapel",14,Soot,true);
         }

@@ -256,6 +256,9 @@ for s in (-1,1):
         for j in (-2,-1,1,2):
             x=lane*s+u(-.14,.14)
             z=(j*3.65+u(-.42,.42)) if lane>=29 else ((4.29 if abs(j)==1 else 6.33)*(1 if j>0 else -1)+u(-.09,.09))
+            # Family monuments flank the cemetery instead of the coach lanes.
+            x=s*18.63
+            z=57.3+(17.85,26.45,29,33).index(lane)*4.64+(-2,-1,1,2).index(j)*1.16
             h=u(.78,1.26)
             solid("73777a",(x,.14,z),(1.3,.28,.74))
             if rnd.random()>.32:
@@ -404,6 +407,11 @@ for i in range(6):
 finish("Grove shrine")
 
 def pine(x,z,h):
+    # Preserve tree generation order while clearing the cemetery and chapel walk.
+    if z>54 and abs(x)<21:
+        z=max(z,80.4)
+    if 23<z<51 and 4.5<abs(x)<9.3:
+        x=14.8 if x>0 else -14.8
     cone("43373b",x,-.23,z,.042*h,h*.73,.016*h,7)
     for k in range(4):
         cone(pick(["284947~","254e42~","24403f~","36604f~"]),x,h*(.255+.157*k),z,h*(.23-.033*k),h*.38,.028*h,7)
@@ -474,6 +482,7 @@ for side in (-1,1):
 for j in range(6):
     for _ in range(2150):
         x,z=u(-112,112),u(-80,80)
+        if abs(x)<20 and 54<z<79:continue
         if abs(x)<16 and abs(z)<20:continue
         if -52<z<-26 and abs(x)<55 or (z>26 and abs(x)<4.6):continue
         if min(abs(z),abs(abs(z)-10.5),abs(abs(z)-52),abs(abs(z)-36.8))<2.95:continue
@@ -486,3 +495,40 @@ for j in range(6):
             dx=x+k*.081
             part([(dx-.07,0,z),(dx+h*k*.51,h*u(.57,1.43),z+u(-.14,.14)),(dx+.06,0,z+.05)],[(0,1,2)],pick(moss)+"~")
     finish("Wild meadow "+str(j))
+
+# North Rest. Both gates line up with the paths either side of the crypt.
+for s in (-1,1):
+    paving(s*7,40,2.35,32)
+    for x,w in [(s*2.42,4.84),(s*14.53,10.84)]:
+        solid("76695e",(x,.33,55.35),(w,.66,.42))
+        block(trim,(x,.71,55.35),(w,.14,.49))
+        block(iron,(x,1.23,55.35),(w,.071,.058))
+        for j in range(int(w/.32)):
+            q=x-w/2+(j+.5)*.32
+            block(iron,(q,1.08,55.35),(.044,.77,.044))
+            cone(gold,q,1.45,55.35,.066,.18,.001,4)
+    for a in (4.92,9.08):
+        solid(dark,(s*a,1.1,55.35),(.56,2.2,.61))
+        block(trim,(s*a,2.23,55.35),(.78,.19,.79))
+        lantern(s*a,55.35,2.34)
+    sign("NORTH REST",s*7,3.21,55.35,4.65,True)
+    solid("645e52",(s*19.9,.6,66.25),(.39,1.2,22))
+    block(trim,(s*19.9,1.23,66.25),(.51,.14,22))
+    for z in (58,65,72):
+        lantern(15.85*s,z)
+solid("645e52",(0,.6,77.25),(40,1.2,.44))
+block(trim,(0,1.23,77.25),(40,.15,.58))
+for z in (57.35,65):
+    for j in range(-13,14):
+        block(pick(stone),(j*1.09,.009,z),(1.048,.06,1.29),yaw=u(-.018,.018))
+for x,z in [(-14,61),(-7,61),(0,61),(7,61),(14,61),(-10.5,69),(-3.5,69),(3.5,69),(10.5,69)]:
+    # Leave the centre open for the moving earth.
+    solid("63594e",(x,.15,z+1.73),(1.58,.3,.55))
+    arch(pick(stone),x,.3,z+1.73,.57,.94,.32)
+    cross(x,.62,z+1.54,.81,trim)
+    for k in (-1,1):
+        block("8e7760",(x+k*.86,.048,z),(.13,.12,2.91))
+        cone(trim,x+k*.61,.32,z+1.64,.091,.24,.084)
+        cone(glow,x+k*.61,.56,z+1.64,.068,.16,.013)
+    lantern(x+1.24,z+1.95)
+finish("North Rest burial ground")

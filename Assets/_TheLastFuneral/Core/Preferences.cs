@@ -133,7 +133,7 @@ public partial class Funeral
             "E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
             "E takes the keepsake. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
             "F takes or drops a handle. Q steadies it. E delivers. Time both straps on green.",
-            "Follow 1–3 for the last wish. Hold E to dig and fill. Alternate Q and E on the ropes.",
+            "Porter digs with 3 and E. Bring the coffin, alternate Q and E. Porter holds E to cover it.",
             "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);

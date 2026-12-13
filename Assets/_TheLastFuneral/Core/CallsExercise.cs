@@ -115,10 +115,10 @@ public partial class Funeral {
         }
         if(job==Duty.Chapel)yield return Walk(new Vector3(0,0,5),.61f,true);
         if(job==Duty.Grave){
-            yield return Walk(new Vector3(0,0,10.5f),.5f,true);
-            yield return Walk(new Vector3(target.x,0,10.5f),.57f,true);
-        }
-        yield return Walk(target,.74f,true);
+            var route=CemeteryWalk(Run.offer.plot);
+            for(int j=1;j<route.Length-1;j++)yield return Walk(route[j],.48f,true);
+            yield return Walk(target+Vector3.back*1.46f,.44f,true);
+        }else yield return Walk(target,.74f,true);
         // Setting a stretcher down in the loading area is legal. Test delivery with the
         // grip released as well as delivery by a carrier. Never skip the server checks.
         if(Run.serial==6 && job==Duty.Lift && Run.lead==0)yield return Tap(Key.F,.3f);
@@ -232,24 +232,71 @@ public partial class Funeral {
                 if(seat==Run.beat%crew && Run.OnBeat)yield return Tap((Key)((int)Key.Digit1+Run.offer.Note(Run.beat)),.28f);
                 else yield return null;
             }
+            yield return ExpectPact(()=>Run.step==Duty.Dig,"dig before delivery",55);
+            bool porter=Role(seat)==Porter;
+            if(solo && !porter)throw new Exception("Solo porter missing");
             if(seat==0){
+                yield return Tap(Key.F,.25f);
+                if(Run.lead>=0 || Run.cot!=stage)throw new Exception("Early coffin pickup");
+            }
+            if(!porter){
+                yield return Visit(WorkSpot(Run));
+                GearRpc(Shovel);
+                yield return Tap(Key.Digit3,.38f);
+                RequestCall(OrderKey.Work);
+                if(Gear(seat)==Shovel || Run.digger==seat)throw new Exception("Shovel access");
+                yield return Visit(stage+Vector3.right*seat*.52f);
+                Debug.Log("QA SHOVEL DENIED seat="+seat);
+            }else{
+                if(!solo)yield return new WaitForSeconds(2.5f);
+                yield return Visit(WorkSpot(Run));
+                yield return Tap(Key.Digit1,.34f);
+                Keys(Key.E);yield return new WaitForSeconds(1.24f);Keys();
+                if(Run.digger>=0 || Run.work>0 || Gear(seat)==Shovel)throw new Exception("Dug without shovel");
+                Debug.Log("QA DIG FIRST AND TOOL GATE PASS");
+                yield return Tap(Key.Digit3,.34f);
+                if(Gear(seat)!=Shovel)throw new Exception("Cannot equip shovel");
+                yield return Tap(Key.G,.31f);
+                if(Rack(seat).Value.w>0)throw new Exception("Duplicate shovel");
+                Keys(Key.E);
+                yield return ExpectPact(()=>Run.digger==seat && Run.work>=1,"first load",5);
+                Keys();
+                yield return ExpectPact(()=>Run.digger<0,"release shovel",4);
+                if(Run.work!=1)throw new Exception("Interrupted stroke counted");
+                Keys(Key.E);
+                yield return ExpectPact(()=>Run.work>=5 && Run.stroke>.72f,"dig motion");
+                NightShot("Digging");
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Grave,"ready for coffin",30);Keys();
+            if(Run.cot!=stage)throw new Exception("Coffin left chapel");
+            if(seat==0){
+                yield return Proof("EmptyPlot");
                 yield return PushTrial(Duty.Grave);
-                Keys(Key.E);yield return ExpectPact(()=>Run.step==Duty.Lower,"dig");Keys();
-                yield return new WaitForSeconds(.41f);
+                yield return ExpectPact(()=>Run.step==Duty.Lower,"coffin over plot");
                 yield return Proof("Lower");
                 for(int j=0;j<10;j++)yield return Tap(j%2==0?Key.Q:Key.E,.23f);
-                Keys(Key.E);yield return ExpectPact(()=>Run.step==Duty.Receipt,"fill");Keys();
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Fill,"lower before filling",100);
+            if(porter){
+                yield return Visit(WorkSpot(Run));
+                yield return Proof("Lowered");
+                yield return Tap(Key.Digit2,.34f);
+                Keys(Key.E);yield return new WaitForSeconds(1.18f);Keys();
+                if(Run.digger>=0 || Run.work>0)throw new Exception("Filled without shovel");
+                yield return Tap(Key.Digit3,.31f);
+                Keys(Key.E);
+                yield return ExpectPact(()=>Run.work>=3 && Run.stroke>.72f,"fill motion");
+                NightShot("ReturningSoil");
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Receipt,"fill",32);Keys();
+            Debug.Log("QA LOWER AND BACKFILL PASS seat="+seat);
+            if(seat==0){
                 yield return Proof("Receipt");
                 int money=Run.cash;
                 RequestCall(OrderKey.Work);
                 yield return new WaitForSeconds(.87f);
                 if(Run.completed!=call || Run.cash!=money)throw new Exception("Repeat payment");
                 yield return Tap(Key.E,.42f);
-            }else{
-                yield return ExpectPact(()=>Run.step==Duty.Dig,"plot",55);
-                yield return Visit(Run.cot+Vector3.right*.69f*seat);
-                Keys(Key.E);yield return ExpectPact(()=>Run.step==Duty.Lower,"assist");Keys();
-                yield return ExpectPact(()=>Run.step==Duty.Receipt,"receipt",30);
             }
             yield return ExpectPact(()=>Run.step==Duty.Phone && Run.serial==call+1,"next call");
             Debug.Log($"QA CALL PASS {call} seat={seat} total={Run.cash} next={Run.serial}");

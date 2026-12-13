@@ -10,18 +10,33 @@ public partial class Funeral {
         c.hold=Mathf.Max(0,c.hold-dt);c.guard=Mathf.Max(0,c.guard-dt);c.penalty=Mathf.Max(0,c.penalty-dt);
         if(c.step==Duty.Catch)RestlessClient(ref c,dt);
         else if(c.Haul)WheelCot(ref c,dt);
-        else if(c.step==Duty.Dig || c.step==Duty.Fill){
-            for(int i=0;i<4;i++){
-                if(Time.time>workUntil[i] || !Seat(i) || !Within(Seat(i).transform.position,c.cot))continue;
-                c.work+=dt*(Role(i)==2?26:18);
-                if(scoopAt[i]<=Time.time){CallCueRpc("dig",i);scoopAt[i]=Time.time+.56f;}
-            }
-            if(c.work>=100){
-                Change(ref c,c.step==Duty.Dig?Duty.Lower:Duty.Receipt);
-                CallCueRpc(c.step==Duty.Receipt?"win":"drop",-1);
-            }
-        }
+        else if(c.Earthwork)TickShovel(ref c,dt);
         slip.Value=c;
+    }
+
+    void TickShovel(ref CallSheet c,float dt){
+        EnsurePorter();
+        if(c.digger<0)return;
+        int seat=c.digger;
+        var worker=Seat(seat);
+        // A partly lifted load stays at its source when interrupted.
+        if(Time.time>shovelUntil || !worker || Role(seat)!=Porter || Gear(seat)!=Shovel || !AtWorkSpot(worker.transform.position,c)){
+            c.digger=-1;
+            c.stroke=0;
+            shovelUntil=0;
+            return;
+        }
+        float previous=c.stroke;
+        c.stroke+=dt/StrokeSeconds;
+        if(previous<.25f && c.stroke>=.25f)CallCueRpc("dig",seat);
+        if(c.stroke<1)return;
+        c.stroke=0;
+        c.work++;
+        if(c.work<SpadeLoads)return;
+
+        bool ready=c.step==Duty.Dig;
+        Change(ref c,ready?Duty.Grave:Duty.Receipt);
+        CallCueRpc(ready?"drop":"win",-1);
     }
     static Vector3 Wander(CallSheet c){
         float phase=c.clock*(1.32f+.13f*c.offer.risk)*(c.offer.rule==4?1.34f:1);

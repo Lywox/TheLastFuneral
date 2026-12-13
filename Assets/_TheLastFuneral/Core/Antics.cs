@@ -92,7 +92,7 @@ public partial class Funeral
         bool ride=InCoach;
         bool rear=ride && !typing && UnityEngine.InputSystem.Keyboard.current?.cKey.isPressed==true;
         Vector3 look=rear?-rideDir:rideDir;
-        bool graveView=OnDuty && Run.step>=Duty.Dig && Run.step<=Duty.Fill && Distance(Local.transform.position,Run.cot)<3.45f;
+        bool graveView=OnDuty && Run.AtCemetery && Distance(Local.transform.position,GraveSite(Run))<3.6f && !Run.Carrying(seat);
         bool poseView=OnDuty && Run.step==Duty.Play && Run.offer.Wish==Dispatch.Finale.Pose && Distance(Local.transform.position,serviceDesk)<3.95f;
         bool third=(ride || graveView || poseView || follow || front || OnDuty && Run.Carrying(seat)) && S.phase==Shift.Active && !Intro;
         Vector3 focus=Local.transform.position+Vector3.up*(down?-.57f:front?-.09f:.35f);
@@ -100,8 +100,8 @@ public partial class Funeral
             front?Local.transform.forward*3.55f+Vector3.up*.37f:
             -eyes.transform.forward*3.4f+Local.transform.right*.6f+Vector3.up*.72f;
         if(graveView){
-            focus=Run.cot+Vector3.up*.5f;
-            direction=Vector3.back*2.94f+Vector3.right*1.84f+Vector3.up*3.12f;
+            focus=GraveSite(Run)+new Vector3(-.88f,.32f,0);
+            direction=new Vector3(.86f,3.85f,-3.39f);
         }else if(poseView){
             focus=stage+Vector3.up*1.2f;
             direction=Vector3.forward*1.72f+Vector3.up*.64f;

@@ -8,6 +8,7 @@ sealed class ParishChart {
     static readonly Color32 sepia=Shade(0x523721),umber=Shade(0x876638),red=Shade(0x9c3522),
         moss=Shade(0x576345),light=Shade(0xffebba),brass=Shade(0xe4bc70),slate=Shade(0x2e3025);
     int address=-1;
+    int cemeteryPlot=-1;
     Vector2 centre;
     float scale;
     public Texture2D Sheet{get;private set;}
@@ -120,10 +121,30 @@ sealed class ParishChart {
         Hall(0,18,14,10,slate);
         Path(-3,19,3,19,1.7f,light);Path(0,21,0,14,1.7f,light);
         Hall(0,37,8,18,umber);
+        for(int side=-1;side<=1;side+=2){
+            Path(7*side,24,7*side,57,1.2f,light);
+            Path(19*side,55,19*side,77,1,sepia);
+        }
+        Path(-19,77,19,77,1,sepia);
+        Path(-19,55,19,55,1,sepia);
+        foreach(var site in Funeral.BurialSites){
+            Path(site.x-1,site.z+1,site.x+1,site.z+1,1,sepia);
+            Path(site.x,site.z-1.65f,site.x,site.z+2,1,sepia);
+        }
         for(int j=0;j<Dispatch.Homes.Length;j++){
             var v=Dispatch.Homes[j];
             Hall(v.x,v.z,14,12,(j&1)==1?Shade(0x9e5940):Shade(0x707951));
             if((j&1)==1)Hall(v.x+3.4f,v.z,3,5,sepia);
+        }
+        if(cemeteryPlot>=0){
+            var route=Funeral.CemeteryWalk(cemeteryPlot);
+            for(int i=1;i<route.Length;i++){
+                var p=route[i-1];
+                var q=route[i];
+                Path(p.x,p.z,q.x,q.z,3.4f,light);
+                Path(p.x,p.z,q.x,q.z,2.2f,red);
+            }
+            return;
         }
         // Print the route directly from the same bends that guide the driver.
         for(int i=0;i<a.Corners;i++){
@@ -134,11 +155,16 @@ sealed class ParishChart {
             for(float t=6;t<Vector2.Distance(start,end);t+=14)Dot(start+(end-start).normalized*t,1.3f,light);
         }
     }
-    public void Prepare(Dispatch.Offer a,bool county){
-        if(Sheet && address==a.home)return;
+    public void Prepare(Dispatch.Offer a,bool county,int plot=-1){
+        if(Sheet && address==a.home && plot==cemeteryPlot)return;
+        cemeteryPlot=plot;
         address=a.home;
         centre=county?Vector2.zero:new Vector2(a.House.x,a.House.z)*.5f;
         scale=county?1.85f:210/(centre.magnitude+7);
+        if(!county && plot>=0){
+            centre=new Vector2(0,40);
+            scale=5.65f;
+        }
         Paper();PrintCounty(a);
         if(!Sheet)Sheet=new Texture2D(Size,Size,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp,name="Riverhill survey"};
         Sheet.SetPixels32(pixels);Sheet.Apply();

@@ -9,9 +9,29 @@ public partial class Funeral
     static readonly int[] limits={480,360,300,360,720,1440,960,1320};
     readonly NetworkVariable<int> difficulty=new(Shift.OddMode);
     static readonly Vector3[] plots={
-        new(-5,0,7),new(0,0,7),new(5,0,7),new(-12,0,7),new(12,0,7),
-        new(-22,0,7),new(22,0,7),new(-22,0,-7),new(22,0,-7)
+        new(-14,0,61),new(-7,0,61),new(0,0,61),new(7,0,61),new(14,0,61),
+        new(-10.5f,0,69),new(-3.5f,0,69),new(3.5f,0,69),new(10.5f,0,69)
     };
+    internal static System.Collections.Generic.IReadOnlyList<Vector3> BurialSites=>plots;
+    // Shared waypoints for carrying a coffin around the chapel, past the crypt and through a gate.
+    internal static Vector3[] CemeteryWalk(int index){
+        var plot=plots[index];
+        float side=plot.x<0?-1:1;
+        var route=new List<Vector3>{
+            stage, new(0,0,10.5f), new(side*10.75f,0,10.5f),
+            new(side*10.75f,0,27), new(side*7,0,27), new(side*7,0,44),
+            new(side*7,0,57.35f)
+        };
+        if(plot.z>65){
+            route.Add(new Vector3(side*3.5f,0,57.35f));
+            route.Add(new Vector3(side*3.5f,0,65));
+        }
+        var aisle=new Vector3(plot.x,0,plot.z>65?65:57.35f);
+        if(route[route.Count-1]!=aisle)route.Add(aisle);
+        route.Add(plot);
+        return route.ToArray();
+    }
+
     static readonly Vector3[] stops={
         new(-30,0,-22),new(-21,0,-22),new(21,0,-22),new(30,0,-22),new(0,0,-30),
         new(0,-3.25f,37),new(30,0,15),new(12,0,39),new(0,0,-40)
