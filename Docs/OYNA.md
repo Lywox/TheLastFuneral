@@ -1,12 +1,17 @@
 # The Last Funeral · Dörd nəfərlik şirkət
 
-## İnternet otaqları · [0.18.1 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.18.1-seat)
+## İnternet otaqları · [0.19.0 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.19.0-snare)
 
 Hamı eyni versiyadan istifadə etsin. Otağı yaradan **Internet → Create lobby → Invite friends → Copy room code** seçir və kodu dostlarına şəxsi mesajla göndərir. Digərləri **Internet → Join a lobby** seçib kodu daxil edir. Hər kəs fərqli rol seçib **Ready** basır. Host çıxanda otaq bağlanır. Tək oynamaq və ya yerli şəbəkədə IP ilə qoşulmaq üçün **LAN** seç.
 
-## Əvvəlki versiya
+## Tracker necə tutmalıdır?
 
-[Windows üçün 0.17.1](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.1-amen) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
+Hamı 0.19.0 versiyasını ayrıca qovluğa çıxarıb TheLastFuneral.exe faylını açsın. Əvvəlki versiyalarla eyni otağa girmək olmur.
+
+1. Xatirə əşyasını götürəndən sonra birinci mərtəbəyə en. Hər ünvanda bir skelet var.
+2. Otaqların arasındakı keçidə bax. Yaşıl xətt torun açılacağı yeri göstərir. **Q** bas. Qızılı tor açılandan sonra içindən keçə bilərsən. Yerini dəyişmək üçün yaşıl xətt qayıdanda yenə **Q** bas.
+3. Skeletlə torun arasında dayanma. Qarşı tərəfə keç və skeleti tora tərəf qov. Dostların yan keçidləri tuta bilər.
+4. Skelet ilişəndə 2,6 metrdən yaxın dayan. Geri sayım bitməmiş sol siçan düyməsini və ya **E** düyməsini düyün göstəricisi dolana qədər saxla. Vaxt bitsə, skelet yenə qaçacaq.
 
 ## Şirkəti necə ayaqda saxlamalı
 
@@ -24,7 +29,7 @@ Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək r
 | Rol | İş |
 | --- | --- |
 | Driver | Hamı **E** ilə minir. Yalnız sürücü **W/S**, **A/D**, **Space** ilə sürür, **C** ilə arxaya baxır. Dayanıb **R** saxlayanda maşın yola istiqamətlənir. Qızılı dairədə dayan. Mühərrik nasazdırsa qabaqda üç dəfə **E**, yükü bağlamaq üçün arxada yaşıl zonada iki dəfə **E** bas. Dönüşdə tabut silkələnəndə **Q** bas və ya əyləclə. |
-| Tracker | Ünvanın xüsusi işi bitəndə **E** ilə xatirə əşyasını götür. İkimərtəbəli evdə şərq pilləkənindən qalxıb qərb otağına keç. Birinci mərtəbədə məktubu **R** ilə götür. **Q** ilə müştərini cəlb et. Dayananda üzünü ona çevirib yaxından sol kliklə tor at. Hər atışdan sonra yenidən cəlb et. |
+| Tracker | Ünvanın xüsusi işi bitəndə **E** ilə xatirə əşyasını götür. İkimərtəbəli evdə şərq pilləkənindən qalxıb qərb otağına keç. Birinci mərtəbədə məktubu **R** ilə götür. **Q** ilə tor qur, skelet ilişəndə yaxından sol siçan düyməsini saxla. |
 | Porter | Xərəyi **F** ilə götür və burax. **Q** tarazlığı düzəldir, çıxmış təkəri yerinə salır. Maşının arxasında və kilsədə **E** ilə təhvil ver. Ayindən sonra North Rest qəbiristanlığına get. Yalnız Porter qaza, tabutu daşıya, endirə və torpaqla örtə bilər. |
 | Priest | Kilsədə ayini tək aparır. Sifarişdən asılı olaraq evdə nikah andı, qapıların möhürlənməsi və son arzu da ona düşür. |
 
@@ -32,7 +37,7 @@ Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək r
 
 Sürücü solda, Priest sağda, Porter sürücünün arxasında, Tracker isə Priest-in arxasında oturur. Minmə sırası yeri dəyişmir. Ekranda dolu yerlər yaşıl görünür. Sürücü enəndə sərnişinlərə sükan keçmir.
 
-Skelet tabutdan qaçsa, yalnız Tracker **Q** ilə onu cəlb edib torla yenidən tutur. Sonra Porter **F** ilə xərəyi götürməli, yük yerinə yaxınlaşıb **E** ilə skeleti tabuta qoymalıdır. Driver qayışları bağlayandan sonra yol davam edir.
+Skelet tabutdan qaçsa, yalnız Tracker yol kənarında eyni qaydada tor qurub onu yenidən tutur. Sonra Porter **F** ilə xərəyi götürməli, yük yerinə yaxınlaşıb **E** ilə skeleti tabuta qoymalıdır. Driver qayışları bağlayandan sonra yol davam edir.
 
 ## Dostlarla zarafat
 

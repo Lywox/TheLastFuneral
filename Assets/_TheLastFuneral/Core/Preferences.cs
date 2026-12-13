@@ -131,7 +131,7 @@ public partial class Funeral
         string[] headings={"Your company","The hearse","House call","Porter and Driver","Church and grave","Nearby voice"};
         string[] hints={"Everyone readies up. The host packs with Q and chooses a call with 1 or 2.",
             "Only the Driver drives. E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
-            "Tracker takes the keepsake with E. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
+            "E takes the keepsake. Q sets a net ahead. Herd the runner across it. Hold click nearby to tie.",
             "Porter uses F to carry, Q to steady and E to deliver. Driver fastens both straps on green.",
             "Priest prays, calms with Q and seals with E. Porter holds E to dig, delivers, alternates Q/E and holds E to fill.",
             "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};

@@ -7,17 +7,16 @@ public partial class Funeral {
         "Family inspection    /    Save the letter", "Haunted hall    /    A faster client"
     };
     static readonly string[] cases={
-        "Runaway","Wrong body","Heavy oak","Twins","Collector",
+        "Runaway","Witness list","Heavy oak","Second wind","Collector",
         "Possessed house","Last wedding","Rich family","Flood warning","Missing bones",
-        "Double booking","Last wish","Ghost train","Black funeral","Buried alive"
+        "Road permit","Last wish","Ghost train","Black funeral","Buried alive"
     };
     static readonly string[] brief={
-        "More casts. Expect a sprint.","Check six identity tags.","Fit braces before lifting.","Two clients, two captures.","Recover three heirlooms.",
+        "Expect a sprint.","Check six identity tags.","Fit braces before lifting.","Watch for sudden bursts of speed.","Recover three heirlooms.",
         "Seal the shifting doors.","Exchange vows at both doors.","Find the family witness.","Close the pumps before the surge.","Reassemble the remains.",
-        "Two calls share the same hearse.","Deliver a roadside offering.","Intercept the moving carriage.","Read at the tree line.","Free the sleeper before the bell."
+        "Collect the permit before transport.","Deliver a roadside offering.","Intercept the moving carriage.","Read at the tree line.","Free the sleeper before the bell."
     };
     static readonly string[] natures={"Light shy","Pickpocket","Actor","Mimic","Musician","Sleepwalker","Brawler","Sentimental","Illusionist","Spectre"};
-    static readonly string[] advice={"Chase into a corner","Keep your distance until ready","Watch for a false collapse","Copies the nearest worker","Wait for the dance to finish","Approach slowly","Avoid a close charge","Offer the keepsake up close","Ignore the reflection","Only solid in the lure light"};
     static readonly int[] stopsPerCase={0,1,2,0,3,3,2,1,2,4,1,2,1,2,3};
     static bool OnCase(CallSheet c)=>c.step==Duty.Find && c.errand<stopsPerCase[c.offer.contract];
     static int JobFor(CallSheet c)=>!OnCase(c)?DutyOwner(c.step):c.offer.contract switch{
@@ -58,7 +57,7 @@ public partial class Funeral {
         5=>"Seal the marked doorway",6=>c.errand==0?"Read the first vow":"Receive the final vow",
         7=>"Interview guest "+TagNumber(c,TagToFind(c)),8=>"Close the sluice",
         9=>new[]{"Find the left leg","Find the right leg","Return the ribs","Return the skull"}[c.errand],
-        10=>"Register the second passenger",11=>c.errand==0?"Accept the offering":"Leave it beside the road",
+        10=>"Sign the transport permit",11=>c.errand==0?"Accept the offering":"Leave it beside the road",
         12=>"Take the ticket as the train passes",13=>c.errand==0?"Take the black candle":"Consecrate the grove",
         14=>"Break the earth seal",_=>"Find the client"
     };
@@ -112,7 +111,7 @@ public partial class Funeral {
         if(c.step<=Duty.Strap){
             bit=1<<role;
             point=role switch{0=>LetterAt(c),1=>c.Car+c.Facing*2.35f,2=>c.Tail,_=>c.offer.House};
-            task=role switch{0=>"Read the family register",1=>"Service the engine",2=>"Prepare the ramp",_=>"Check for a second trail"};
+            task=role switch{0=>"Read the family register",1=>"Service the engine",2=>"Prepare the ramp",_=>"Check the trail"};
         }else{
             bit=16<<role;
             point=role switch{0=>new Vector3(0,0,11),1=>c.Car+c.Facing*2.35f,2=>WorkSpot(c),_=>GraveSite(c)+Vector3.back*2.3f};

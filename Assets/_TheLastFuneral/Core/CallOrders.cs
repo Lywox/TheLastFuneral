@@ -25,8 +25,6 @@ public partial class Funeral {
     static Vector3 LetterAt(CallSheet c)=>c.offer.House+new Vector3(-4.23f,0,2.12f);
     static Vector3 StairFoot(CallSheet c)=>c.offer.House+new Vector3(5.34f,0,-4.75f);
     static Vector3 StairTop(CallSheet c)=>c.offer.House+new Vector3(5.34f,3.55f,4.12f);
-    static int NetCount(CallSheet c)=>c.spill>0 || c.second>0?2:2+(c.offer.contract==0?1:0)+(c.offer.risk>=2?1:0)+(c.offer.risk==4 || c.offer.rule==4?1:0);
-    static float OpenTime(CallSheet c)=>1.45f-.108f*c.offer.risk+(c.kit==2?.49f:0);
     static bool CanCollect(CallSheet c)=>!OnCase(c) && c.heirloom==0 && c.spill==0 && c.step>=Duty.Find && c.step<=Duty.Strap;
     static Vector3 DropSpot(CallSheet c)=>c.step==Duty.Lift?c.Tail:c.step==Duty.Chapel?stage:plots[c.offer.plot];
     static bool Within(Vector3 p,Vector3 q,float r=2.72f)=>Distance(p,q)<=r && Clear(p,q);
@@ -56,7 +54,13 @@ public partial class Funeral {
         c.digger=-1;c.stroke=0;shovelUntil=0;
         gasUntil=0;lastPedals=-1;c.speed=c.helm=c.park=c.tow=0;c.tailLights=0;
         if(step==Duty.Out || step==Duty.Back)c.runDistance=0;
-        if(step==Duty.Catch)c.harried=0;
+        if(step==Duty.Catch || step==Duty.Lift){
+            c.guard=c.netTime=cinchUntil=0;c.netState=Snare.Packed;c.fleeing=false;
+            if(step==Duty.Catch){
+                c.patient=c.spill==0?c.offer.House:c.escapeOrigin;
+                StartRoam(c);
+            }
+        }
         if(c.Haul)c.handled=0;
         if(!c.Trip){c.driver=-1;c.riders=0;}
         if(step==Duty.Strap && c.repairs<3 && (c.incident==1 || c.offer.contract==2) && (c.extra&2)==0)c.breakdown=1;
@@ -89,7 +93,7 @@ public partial class Funeral {
         if(sound=="net" && Local && seat==Slot(Local))swingUntil=Time.time+.41f;
         NightAudio.Play(sound);
     }
-    enum OrderKey:byte { Take,Other,Pack,Use,Grip,Special,One,Two,Three,Work,Drive,Letter,Pray,Buy,Joke,Cover }
+    enum OrderKey:byte { Take,Other,Pack,Use,Grip,Special,One,Two,Three,Work,Drive,Letter,Pray,Buy,Joke,Cover,Cinch }
     void RequestCall(OrderKey action,int input=0){
         var c=Run;
         CallRpc(c.seed,c.serial,c.step,c.beat,action,input);
@@ -122,6 +126,10 @@ public partial class Funeral {
             return;
         }
         if(!c.Desk && !(c.Trip && action==OrderKey.Use) && Role(i)!=JobFor(c))return;
+        if(action==OrderKey.Cinch){
+            if(CanBind(c,i,p))cinchUntil=Time.time+.23f;
+            return;
+        }
         if(action==OrderKey.Pray){
             if(c.step==Duty.Committal && Role(i)==0 && AtGraveside(p,c)){
                 prayerUntil=Time.time+.31f;
@@ -179,39 +187,9 @@ public partial class Funeral {
             CaseInput(ref c,i,p,action);
         }else if(c.step==Duty.Find && use && Within(p,Souvenir(c))){
             if(c.incident==6 && c.clock<=65)c.rescues+=6;
-            Change(ref c,Duty.Catch);c.patient=c.offer.House;CallCueRpc("knock",i);
+            Change(ref c,Duty.Catch);CallCueRpc("knock",i);
         }else if(c.step==Duty.Catch){
-            if(Role(i)!=3 || Gear(i)!=3)return;
-            if(special && c.guard<=0 && c.hold<=0 && Within(p,c.patient,LureRange(c))){
-                // A dive, a pose, a rush toward the voice or a delayed bow.
-                c.guard=3.85f;c.span=0;
-                c.lure=OpenTime(c)+.56f+(c.offer.nature==4?.8f:0)+(c.offer.kind==7?.41f:0)+.24f;
-                c.lastHand=i;c.axis=(p-c.patient);c.axis.y=0;c.axis=c.axis.normalized;
-                CallCueRpc("bell",i);
-            }else if(use && Within(p,c.patient,2.94f)){
-                var to=c.patient-p;to.y=0;
-                if(to.magnitude>.62f && Vector3.Dot(actor.transform.forward,to.normalized)<.78f)return;
-                CallCueRpc("net",i);useAt[i]=Time.time+.52f;
-                if(!CanCatch(c)){
-                    ErrorFee(ref c,6);c.hold=1.27f;c.lure=0;c.guard=2.38f;c.span=0;
-                }else{
-                    c.work+=1;c.harried=0;
-                    c.lure=0;c.hold=1.25f;c.guard=i==c.lastHand?2.67f:1.82f;c.span=0;
-                    if(i!=c.lastHand)c.rescues++;
-                    CallCueRpc("lock",i);
-                    c.casts++;
-                    if(c.work>=NetCount(c)){
-                        if(c.offer.contract is 3 or 10 && c.second==0 && c.spill==0){
-                            c.second=1;c.work=0;c.beat++;c.guard=1.6f;
-                            c.patient=c.offer.House+Vector3.forward*3.66f;
-                            c.offer.nature=(c.offer.nature+5)%10;
-                            CallCueRpc("knock",i);slip.Value=c;return;
-                        }
-                        c.cot=c.patient;c.axis=Vector3.forward;
-                        c.guard=0;Change(ref c,Duty.Lift);CallCueRpc("ready",i);
-                    }
-                }
-            }
+            if(special && Role(i)==3 && Gear(i)==3)SetSnare(ref c,i,p,actor.transform.forward);
         }else if(c.Haul){
             if(Role(i)!=Porter)return;
             if(c.breakdown==2){
@@ -259,8 +237,6 @@ public partial class Funeral {
         }
         slip.Value=c;
     }
-    static bool CanCatch(CallSheet c)=>c.lure>0 && c.hold<=0 && c.lure<=OpenTime(c) &&
-        (c.offer.kind!=4 || c.lure<OpenTime(c)*.81f);
     void HandleCallKeys(Keyboard k){
         if(!OnDuty)return;
         var c=Run;
@@ -279,7 +255,7 @@ public partial class Funeral {
             else RequestCall(OrderKey.Grip);
         }
         if(k.qKey.wasPressedThisFrame)RequestCall(OrderKey.Special);
-        if(k.eKey.wasPressedThisFrame || c.step==Duty.Catch && Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)RequestCall(OrderKey.Use);
+        if(k.eKey.wasPressedThisFrame && c.step!=Duty.Catch)RequestCall(OrderKey.Use);
         if(c.step==Duty.Play){
             for(int j=0;j<3;j++)if(k[(Key)((int)Key.Digit1+j)].wasPressedThisFrame)RequestCall((OrderKey)((int)OrderKey.One+j));
         }
@@ -296,6 +272,8 @@ public partial class Funeral {
         if(Time.time<sendAt)return;
         sendAt=Time.time+.075f;
         if(k.eKey.isPressed && (c.step==Duty.Committal || c.step==Duty.Play && PrayerHold(c)))RequestCall(OrderKey.Pray);
+        if(c.step==Duty.Catch && c.netState==Snare.Tangled && Role(Slot(Local))==3 &&
+           (k.eKey.isPressed || Mouse.current?.leftButton.isPressed==true))RequestCall(OrderKey.Cinch);
         if(k.eKey.isPressed && c.Earthwork)RequestCall(OrderKey.Work);
     }
 }

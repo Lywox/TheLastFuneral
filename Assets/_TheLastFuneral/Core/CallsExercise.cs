@@ -4,6 +4,31 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public partial class Funeral {
+    IEnumerator TrapRunner(){
+        RequestCall(OrderKey.Cinch);
+        yield return new WaitForSeconds(.25f);
+        if(Run.work!=0)throw new Exception("Bound a free runner");
+        float deadline=Time.time+65;
+        while(Run.step==Duty.Catch && Time.time<deadline){
+            if(Run.netState==Snare.Tangled){
+                yield return Visit(Run.patient);
+                Keys(Key.E);
+                yield return new WaitForSeconds(2.8f);
+                Keys();
+                continue;
+            }
+            if(Run.guard<=0){
+                var center=Run.spill>0?Run.escapeOrigin:Run.offer.House;
+                var from=center-Vector3.forward*2.35f;
+                if(Run.spill>0)from=center+Vector3.right*Mathf.Sign(center.x-Run.Car.x)*1.2f-Vector3.forward*2.35f;
+                yield return Visit(from);
+                if(Run.netState==Snare.Packed)yield return Tap(Key.Q,.72f);
+                yield return Visit(center+Vector3.forward*Mathf.Sign(Run.patient.z-center.z)*(Run.spill>0?3f:4.75f));
+            }
+            yield return new WaitForSeconds(.4f);
+        }
+        if(Run.step!=Duty.Lift)throw new Exception("No net capture");
+    }
     IEnumerator CallsSolo(){
         pad=InputSystem.AddDevice<Keyboard>();
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
@@ -193,17 +218,11 @@ public partial class Funeral {
         if(initial!=3){
             RequestCall(OrderKey.Special);
             yield return new WaitForSeconds(.38f);
-            if(Run.lure>0 || Run.work>0)throw new Exception("Stolen net");
+            if(Run.netState!=Snare.Packed || Run.work>0)throw new Exception("Stolen net");
             Debug.Log("QA NET DENIED "+seat);
         }else{
             yield return new WaitForSeconds(1.4f);
-            for(int j=0;j<2;j++){
-                yield return ExpectPact(()=>Run.guard<=0 && Run.hold<=0,"lure recharge");
-                yield return Tap(Key.Q,.18f);
-                yield return ExpectPact(()=>CanCatch(Run),"escape window");
-                yield return Visit(Run.patient);
-                yield return Tap(Key.E,.32f);
-            }
+            yield return TrapRunner();
         }
         yield return ExpectPact(()=>Run.step==Duty.Lift,"recapture",30);
         yield return Visit(Run.cot);
@@ -329,37 +348,9 @@ public partial class Funeral {
                     Debug.Log("QA STAIR DESCENT PASS");
                 }
                 yield return Visit(Run.offer.House+Vector3.back*2.44f);
-                yield return Proof("Lure");
+                yield return Proof("CrossingNet");
                 if(call==1 && !Application.isBatchMode){Keys(Key.Tab);yield return Proof("Ledger");Keys();}
-                if(call==1 && solo){
-                    // Cast within arm's reach before offering the lure.
-                    var motor=Local.GetComponent<CharacterController>();
-                    motor.enabled=false;Local.transform.position=Run.patient+Vector3.up*1.1f;motor.enabled=true;
-                    int damage=Run.damage;
-                    RequestCall(OrderKey.Use);
-                    yield return new WaitForSeconds(.2f);
-                    if(Run.damage!=damage+6 || Run.work!=0 || Run.guard<=0)throw new Exception("Early cast accepted");
-                    Debug.Log("QA EARLY CAST PENALTY PASS");
-                }
-                do{
-                int needed=NetCount(Run);
-                for(int i=0;i<needed && Run.step==Duty.Catch;i++){
-                    for(int retry=0;retry<4 && Run.lure<=0;retry++){
-                        yield return ExpectPact(()=>Run.guard<=0 && Run.hold<=0,"recharge");
-                        yield return Visit(Run.offer.nature==7?Run.patient:Run.offer.House+Vector3.back*.12f);
-                        if(Run.guard>0)continue;
-                        yield return Tap(Key.Q,.17f);
-                    }
-                    if(Run.lure<=0)throw new Exception("Lure blocked "+Run.guard+" range "+Distance(Local.transform.position,Run.patient));
-                    if(CanCatch(Run))throw new Exception("No windup");
-                    yield return ExpectPact(()=>CanCatch(Run),"catch window");
-                    yield return Visit(Run.patient+Vector3.back*.29f);
-                    yield return Tap(Key.E,.25f);
-                    if(i+1<needed && (Run.step!=Duty.Catch || Run.work!=i+1 || Run.guard<=0 || CanCatch(Run)))
-                        throw new Exception("Cast count or cooldown "+Run.work);
-                }
-                Debug.Log("QA NET PASSES "+needed);
-                }while(Run.step==Duty.Catch && Run.second==1);
+                yield return TrapRunner();
                 if(Run.step!=Duty.Lift)throw new Exception("No catch");
             }
             yield return ExpectPact(()=>Run.step==Duty.Lift,"tracker finished",95);
@@ -520,7 +511,7 @@ public partial class Funeral {
                 int money=Run.cash;
                 RequestCall(OrderKey.Work);
                 yield return new WaitForSeconds(.87f);
-                if(Run.shovels!=16 || Run.verses!=vigilChapters.Length+1 || Run.casts<2)throw new Exception("Incomplete service");
+                if(Run.shovels!=16 || Run.verses!=vigilChapters.Length+1 || Run.casts<1)throw new Exception("Incomplete service");
                 // The roadside drill starts nine metres from the church and skips the house.
                 if(Run.odometer<(drill?5:30) || Run.clues!=(drill?0:Mathf.Min(call,8)))throw new Exception("Route or letter count");
                 if(Run.completed!=call || Run.cash!=money)throw new Exception("Repeat payment");

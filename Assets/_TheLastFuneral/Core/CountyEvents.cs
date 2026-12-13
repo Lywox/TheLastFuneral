@@ -2,18 +2,15 @@ using UnityEngine;
 public partial class Funeral {
     static readonly string[] fronts={"Clear","Rain","River fog","Snow","Power cut"};
     readonly GameObject[] witnesses=new GameObject[6];
-    readonly GameObject[] standIns=new GameObject[6],visitors=new GameObject[4],awards=new GameObject[8];
+    readonly GameObject[] visitors=new GameObject[4],awards=new GameObject[8];
     GameObject carriage,tokenCase,grove,offerCoffin;
     ParticleSystem showers;
     static int Front(CallSheet c)=>c.offer.contract switch{8=>1,5=>4,_=>(c.serial+c.seed/11)%5};
     static float Mist(CallSheet c)=>Front(c) switch{1=>.18f,2=>.49f,3=>.27f,4=>c.HasKit(5)?0:.39f,_=>0};
-    static float LureRange(CallSheet c)=>c.offer.nature==7?3.95f:c.HasKit(4)?10:7.5f;
-    static bool Feign(CallSheet c)=>c.offer.nature==2 && c.lure<=0 && (c.clock%5.2f)<2.43f;
     int stormMode=-1;
     void BuildCounty(Transform root){
         for(int j=0;j<6;j++){
             witnesses[j]=Undertaking.Make("Guest"+j);witnesses[j].transform.SetParent(root,false);
-            standIns[j]=Undertaking.Make("Bones");standIns[j].transform.SetParent(root,false);
         }
         for(int j=0;j<4;j++){
             visitors[j]=Undertaking.Make("Guest"+(j%3));visitors[j].transform.SetParent(root,false);
@@ -79,10 +76,8 @@ public partial class Funeral {
         for(int i=0;i<awards.Length;i++)awards[i].SetActive(i<c.clues);
         bool job=OnCase(c),line=job && IsLineup(c);
         for(int j=0;j<6;j++){
-            bool interview=c.offer.contract==7;
-            var person=interview?witnesses[j]:standIns[j];
-            witnesses[j].SetActive(line && interview);
-            standIns[j].SetActive(line && !interview);
+            var person=witnesses[j];
+            person.SetActive(line);
             if(!line)continue;
             person.transform.SetPositionAndRotation(TagAt(c,j),Quaternion.Euler(0,j<3?90:-90,0));
             Undertaking.Pose(person,c.offer.contract==1?"idle":"wave",t+j);

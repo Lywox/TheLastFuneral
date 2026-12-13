@@ -21,16 +21,16 @@ public static class Dispatch {
     public static readonly string[] Client={"The stationmaster","The goalkeeper","The photographer","The soprano","The clockmaker","The locksmith","The illusionist","The fiddler"};
     public static readonly string[] Object={"Ticket","Football","Camera","Mic","Clock","Key","Topper","Fiddle"};
     public static readonly string[] Request={
-        "Dad still checks tickets. Please let him punch one last fare.",
-        "He never let a shot past him. Roll one down the hall.",
-        "She always held perfectly still for the flash.",
-        "Give her a microphone. Stand back for the high note.",
-        "Wind his watch. He only moves on every other tick.",
+        "Dad checked tickets. Block the hall like a turnstile.",
+        "He never let a shot past him. Cover the wide opening.",
+        "She loved this house. Watch the passage by the parlour.",
+        "Her microphone is here. Set the net across a passage.",
+        "Wind his watch. Listen for his steps in the hall.",
         "He keeps stealing his own key. Catch him on his way back.",
-        "Only one shadow wears his hat. Ignore the understudy.",
-        "He dances twice across the room before taking a bow."
+        "He slips behind the screens. Cut off his way back.",
+        "He loved a full dance floor. Leave him one way out."
     };
-    public static readonly string[] Trouble={"All aboard","Penalty kick","Flash in the mirror","High C","Striking midnight","Loose lock","Disappearing act","Second encore"};
+    public static readonly string[] Trouble={"All aboard","Penalty kick","Flashbulb","High C","Striking midnight","Loose lock","Disappearing act","Second encore"};
     public static readonly string[] Condition={"Clear skies","Slippery wheels","Loose hinges","Double encore","Restless sleeper","Heavy oak"};
     public struct Offer {
         public int contract,nature;
@@ -83,20 +83,25 @@ public static class Dispatch {
     }
 }
 
+public enum Snare : byte { Packed, Opening, Set, Tangled }
 public enum Duty : byte { Phone,Out,Find,Catch,Lift,Strap,Back,Chapel,Play,Dig,Grave,Lower,Fill,Committal,Receipt }
 public struct CallSheet : INetworkSerializeByMemcpy {
     public Dispatch.Offer offer;
     public Duty step;
     public int seed,serial,lastHome,lastKind,lastPlot,kit,cash,night,damage,paid,completed,perfect,profit;
-    public int extra,errand,second,incident,breakdown,repairs,casts,shovels,verses;
+    public int extra,errand,incident,breakdown,repairs,casts,shovels,verses;
     public int friend,hiddenPassenger;
     public float jokeTime;
     public int standing,clues,equipment;
     public int Level=>1+standing/4;
     public bool HasKit(int bit)=>(equipment&(1<<bit))!=0;
     public int Limit=>Level>=15?24:Level>=12?20:Level>=8?19:Level>=3?17:16;
-    public int heirloom,driver,riders,lead,beat,lastHand,head,foot,slips,roadHits,harried,rescues,spill;
-    public float clock,work,speed,lean,hold,lure,guard,noise,timeLeft,penalty,span;
+    public int heirloom,driver,riders,lead,beat,lastHand,head,foot,slips,roadHits,rescues,spill;
+    public float clock,work,speed,lean,hold,guard,noise,timeLeft,penalty,span;
+    public Vector3 netLeft,netRight;
+    public Snare netState;
+    public float netTime;
+    public bool fleeing;
     public Vector3 patient,cot,axis,escapeOrigin;
     public int handled,calm,seals;
     public Dispatch.Offer Choice(int pick){

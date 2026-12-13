@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public partial class Funeral {
-    static readonly string[] Kits={"Soft wheels","Wide ratchet","Long lure"};
-    static readonly string[] Benefits={"Less sway and a steadier ride","More time to fasten and react","A longer opening for the net"};
+    static readonly string[] Kits={"Soft wheels","Wide ratchet","Strong cord"};
+    static readonly string[] Benefits={"Less sway and a steadier ride","More time to fasten and react","Two extra seconds to tie the net"};
     static readonly string[] NextCall={"Dispatch","Drive to the house","Find the keepsake","Catch the client","Load the hearse",
         "Fasten both straps","Return to church","Enter the chapel","Chapel vigil","Prepare the grave","Bring the coffin","Lower the coffin","Cover the grave","Final prayer","Account settled"};
     string ShiftLine(CallSheet c)=>$"NIGHT   {(c.serial-1)/3+1:00}      /      CALL   {(c.serial-1)%3+1} OF 3";
@@ -86,29 +86,7 @@ public partial class Funeral {
                 help="The "+Dispatch.Object[a.kind].ToLowerInvariant()+" is upstairs";
             }
         }else if(s==Duty.Catch){
-            goal=c.patient;dest=CanCatch(c)?"Cast now":"Client";
-            float range=Role(mine)==3?2.94f:2.38f;
-            var delta=c.patient-p;delta.y=0;
-            bool facing=delta.magnitude<=.62f || Vector3.Dot(Local.transform.forward,delta.normalized)>=.78f;
-            bool cast=CanCatch(c);
-            bool ground=p.y<2.1f;
-            bool clear=ground && Clear(p,c.patient);
-            bool inRange=delta.magnitude<=(LureRange(c));
-            if(!ground && a.Study && c.spill==0){
-                bool onSteps=p.x>a.House.x+3.9f && p.z<a.House.z+3.1f;
-                goal=onSteps?StairFoot(c):StairTop(c);
-                dest="Stairs down";
-            }
-            action=!ground?"Go downstairs to the gallery":!clear?"Get a clear view of the client":
-                cast?delta.magnitude>range?"Move closer!":facing?"Click    Throw the net":"Face the client":
-                !inRange?"Move within calling distance":
-                c.lure>0?"Wait for the pause…":c.guard>0?"Follow their escape":"Q    Offer the "+Dispatch.Object[a.kind].ToLowerInvariant();
-            help="Net   "+(int)c.work+" / "+NetCount(c)+"     •     "+(a.kind==6?"Follow the hat":c.guard>0 && c.lure<=0?"Lure ready in "+c.guard.ToString("0.0")+"s":a.kind==7?"Wait for the bow":"One cast per lure");
-            if(c.harried>0 && c.guard>0 && c.lure<=0)help=a.nature==1?"Stolen lure   /   Recovering…":"Staggered   /   Recovering…";
-            if(c.guard<=0 && c.lure<=0)help=natures[a.nature]+"    /    "+advice[a.nature]+"    •    "+(int)c.work+" / "+NetCount(c);
-            if(c.second>0)dest="Second client";
-            ratio=c.lure>0?Mathf.Clamp01(c.lure/OpenTime(c)):1-c.guard/3.85f;gauge="LURE";
-            RectFill(mid-3,357,6,6,cast && clear && facing && delta.magnitude<range?Jade:Chalk);
+            SnareHud(c,mine,p,ref goal,ref dest,ref action,ref help,ref ratio,ref gauge);
         }else if(c.Haul){
             bool free=c.lead<0;
             bool deliver=c.handled!=0 && Within(c.cot,DropSpot(c),3.55f);
@@ -194,7 +172,7 @@ public partial class Funeral {
             help="Take the path beside the crypt. Press 3 for the shovel.";
         }
         if(s==Duty.Strap && !Within(p,c.Tail,3.8f))action="Walk to the back of the hearse";
-        if(Role(mine)==3 && CanCollect(c) && Within(p,LetterAt(c),1.96f))help="R    Take the family letter for a $30 tip";
+        if(Role(mine)==3 && s!=Duty.Catch && CanCollect(c) && Within(p,LetterAt(c),1.96f))help="R    Take the family letter for a $30 tip";
         if(c.breakdown==2 && c.Haul){
             action="Q    Refit the loose wheel";help="Stand beside the stretcher";
         }
@@ -215,7 +193,10 @@ public partial class Funeral {
         if(taskRole!=Role(mine) && !c.Trip){
             action=jobs[taskRole]+"    /    "+Worker(OwnerOf(taskRole))+"    ·    "+(s==Duty.Play?vigilChapters[c.beat]:NextCall[(int)s]);
             help=s==Duty.Play?"The Priest leads the vigil. Leave the east aisle open.":"Only the "+jobs[taskRole]+" can do this job.";
-            if(s==Duty.Committal){
+            if(s==Duty.Catch){
+                help=c.netState==Snare.Set?"Circle behind the client and drive them into the gold net.":"Leave an escape route toward the net. Only Tracker can tie it.";
+                ratio=-1;
+            }else if(s==Duty.Committal){
                 action=c.work>0?"The Priest is reading the final prayer":"Gather at the foot of the grave";
                 help=c.work>0?FarewellLine(c):"Only the Priest can finish this service.";
             }else if(s!=Duty.Play)ratio=-1;
@@ -229,7 +210,7 @@ public partial class Funeral {
         }
         Stamp(darkBottom,0,479,width,250-top,Ink);
         Stamp(bloom,mid-478,498,956,263,Fade(Ink,.76f));
-        if(ratio>=0 && (s!=Duty.Catch || c.guard>0)){
+        if(ratio>=0){
             var col=ratio>.72f && (c.Haul || c.Trip)?Red:Pulp;
             Type(mid-144,546,74,24,gauge,14,Chalk);
             RectFill(mid-73,556,215,5,Fade(Ink,.93f));

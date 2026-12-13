@@ -131,7 +131,7 @@ public partial class Funeral {
             if(c.HardTurn)c.noise+=dt*(skilled?12:21)*(c.kit==0?.68f:1);
             if(speed<2)c.noise=Mathf.Max(0,c.noise-dt*6);
             if(c.noise>=100){
-                c.spill++;c.noise=c.guard=c.lure=0;
+                c.spill++;c.noise=c.guard=0;
                 c.timeLeft=0;
                 c.patient=c.escapeOrigin=ExitPoint(c.Car,Vector3.Cross(Vector3.up,c.Facing),c.Facing,c.spill%2==0?1:-1,2)-Vector3.up*1.1f;
                 Change(ref c,Duty.Catch);ErrorFee(ref c,24);return;

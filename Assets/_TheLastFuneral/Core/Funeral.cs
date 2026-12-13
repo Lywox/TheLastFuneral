@@ -115,7 +115,7 @@ public partial class Funeral : NetworkBehaviour
         StartCrew(host);
     }
     void StartCrew(bool host){
-        net.NetworkConfig.ProtocolVersion=18;
+        net.NetworkConfig.ProtocolVersion=19;
 #if !PARISH_QA
         PlayerPrefs.SetString("RiverhillName",nickname.Trim());
 #endif

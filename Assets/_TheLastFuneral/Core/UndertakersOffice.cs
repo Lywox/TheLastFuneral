@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 
 public partial class Funeral {
     static readonly Vector3 officeDoor=new(-30,0,-17.8f),counter=new(-31.82f,0,-22);
-    static readonly string[] improvements={"Coach transmission","Electric trolley","Twin lid bolts","Tempered shovel","Long-range detector","Storm generator","Chapel acoustics","Company crest"};
-    static readonly string[] perks={"Faster on long roads","Less sway on corners","Half the rattle damage","Faster digs and fills","Longer lure range","Clear blackout fog","Shorter error recovery","Premium service bonus"};
+    static readonly string[] improvements={"Coach transmission","Electric trolley","Twin lid bolts","Tempered shovel","Wide net","Storm generator","Chapel acoustics","Company crest"};
+    static readonly string[] perks={"Faster on long roads","Less sway on corners","Half the rattle damage","Faster digs and fills","Wider net across doorways","Clear blackout fog","Shorter error recovery","Premium service bonus"};
     static readonly int[] cost={150,135,125,110,125,165,145,235};
     static readonly int[] threshold={5,3,1,1,3,8,12,20};
     static readonly string[] archive={

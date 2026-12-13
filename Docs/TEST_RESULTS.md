@@ -1,3 +1,7 @@
+## Tracker 0.19.0
+
+The Core scripts compiled with PARISH_QA. Unity 6000.3.5f2 built the Windows player with -snareBuild and reported PARISH BUILD Succeeded (157645779 bytes). No live session was run. Solo herding, four-player timing and roadside recovery still need a playtest.
+
 ## Final Prayer · 0.17.1
 
 Unity 6000.3.5f2 built the QA and distribution players with `-amenBuild`. All four clients completed the targeted `-calls -four -posts` test on one PC with protocol 18. The test uses assisted positioning and a simulated overloaded hearse near the church.

@@ -1,6 +1,8 @@
 # THE LAST FUNERAL
 
-## Internet rooms · [0.18.1 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.18.1-seat)
+## Internet rooms · [0.19.0 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.19.0-snare)
+
+**Tracker · protocol 19** — One skeleton roams each ground floor. Take the keepsake with E, face a passage and press Q to set a net on the green line. Circle behind the runner to steer it across the gold mesh. Only the Tracker can secure the knot. Hold left click or E within 2.6 m before the countdown expires. Q moves the trap after cooldown. The same rules apply after a roadside escape.
 
 Use the same build on all four PCs. The host selects **Internet → Create lobby → Invite friends → Copy room code**. Send the code privately. Guests use **Internet → Join a lobby**. Choose distinct roles and press **Ready**. Keep the host connected. Use **LAN** for offline solo or IPv4 play. Online builds require a linked Unity Cloud project with Authentication and Relay.
 

@@ -149,15 +149,16 @@ public partial class Funeral
             arms.SetActive(working && !showFull && S.Job==0);
             bool occupied=Run.Carrying(mineSlot) || Held(Local.OwnerClientId)>=0 || S.Carry(mineSlot)>=0 || S.Heist && S.Flame(mineSlot)>=0;
             bool digging=stroke;
+            bool tying=OnDuty && roleKey==3 && Run.step==Duty.Catch && Run.work>0;
             bool cast=Time.time<swingUntil && (!OnDuty || roleKey==3);
-            string action=digging?"dig":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
+            string action=digging?"dig":tying?"seal":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
                 Local.GetComponent<CharacterController>().velocity.sqrMagnitude>.5f?"walk":"idle";
             bool reading=OnDuty && (Run.step==Duty.Play || Run.step==Duty.Committal) && roleKey==0 && Run.work>0;
             Undertaking.Pose(arms,reading?(Run.beat is 9 or 10?"seal":"book"):action,t);
             for(int j=0;j<4;j++)handTools[j].SetActive((!occupied || stroke || cast) && j==localRole && (!OnDuty || j!=1));
             handTools[2].transform.localScale=Vector3.one*.38f;
             handTools[2].transform.localPosition=new Vector3(.033f,-.026f,0);
-            float swing=reading?-13+4*Mathf.Sin(t*2):cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
+            float swing=tying?20*Mathf.Sin(t*11):reading?-13+4*Mathf.Sin(t*2):cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
             handTools[localRole].transform.localRotation=Quaternion.Euler((localRole==0?-54:12)+swing,-12,-18);
             if(stroke)WorkStroke(arms,handTools[2],mineSlot,true);
             else if(S.Carry(mineSlot)>=0 && !cast){
@@ -318,6 +319,7 @@ public partial class Funeral
             int act=Act(seat);
             string action=S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
+            if(OnDuty && Run.step==Duty.Catch && role==3 && Run.work>0)action="seal";
             if(OnDuty && (Run.step==Duty.Play || Run.step==Duty.Committal) && role==0 && Run.work>0 && !moving)action=Run.step==Duty.Committal?"book":Run.beat<2?"wave":Run.beat is 9 or 10?"seal":"book";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);

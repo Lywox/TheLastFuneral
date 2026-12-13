@@ -1,6 +1,6 @@
 using UnityEngine;
 public partial class Funeral {
-    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,restless,mirror,uniformCap,showPiece;
+    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,restless,uniformCap,showPiece;
     readonly GameObject[] treasures=new GameObject[8],ties=new GameObject[2],ropes=new GameObject[2],lamps=new GameObject[2];
     Vector3 ridePos,rideDir=Vector3.right;
     int observedTurn=-1;
@@ -66,7 +66,7 @@ public partial class Funeral {
             ropes[i]=Piece(root,Vector3.zero,Vector3.one,JobColour(Brass,true));
         }
         restless=Undertaking.Make("Runner");restless.transform.SetParent(root,false);
-        mirror=Undertaking.Make("Bones");mirror.transform.SetParent(root,false);
+        BuildSnare(root);
         var skull=restless.transform.Find("Pelvis/Spine/Head");
         uniformCap=NightModels.Spawn("Cap",skull?skull:restless.transform);
         uniformCap.transform.localPosition=Vector3.up*(skull?.31f:1.39f);
@@ -187,21 +187,16 @@ public partial class Funeral {
             float u=Mathf.SmoothStep(0,1,transfer*1.12f);
             restless.transform.SetPositionAndRotation(Vector3.Lerp(loadingStart,end,u)+Vector3.up*(Mathf.Sin(u*Mathf.PI)*.51f),Quaternion.Slerp(loadingPose,turn,u));
         }
-        mirror.SetActive(hunt && (a.kind==6 || a.nature==8 || c.second==0 && a.contract==3));
+        DrawSnare(c,mine);
         uniformCap.SetActive(a.kind==0);
         if(hunt){
             var target=c.patient;
             Vector3 dir=target-restless.transform.position;dir.y=0;
             var rotation=dir.sqrMagnitude>.002f?Quaternion.LookRotation(dir):restless.transform.rotation;
-            if(CanCatch(c))rotation=Quaternion.LookRotation(c.axis.sqrMagnitude>.2f?c.axis:Vector3.back);
+            bool caught=c.netState==Snare.Tangled;
             restless.transform.position=Vector3.Lerp(restless.transform.position,target,blend);
             restless.transform.rotation=Quaternion.Slerp(restless.transform.rotation,rotation,blend);
-            if(a.nature==9)restless.transform.position+=Vector3.up*(.22f+.18f*Mathf.Sin(t*2));
-            Undertaking.Pose(restless,Feign(c)?"slip":a.nature==4 && !CanCatch(c)?"dance":CanCatch(c)?(a.kind==2?"wave":"alert"):a.kind==7?"dance":"run",t);
-            if(mirror.activeSelf){
-                mirror.transform.position=2*(c.spill>0?c.escapeOrigin:a.House)-c.patient;
-                Undertaking.Pose(mirror,"dance",t);
-            }
+            Undertaking.Pose(restless,caught?"panic":c.fleeing?"run":"walk",t);
         }
         bool rest=s==Duty.Lower || s==Duty.Fill;
         deepHead=Mathf.MoveTowards(deepHead,c.head,dt*4.5f);
@@ -224,7 +219,8 @@ public partial class Funeral {
             if(s==Duty.Find)tr.position=Souvenir(c)+Vector3.up*(1.19f+.08f*Mathf.Sin(t*3));
             else if(a.kind==6){
                 var head=restless.transform.Find("Pelvis/Spine/Head");
-                tr.SetPositionAndRotation(head.TransformPoint(0,.31f,0),head.rotation);tr.localScale=Vector3.one*.79f;
+                if(head)tr.SetPositionAndRotation(head.TransformPoint(0,.31f,0),head.rotation);
+                else tr.position=restless.transform.position+Vector3.up*1.85f;tr.localScale=Vector3.one*.79f;
             }else{
                 tr.position=Undertaking.Grip(restless).position+Vector3.up*.065f;
                 tr.localScale=Vector3.one*.69f;
