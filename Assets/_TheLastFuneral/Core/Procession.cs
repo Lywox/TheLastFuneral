@@ -256,6 +256,14 @@ public partial class Funeral
             var delta=watch-guest.position;
             if(delta.sqrMagnitude>.1f) guest.rotation=Quaternion.Slerp(guest.rotation,Quaternion.LookRotation(delta)*Quaternion.Euler(0,0,Mathf.Sin(t*(1+S.suspicion/20f)+i)*(1+S.suspicion/13f)),Time.deltaTime*3);
         }
+        // A seated mesh lives under the wagon, so despawning its player no longer removes it.
+        for(int i=0;i<4;i++){
+            if(coach && staff[i] && staff[i].transform.parent==coach.transform && !Seat(i)){
+                staff[i].SetActive(false);
+                Destroy(staff[i]);
+                staff[i]=null;
+            }
+        }
         foreach(var obj in net.SpawnManager.SpawnedObjectsList) {
             if(!obj.IsPlayerObject || Application.isBatchMode) continue;
             int seat=Slot(obj); if(seat<0) continue;
@@ -277,9 +285,29 @@ public partial class Funeral
             actor.SetActive(true);
             if(shades[seat]!=Look(seat))Wear(actor,role,shades[seat]=Look(seat));
             var tr=actor.transform;
+            // Only move the cosmetic model. NGO retains ownership of the player root.
+            bool hidden=OnDuty && Run.friend==seat+1 && Run.hiddenPassenger==1;
+            if(coach && OnDuty && (Run.Riding(seat) || hidden)){
+                if(tr.parent!=coach.transform)tr.SetParent(coach.transform,false);
+                var forward=Quaternion.LookRotation(Vector3.right);
+                tr.localPosition=hidden ? new Vector3(-2.13f,1.21f,0) :
+                    SeatCentre(Vector3.zero,Vector3.right,CoachPlace(role))-Vector3.up*1.07f;
+                tr.localRotation=hidden ? forward*Quaternion.Euler(90,0,0) : forward;
+                Undertaking.Pose(actor,hidden?"idle":"sit",t+seat*.16f);
+                if(staffTools[seat])staffTools[seat].SetActive(false);
+                walkingUntil[seat]=stepSpeed[seat]=sway[seat]=bend[seat]=landing[seat]=0;
+                inAir[seat]=false;
+                lastYaw[seat]=obj.transform.eulerAngles.y;
+                lastPosition[seat]=obj.transform.position;
+                continue;
+            }
+            if(tr.parent!=obj.transform){
+                tr.SetParent(obj.transform,false);
+                lastPosition[seat]=obj.transform.position;
+                lastYaw[seat]=obj.transform.eulerAngles.y;
+            }
             int held=Held(obj.OwnerClientId);
-            bool seated=Run.Riding(seat);
-            bool carrying=seated || Run.friend>0 && Run.hiddenPassenger==0 && role==Porter || Run.Carrying(seat) || held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
+            bool carrying=Run.friend>0 && Run.hiddenPassenger==0 && role==Porter || Run.Carrying(seat) || held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
             float step=Distance(obj.transform.position,lastPosition[seat]);
             if(step>.003f){
                 walkingUntil[seat]=Time.time+.11f;
@@ -288,7 +316,7 @@ public partial class Funeral
             bool moving=Time.time<walkingUntil[seat];
             bool airborne=obj.transform.position.y-Churchyard.FloorHeight(obj.transform.position)>1.43f;
             int act=Act(seat);
-            string action=seated?"sit":S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
+            string action=S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
             if(OnDuty && (Run.step==Duty.Play || Run.step==Duty.Committal) && role==0 && Run.work>0 && !moving)action=Run.step==Duty.Committal?"book":Run.beat<2?"wave":Run.beat is 9 or 10?"seal":"book";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
@@ -321,9 +349,7 @@ public partial class Funeral
                 Undertaking.Reach(actor,true,grip+tr.right*.4f);
                 Undertaking.Reach(actor,false,grip-tr.right*.4f);
             }
-            if(seated){
-                tr.localRotation=Quaternion.identity;tr.localPosition=Vector3.down*1.07f;
-            }else if(Run.Carrying(seat) && stretcher){
+            if(Run.Carrying(seat) && stretcher){
                 var rack=stretcher.transform;
                 var handle=rack.TransformPoint(0,.844f,Run.lead==seat?1.24f:-1.24f);
                 tr.rotation=Quaternion.LookRotation(Run.lead==seat?-rack.forward:rack.forward);
@@ -333,9 +359,7 @@ public partial class Funeral
             if(OnDuty && Run.friend==seat+1){
                 staffTools[seat].SetActive(false);
                 var carrier=Seat(OwnerOf(Porter));
-                if(Run.hiddenPassenger==1){
-                    tr.SetPositionAndRotation(Run.Car-Run.Facing*2.13f+Vector3.up*1.21f,Quaternion.LookRotation(Run.Facing)*Quaternion.Euler(90,0,0));
-                }else if(carrier){
+                if(carrier){
                     var mount=carrier.transform;
                     tr.SetPositionAndRotation(mount.TransformPoint(-.79f,.25f,.47f),mount.rotation*Quaternion.Euler(0,90,0)*Quaternion.Euler(90,0,0));
                 }
