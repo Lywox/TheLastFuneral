@@ -35,7 +35,7 @@ public partial class Funeral
 
     static int DutyOwner(Duty step)=>step switch{
         Duty.Find or Duty.Catch=>3,
-        Duty.Play=>0,
+        Duty.Play or Duty.Committal=>0,
         Duty.Out or Duty.Back or Duty.Strap=>1,
         _=>Porter
     };

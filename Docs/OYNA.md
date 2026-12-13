@@ -1,6 +1,6 @@
 # The Last Funeral · Dörd nəfərlik şirkət
 
-[Windows üçün 0.17.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.0-seal) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
+[Windows üçün 0.17.1](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.1-amen) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
 
 ## Şirkəti necə ayaqda saxlamalı
 
@@ -41,8 +41,14 @@ Son dörd mərhələ tabutun yanındadır.
 1. Yan tərəfdəki halqada dayan. Qapaq döyüləndə gözlə, hərəkətli işarə qızılı zolağa çatanda **Q** bas. Üç düzgün cavab skeleti sakitləşdirir. Tez bassan, artıq verdiyin düzgün cavablar qalır.
 2. Baş tərəfdəki halqaya keçib **E** saxla. Birinci mum möhürü qapağın üstünə oturur.
 3. Ayaq tərəfdəki halqada eyni qaydada ikinci möhürü vur.
-4. Ortaya qayıt və **E** saxlayıb son duanı tamamla. Yalnız bundan sonra Porter qazmağa başlaya bilər.
+4. Ortaya qayıt və **E** saxlayıb möhürlənmiş tabuta xeyir-dua ver. Yalnız bundan sonra Porter qazmağa başlaya bilər.
 
 ## Dəfn
 
-Porter xəritə ilə kilsənin şimalına gedir. Qızılı halqada dayanıb **E** saxla. Səkkiz kürək torpaq yığılandan sonra kilsədən tabutu **F** ilə götür. Məzarın kənarında **E** bas. **Q** və **E** ilə iki ucu növbə ilə beş pillə endir. Həmin halqada **E** saxla və əvvəl yığılan torpağı geri qaytar. Qəbzdə host **E** ilə növbəti sifarişi açır.
+Porter xəritə ilə kilsənin şimalına gedir. Qızılı halqada dayanıb **E** saxla. Səkkiz kürək torpaq yığılandan sonra kilsədən tabutu **F** ilə götür. Məzarın kənarında **E** bas. **Q** və **E** ilə iki ucu növbə ilə beş pillə endir. Həmin halqada **E** saxla və əvvəl yığılan torpağı geri qaytar. Torpaq örtüləndə şirkət hələ ödəniş almır.
+
+## Məzar başında son dua
+
+Porter məzarı tam örtəndə zəng çalır. Priest məzarın ayaq tərəfindəki qızılı halqaya keçir və kitabdan üç hissəli son duanı oxumaq üçün **E** düyməsini təxminən 9 saniyə basılı saxlayır. Komanda duanın mətnini və gedişini ekranda görür. Düyməni buraxanda və ya halqadan çıxanda irəliləyiş azalır. Yalnız duanın sonunda sifariş bağlanır və ödəniş verilir. Qəbzdə host **E** ilə növbəti sifarişi açır.
+
+Tək oynayırsansa, torpağı örtdükdən sonra **F5** ilə Porter rolundan Priest roluna keç.

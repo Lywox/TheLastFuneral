@@ -83,7 +83,7 @@ public static class Dispatch {
     }
 }
 
-public enum Duty : byte { Phone,Out,Find,Catch,Lift,Strap,Back,Chapel,Play,Dig,Grave,Lower,Fill,Receipt }
+public enum Duty : byte { Phone,Out,Find,Catch,Lift,Strap,Back,Chapel,Play,Dig,Grave,Lower,Fill,Committal,Receipt }
 public struct CallSheet : INetworkSerializeByMemcpy {
     public Dispatch.Offer offer;
     public Duty step;
@@ -117,7 +117,7 @@ public struct CallSheet : INetworkSerializeByMemcpy {
     public int digger;
     public float stroke;
     public bool Earthwork=>step==Duty.Dig || step==Duty.Fill;
-    public bool AtCemetery=>step>=Duty.Dig && step<=Duty.Fill;
+    public bool AtCemetery=>step>=Duty.Dig && step<=Duty.Committal;
     public Vector3 Facing=>HearseDrive.Heading(yaw);
     public Vector3 Car=>point;
     public Vector3 Parking=>step==Duty.Out?offer.Road(offer.Miles):Vector3.zero;

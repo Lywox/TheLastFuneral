@@ -1,3 +1,7 @@
+## Final Prayer · 0.17.1
+
+Use protocol 18 and `-amenBuild` for AmenQA or Amen. The last shovel stroke enters Duty.Committal. Only a Priest at the foot of the closed grave can advance the prayer to Receipt. The host may cover a vacancy explicitly with F5. The targeted `-calls -four -posts` fixture includes a deliberate interruption and an unauthorized prayer attempt before settlement.
+
 ## The Seal · 0.17.0
 
 Use protocol 17 and `-sealBuild` with ParishBuild.Check or ParishBuild.Build. `-calls -four -posts` uses a focused four-client fixture beginning at an overloaded hearse. See Docs/OYNA.md for F5 vacancy handovers and the twelve-stage vigil. Seat offsets match Tools/Gameplay/nightcrew.py. Keep the wax seals parented to the pall and separate from the stationary lectern.

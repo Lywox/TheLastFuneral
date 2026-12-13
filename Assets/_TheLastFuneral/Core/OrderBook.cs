@@ -120,7 +120,7 @@ public partial class Funeral {
         Type(x+37,109,500,30,cases[a.contract]+"   /   "+Dispatch.Condition[a.rule]+"   /   "+natures[a.nature],15,Sepia,true);
         Text(x+20,147,536,49,Dispatch.Client[a.kind],35,Print,true,true);
         LineBreak(x+43,212,490,Sepia);
-        string[] steps={"Drive to "+a.Address,"Tracker   /   Use the "+Dispatch.Object[a.kind].ToLowerInvariant()+" and catch the client","Porter loads the hearse. Driver straps in.","Guard the lid on the ride to church","Priest   /   Read, calm and seal the coffin","Dig plot "+(a.plot+1)+", bring the coffin, lower and cover"};
+        string[] steps={"Drive to "+a.Address,"Tracker   /   Use the "+Dispatch.Object[a.kind].ToLowerInvariant()+" and catch the client","Porter loads the hearse. Driver straps in.","Guard the lid on the ride to church","Priest   /   Read, calm and seal the coffin","Plot "+(a.plot+1)+"   /   Porter buries, Priest closes in prayer"};
         int index=s==Duty.Out?0:s<=Duty.Catch?1:s<=Duty.Strap?2:s==Duty.Back?3:s<=Duty.Play?4:5;
         for(int j=0;j<6;j++){
             float y=231+42*j;

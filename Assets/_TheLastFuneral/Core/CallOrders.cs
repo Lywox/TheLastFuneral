@@ -123,6 +123,10 @@ public partial class Funeral {
         }
         if(!c.Desk && !(c.Trip && action==OrderKey.Use) && Role(i)!=JobFor(c))return;
         if(action==OrderKey.Pray){
+            if(c.step==Duty.Committal && Role(i)==0 && AtGraveside(p,c)){
+                prayerUntil=Time.time+.31f;
+                return;
+            }
             if(c.step==Duty.Play && PrayerHold(c) && AtPrayer(p,c))prayerUntil=Time.time+.31f;
             return;
         }
@@ -291,7 +295,7 @@ public partial class Funeral {
         lastPedals=-1;
         if(Time.time<sendAt)return;
         sendAt=Time.time+.075f;
-        if(k.eKey.isPressed && c.step==Duty.Play && PrayerHold(c))RequestCall(OrderKey.Pray);
+        if(k.eKey.isPressed && (c.step==Duty.Committal || c.step==Duty.Play && PrayerHold(c)))RequestCall(OrderKey.Pray);
         if(k.eKey.isPressed && c.Earthwork)RequestCall(OrderKey.Work);
     }
 }

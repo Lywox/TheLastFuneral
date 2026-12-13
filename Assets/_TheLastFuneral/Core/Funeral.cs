@@ -85,7 +85,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=17; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=18; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA

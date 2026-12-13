@@ -108,7 +108,7 @@ public partial class Funeral {
     // Optional duties are independent of the main gate and never block a short crew.
     static bool ExtraWork(CallSheet c,int role,out Vector3 point,out string task,out int bit){
         point=Vector3.zero;task="";bit=0;
-        if(c.Desk || c.Trip || role==JobFor(c))return false;
+        if(c.Desk || c.Trip || c.step==Duty.Committal || role==JobFor(c))return false;
         if(c.step<=Duty.Strap){
             bit=1<<role;
             point=role switch{0=>LetterAt(c),1=>c.Car+c.Facing*2.35f,2=>c.Tail,_=>c.offer.House};

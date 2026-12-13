@@ -135,7 +135,7 @@ public partial class Funeral
         bool chase=S.Heist && S.pursuit!=0;
         for(int j=0;j<3;j++)if(S.Has(j,Shift.Loose) && S.Get(j).carrier==0 && Distance(pos,Bones(j))<5)chase=true;
         string mood=S.phase==Shift.Won?"win":S.phase!=Shift.Active?"lose":S.dance>0 || S.suspicion>75?"chaos":S.platform>0?"ceremony":chase?"chase":S.suspicion>40?"suspense":"waltz";
-        if(OnDuty)mood=Run.step switch{Duty.Catch=>"chase",Duty.Back=>"suspense",Duty.Play or Duty.Grave or Duty.Lower=>"ceremony",Duty.Receipt=>"win",_=>"waltz"};
+        if(OnDuty)mood=Run.step switch{Duty.Catch=>"chase",Duty.Back=>"suspense",Duty.Play or Duty.Grave or Duty.Lower or Duty.Committal=>"ceremony",Duty.Receipt=>"win",_=>"waltz"};
         NightAudio.UpdateMix(mood,pos,indoors);
         for(int seat=0;seat<4;seat++){
             var actor=Seat(seat);if(!actor)continue;

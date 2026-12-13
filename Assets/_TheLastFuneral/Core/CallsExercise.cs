@@ -495,14 +495,32 @@ public partial class Funeral {
                 yield return ExpectPact(()=>Run.work>=3 && Run.stroke>.72f,"fill motion");
                 NightShot("ReturningSoil");
             }
-            yield return ExpectPact(()=>Run.step==Duty.Receipt,"fill",32);Keys();
+            yield return ExpectPact(()=>Run.step==Duty.Committal,"await priest",32);Keys();
+            yield return StaffVacancy(seat);
+            if(Run.completed!=call-1 || Run.paid!=0)throw new Exception("Paid before the graveside prayer");
+            yield return Visit(Graveside(Run));
+            if(Role(seat)!=0){
+                RequestCall(OrderKey.Pray);
+                yield return new WaitForSeconds(.48f);
+                if(Run.work>0 || Run.step!=Duty.Committal)throw new Exception("Wrong officiant");
+                Debug.Log("QA FINAL PRAYER DENIED "+seat);
+            }else{
+                yield return new WaitForSeconds(1.46f);
+                Keys(Key.E);
+                yield return ExpectPact(()=>Run.work>1,"start committal",6);Keys();
+                yield return new WaitForSeconds(1.6f);
+                if(Run.work>0 || Run.step!=Duty.Committal || Run.paid!=0)throw new Exception("Interrupted prayer");
+                Keys(Key.E);
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Receipt,"priest finishes",32);Keys();
+            Debug.Log("QA FINAL PRAYER BEFORE RECEIPT PASS seat="+seat);
             Debug.Log("QA LOWER AND BACKFILL PASS seat="+seat);
             if(seat==0){
                 yield return Proof("Receipt");
                 int money=Run.cash;
                 RequestCall(OrderKey.Work);
                 yield return new WaitForSeconds(.87f);
-                if(Run.shovels!=16 || Run.verses!=vigilChapters.Length || Run.casts<2)throw new Exception("Incomplete service");
+                if(Run.shovels!=16 || Run.verses!=vigilChapters.Length+1 || Run.casts<2)throw new Exception("Incomplete service");
                 // The roadside drill starts nine metres from the church and skips the house.
                 if(Run.odometer<(drill?5:30) || Run.clues!=(drill?0:Mathf.Min(call,8)))throw new Exception("Route or letter count");
                 if(Run.completed!=call || Run.cash!=money)throw new Exception("Repeat payment");

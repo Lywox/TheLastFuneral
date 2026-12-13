@@ -137,7 +137,7 @@ public partial class Funeral {
         if(changed || c.digger<0 || c.stroke<visualStroke-.16f)visualStroke=c.stroke;
         else visualStroke=Mathf.MoveTowards(visualStroke,c.stroke,Time.deltaTime*1.65f);
         bool digging=c.step==Duty.Dig;
-        bool finished=c.step==Duty.Receipt;
+        bool finished=c.step is Duty.Committal or Duty.Receipt;
         float lift=SmoothPhase(.25f,.43f,visualStroke);
         float land=SmoothPhase(.78f,.97f,visualStroke);
         float excavated=digging?(c.work+lift)/SpadeLoads:1;

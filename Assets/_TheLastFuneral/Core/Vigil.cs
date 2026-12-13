@@ -18,7 +18,28 @@ public partial class Funeral {
         "Guide the traveller","Bless the children","Preserve the light","Raise a song",
         "Still the clock","Open the door","Guard the secret","Lead the dance"
     };
-    static readonly string[] vigilChapters={"First light","Second light","Remembrance","The reading","Intercession","The response","Recessional","Benediction","Quiet the knocking","Head seal","Foot seal","Final commendation"};
+    static readonly string[] vigilChapters={"First light","Second light","Remembrance","The reading","Intercession","The response","Recessional","Benediction","Quiet the knocking","Head seal","Foot seal","Chapel blessing"};
+    const float FarewellSeconds=9;
+    static Vector3 Graveside(CallSheet c)=>GraveSite(c)+Vector3.back*2.04f;
+    static bool AtGraveside(Vector3 position,CallSheet c)=>
+        Mathf.Abs(position.y-1.08f)<.68f && Within(position,Graveside(c),1.03f);
+    static string FarewellLine(CallSheet c)=>c.work<3?"Earth to earth, ashes to ashes, dust to dust.":
+        c.work<6?prayers[c.offer.kind]:"May you rest in peace. Amen.";
+    void TickCommittal(ref CallSheet c,float dt){
+        var reader=Seat(OwnerOf(0));
+        bool present=reader && AtGraveside(reader.transform.position,c);
+        if(!present || Time.time>prayerUntil){
+            if(!present)prayerUntil=0;
+            c.work=Mathf.Max(0,c.work-2*dt);
+            return;
+        }
+        if(c.work==0)CallCueRpc("bless",OwnerOf(0));
+        c.work+=dt;
+        if(c.work<FarewellSeconds)return;
+        c.verses++;
+        Change(ref c,Duty.Receipt);
+        CallCueRpc("win",-1);
+    }
     float prayerUntil;
     static int FirstWick(CallSheet c)=>c.offer.pattern%2;
     static int Verse(CallSheet c)=>c.beat>=4?(c.offer.kind+1+c.offer.plot%7)%8:c.offer.kind;
@@ -118,8 +139,8 @@ public partial class Funeral {
     }
     void ShowVigil(CallSheet c,float t){
         bool vigil=c.step==Duty.Play;
-        prayerRing.SetActive(vigil && Role(Slot(Local))==0);
-        if(prayerRing.activeSelf)prayerRing.transform.position=PrayerAt(c);
+        prayerRing.SetActive((vigil || c.step==Duty.Committal) && Role(Slot(Local))==0);
+        if(prayerRing.activeSelf)prayerRing.transform.position=vigil?PrayerAt(c):Graveside(c);
         for(int j=0;j<2;j++){
             float applied=(c.seals&(1<<j))!=0?1:vigil && c.beat==9+j?Mathf.Clamp01(c.work/VerseTime(c)):0;
             waxSeals[j].SetActive(applied>0);
@@ -143,9 +164,9 @@ public partial class Funeral {
             dest=b==9?"Head of coffin":b==10?"Foot of coffin":"West bay";
             action=!here?"Stand on the brass circle beside the coffin":b==8?
                 c.penalty>0?"Listen for the next knock":QuietWindow(c)?"Q    Calm the spirit now":"Wait for the lid to fall quiet":
-                b==9?"Hold E    Press the first seal":b==10?"Hold E    Press the second seal":"Hold E    Commit the soul to rest";
+                b==9?"Hold E    Press the first seal":b==10?"Hold E    Press the second seal":"Hold E    Bless the sealed coffin";
             help=b==8?"Answer in the gold band    /    "+c.calm+" of 3 responses":
-                b==11?"Both seals are set. The ground may now receive you.":"Keep still until the wax sets";
+                b==11?"Both seals are set. Lead the procession to North Rest.":"Keep still until the wax sets";
             if(!priest || !here)return;
             if(b==8){
                 float x0=width*.5f-165;

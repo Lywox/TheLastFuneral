@@ -1,3 +1,14 @@
+## Final Prayer · 0.17.1
+
+Unity 6000.3.5f2 built the QA and distribution players with `-amenBuild`. All four clients completed the targeted `-calls -four -posts` test on one PC with protocol 18. The test uses assisted positioning and a simulated overloaded hearse near the church.
+
+- The three passengers boarded first. Only the Driver could drive. The Tracker alone recaptured the loose client, the Porter reloaded, and the Driver returned the crew to church. Tool substitution and role takeover attempts failed.
+- The Priest completed the twelve chapel stages in 51.4 simulated seconds, including three quiet responses and both wax seals. Only the Porter could handle the coffin and shovel.
+- After backfill, the three other roles were denied the final prayer. The first prayer was interrupted and the account stayed unpaid. A complete nine-second reading triggered one receipt. All four peers reached the next order and returned to the lobby, resolving the earlier short-route assertion.
+- Headless test only. Visual fit of the seat and seal models, F5 short-crew handover and separate-PC networking were not checked in this run. Prayer is presented with text, character motion and audio effects. No spoken recording is included.
+
+Windows ZIP SHA-256 `2a2317df0a9ca3b5ddb0440c270a85a4122ff66db1469c072c8f70bd80c35c7b`.
+
 ## The Seal · 0.17.0
 
 Rebuilt NightCrew in Blender 4.5.17 and the QA and Windows players with `-sealBuild` on Unity 6000.3.5f2. Protocol 17.

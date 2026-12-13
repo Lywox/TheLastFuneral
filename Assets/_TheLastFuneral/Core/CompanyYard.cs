@@ -5,7 +5,7 @@ public partial class Funeral {
     static readonly string[] Kits={"Soft wheels","Wide ratchet","Long lure"};
     static readonly string[] Benefits={"Less sway and a steadier ride","More time to fasten and react","A longer opening for the net"};
     static readonly string[] NextCall={"Dispatch","Drive to the house","Find the keepsake","Catch the client","Load the hearse",
-        "Fasten both straps","Return to church","Enter the chapel","Chapel vigil","Prepare the grave","Bring the coffin","Lower the coffin","Cover the grave","Account settled"};
+        "Fasten both straps","Return to church","Enter the chapel","Chapel vigil","Prepare the grave","Bring the coffin","Lower the coffin","Cover the grave","Final prayer","Account settled"};
     string ShiftLine(CallSheet c)=>$"NIGHT   {(c.serial-1)/3+1:00}      /      CALL   {(c.serial-1)%3+1} OF 3";
     int guidedPlot=-1;
     Vector3[] cemeteryPath;
@@ -129,6 +129,11 @@ public partial class Funeral {
         }else if(s==Duty.Play){
             goal=PrayerAt(c);
             VigilHud(c,mine,p,ref dest,ref action,ref help,ref ratio,ref gauge);
+        }else if(s==Duty.Committal){
+            goal=Graveside(c);dest="Plot "+(a.plot+1)+"   /   Foot of grave";
+            action=!AtGraveside(p,c)?"Stand in the brass ring at the foot of the grave":"Hold E    Read the final prayer";
+            help=c.work>0?FarewellLine(c):"The family waits for the Priest to conclude the burial.";
+            gauge="PRAYER";ratio=c.work/FarewellSeconds;
         }else{
             goal=c.cot;dest="Plot "+(a.plot+1);
             if(s==Duty.Lower){
@@ -157,7 +162,7 @@ public partial class Funeral {
         ExtraHud(c,mine,p,ref goal,ref dest,ref action,ref help);
         if(!riding)CountyDial(c,mine,goal,dest,false);
         float distance=Distance(p,goal);
-        if(dest.Length>0 && distance>(s==Duty.Play && c.beat>=8?.83f:c.Earthwork || s==Duty.Play || OnCase(c)?1.08f:2.95f)){
+        if(dest.Length>0 && distance>(s==Duty.Committal?1.03f:s==Duty.Play && c.beat>=8?.83f:c.Earthwork || s==Duty.Play || OnCase(c)?1.08f:2.95f)){
             var dir=Local.transform.InverseTransformDirection(BurialTurn(c,p,goal)-p);
             float angle=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
             float rad=angle*Mathf.Deg2Rad;
@@ -210,7 +215,10 @@ public partial class Funeral {
         if(taskRole!=Role(mine) && !c.Trip){
             action=jobs[taskRole]+"    /    "+Worker(OwnerOf(taskRole))+"    ·    "+(s==Duty.Play?vigilChapters[c.beat]:NextCall[(int)s]);
             help=s==Duty.Play?"The Priest leads the vigil. Leave the east aisle open.":"Only the "+jobs[taskRole]+" can do this job.";
-            if(s!=Duty.Play)ratio=-1;
+            if(s==Duty.Committal){
+                action=c.work>0?"The Priest is reading the final prayer":"Gather at the foot of the grave";
+                help=c.work>0?FarewellLine(c):"Only the Priest can finish this service.";
+            }else if(s!=Duty.Play)ratio=-1;
         }
         ExtraHud(c,mine,p,ref goal,ref dest,ref action,ref help);
         JokeHud(c,mine,p,ref action,ref help);

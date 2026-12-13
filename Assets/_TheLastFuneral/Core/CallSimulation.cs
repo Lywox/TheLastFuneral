@@ -9,7 +9,8 @@ public partial class Funeral {
         TickJoke(ref c,dt);
         c.clock+=dt;c.span+=dt;
         c.hold=Mathf.Max(0,c.hold-dt);c.guard=Mathf.Max(0,c.guard-dt);c.penalty=Mathf.Max(0,c.penalty-dt);
-        if(c.step==Duty.Play)TickPrayer(ref c,dt);
+        if(c.step==Duty.Committal)TickCommittal(ref c,dt);
+        else if(c.step==Duty.Play)TickPrayer(ref c,dt);
         else if(c.step==Duty.Catch)RestlessClient(ref c,dt);
         else if(c.Haul)WheelCot(ref c,dt);
         else if(c.Earthwork)TickShovel(ref c,dt);
@@ -36,8 +37,8 @@ public partial class Funeral {
         if(c.work<SpadeLoads)return;
 
         bool ready=c.step==Duty.Dig;
-        Change(ref c,ready?Duty.Grave:Duty.Receipt);
-        CallCueRpc(ready?"drop":"win",-1);
+        Change(ref c,ready?Duty.Grave:Duty.Committal);
+        CallCueRpc(ready?"drop":"bell",-1);
     }
     static Vector3 Wander(CallSheet c){
         float phase=c.clock*(1.32f+.13f*c.offer.risk)*(c.offer.rule==4?1.34f:1);
