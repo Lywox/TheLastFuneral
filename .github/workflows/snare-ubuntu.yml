@@ -1,0 +1,22 @@
+name: Package Snare for Ubuntu
+on:
+  push:
+    branches: [release/snare-ubuntu-fontfix]
+    paths: [Tools/Ubuntu/package-snare.sh, .github/workflows/snare-ubuntu.yml]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'Lywox/TheLastFuneral'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/Ubuntu
+      - run: bash Tools/Ubuntu/package-snare.sh
+      - name: Attach the Linux package without replacing existing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.19.0-snare TheLastFuneral-Snare-Ubuntu-x86_64-FontFix.tar.gz --repo Lywox/TheLastFuneral
