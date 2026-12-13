@@ -1,6 +1,6 @@
 # THE LAST FUNERAL
 
-## Internet rooms · 0.18.0 (source)
+## Internet rooms · [0.18.0 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.18.0-online)
 
 Use the same build on all four PCs. The host selects **Internet → Create lobby → Invite friends → Copy room code**. Send the code privately. Guests use **Internet → Join a lobby**. Choose distinct roles and press **Ready**. Keep the host connected. Use **LAN** for offline solo or IPv4 play. Online builds require a linked Unity Cloud project with Authentication and Relay.
 

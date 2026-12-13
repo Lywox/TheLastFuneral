@@ -928,11 +928,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: 
+  cloudProjectId: ff144686-e098-4672-8d02-6ed7112d5ee3
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: TheLastFuneral
-  organizationId: 
+  organizationId: 774536f9-c54d-4dfd-0000-1140763af01a
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
