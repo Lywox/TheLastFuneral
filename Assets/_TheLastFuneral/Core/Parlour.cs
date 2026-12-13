@@ -152,8 +152,17 @@ public partial class Funeral
     void InviteSheet(){
         float x=width/2-248;
         Panel(x,193,496,334);
-        Text(x+32,222,371,48,IsServer?"Invite your friends":"Host address",34,Chalk,false,true);
+        Text(x+32,222,371,48,IsServer?"Invite your friends":online?"Room code":"Host address",34,Chalk,false,true);
         if(Bare(x+387,225,87,"Close","close","back"))invite=false;
+        if(online){
+            Text(x+32,278,437,54,"Share privately. Choose Internet, then Join a lobby.\nThe host must stay in the game.",16,Dim);
+            RectFill(x+31,351,434,59,Glass);
+            Text(x+52,351,315,59,room,28,Chalk);
+            if(KeyButton(new Rect(x+31,426,434,56),"Copy room code",true,"accept","copy")){
+                GUIUtility.systemCopyBuffer=room; Say("Room code copied."); invite=false;
+            }
+            return;
+        }
         Text(x+32,278,437,54,"Friends on your local network can enter this address\nin Join a lobby. Everyone needs the same game version.",16,Dim);
         var ips=IsServer?lan.Split(new[]{"   /   "},System.StringSplitOptions.RemoveEmptyEntries):new[]{address};
 #if PARISH_QA
@@ -224,7 +233,7 @@ public partial class Funeral
             if(Ready(mine))Say("Cancel ready to change your coat.");
             else {wardrobe=true;inspect=look;}
         }
-        if(KeyButton(new Rect(a+1057,29,182,46),IsServer?"Invite friends":"Host address",false,"paper","people"))invite=true;
+        if(KeyButton(new Rect(a+1057,29,182,46),IsServer?"Invite friends":online?"Room code":"Host address",false,"paper","people"))invite=true;
         lookAt=-1;
         for(int i=0;i<4;i++){
             float cx=a+640+(i-1.5f)*308;

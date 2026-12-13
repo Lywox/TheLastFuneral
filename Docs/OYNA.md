@@ -1,5 +1,11 @@
 # The Last Funeral · Dörd nəfərlik şirkət
 
+## İnternet otaqları · 0.18.0 (mənbə kodu)
+
+Hamı eyni versiyadan istifadə etsin. Otağı yaradan **Internet → Create lobby → Invite friends → Copy room code** seçir və kodu dostlarına şəxsi mesajla göndərir. Digərləri **Internet → Join a lobby** seçib kodu daxil edir. Hər kəs fərqli rol seçib **Ready** basır. Host çıxanda otaq bağlanır. Tək oynamaq və ya yerli şəbəkədə IP ilə qoşulmaq üçün **LAN** seç.
+
+## Əvvəlki versiya
+
 [Windows üçün 0.17.1](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.17.1-amen) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
 
 ## Şirkəti necə ayaqda saxlamalı

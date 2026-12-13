@@ -57,7 +57,7 @@ public partial class Funeral
     void Go(int index){
         Home();activeMenu=index;
         switch(index){
-            case 0:Connect(true);break;
+            case 0:MenuConnect(true);break;
             case 1:joining=true;address=address=="127.0.0.1"?"":address;break;
             case 2:contacts=true;break;
             case 3:policies=true;break;
@@ -120,17 +120,19 @@ public partial class Funeral
             return;
         }
         if(Event.current.type==EventType.KeyDown && (Event.current.keyCode==KeyCode.Return || Event.current.keyCode==KeyCode.KeypadEnter)){
-            if(joining){Connect(false);Event.current.Use();}
+            if(joining){MenuConnect(false);Event.current.Use();}
             else if(contacts && friendIP.Length>0 && alias.Length>0){AddFriend();Event.current.Use();}
-            else if(!Page){Connect(true);Event.current.Use();}
+            else if(!Page){MenuConnect(true);Event.current.Use();}
         }
         if(Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape){
             Home();NightAudio.Play("back");Event.current.Use();
         }
         nickname=InputLine("Name",nickname,x,259,338,"Your name",14,"quill");
+        if(Bare(x,209,153,internet?"• Internet":"Internet",null,"paper"))internet=true;
+        if(Bare(x+180,209,153,internet?"LAN":"• LAN",null,"paper"))internet=false;
         if(MenuRow(0,x,327,340,"Create lobby","host"))Go(0);
         if(MenuRow(1,x,380,340,"Join a lobby","join"))Go(1);
-        if(MenuRow(2,x,433,340,"Friends","people"))Go(2);
+        if(MenuRow(2,x,433,340,"LAN friends","people"))Go(2);
         if(MenuRow(4,x,486,340,"Field guide","book"))Go(4);
         if(MenuRow(3,x,539,340,"Settings","gear"))Go(3);
         if(noteUntil>Time.time)Text(x,597,484,33,note,15,Red);
@@ -138,7 +140,7 @@ public partial class Funeral
         if(Bare(x+2,650,111,muted?"Unmute":"Sound",muted?"mute":"speaker")){muted=!muted;NightAudio.Mute(muted);}
         if(Bare(x+140,650,89,"Credits",null,"paper"))Go(5);
         if(Bare(x+293,650,75,"Quit",null,"back"))Application.Quit();
-        if(!Page)Type(width-245,653,225,31,"LAN    ·    1–4 players    ·    v"+Application.version,15,Chalk,true);
+        if(!Page)Type(width-245,653,225,31,(internet?"Online":"LAN")+"    ·    1–4 players    ·    v"+Application.version,15,Chalk,true);
         if(guide)GuidePanel();
         if(policies)OptionsPanel();
         if(contacts)FriendBook();
@@ -149,9 +151,10 @@ public partial class Funeral
             if(Bare(a+386,173,84,"Close","close","back")){Home();return;}
             Divider(a+34,238,416,Rule);
             if(joining){
-                Text(a+34,263,422,67,"Ask the host for the address in their Invite panel.\nYou’ll need to be on the same local network.",17,Dim);
-                address=InputLine("Address",address,a+34,362,416,"Host IPv4 address",15,"join");
-                if(KeyButton(new Rect(a+34,437,416,56),"Join lobby",true,"accept"))Connect(false);
+                Text(a+34,263,422,67,internet?"Enter the code from Invite friends.\nUse the same game version as the host.":"Ask the host for the address in their Invite panel.\nYou’ll need to be on the same local network.",17,Dim);
+                if(internet)room=InputLine("Code",room,a+34,362,416,"Room code",12,"join").ToUpperInvariant();
+                else address=InputLine("Address",address,a+34,362,416,"Host IPv4 address",15,"join");
+                if(KeyButton(new Rect(a+34,437,416,56),"Join lobby",true,"accept"))MenuConnect(false);
                 if(noteUntil>Time.time)Text(a+34,507,400,26,note,14,Red);
             }else{
                 Text(a+36,264,427,192,"The Last Funeral     /     Lywox\n\nNew masks and scenery made in Blender.\nScore and sound design use CC0 recordings.\n\nBuilt with Blender and Unity 6.\nUnity multiplayer sample © Unity Technologies",17,Dim);

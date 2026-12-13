@@ -59,15 +59,19 @@ public partial class Funeral : NetworkBehaviour
     void Start() {
         net.OnClientStopped+=Stopped;
         net.OnTransportFailure+=Failed;
+        internet=!string.IsNullOrWhiteSpace(Application.cloudProjectId);
         SetupView();
         BootOptions();
         SmokeStart();
+#if PARISH_QA
+        OnlineProbe();
+#endif
     }
     void Stopped(bool _) { if(!leaving && connecting) Failed(); }
     void Failed() {
         if(leaving)return;
         var reason=net.DisconnectReason;
-        StartCoroutine(Leave(string.IsNullOrEmpty(reason)?"Check the address, game version and LAN.":reason));
+        StartCoroutine(Leave(string.IsNullOrEmpty(reason)?(online?"Connection lost. Check the host and game version.":"Check the address, game version and LAN."):reason));
     }
     public override void OnDestroy() {
         if(net) {net.OnClientStopped-=Stopped; net.OnTransportFailure-=Failed;}
@@ -85,7 +89,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=18; // Match clients to the same scene, timing and cue set.
+        online=false; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -108,6 +112,10 @@ public partial class Funeral : NetworkBehaviour
         if(JobsTrial)port=(ushort)(Array.IndexOf(args,"-heistSolo")>=0?7801:7800);
 #endif
         transport.SetConnectionData(host?"127.0.0.1":address.Trim(),port,host?"0.0.0.0":null);
+        StartCrew(host);
+    }
+    void StartCrew(bool host){
+        net.NetworkConfig.ProtocolVersion=18;
 #if !PARISH_QA
         PlayerPrefs.SetString("RiverhillName",nickname.Trim());
 #endif
@@ -256,7 +264,7 @@ public partial class Funeral : NetworkBehaviour
     }
     void Update() {
         if(leaving) return;
-        if(connecting && !Local && Time.realtimeSinceStartup-connectAt>18) {Failed();return;}
+        if(connecting && !Local && Time.realtimeSinceStartup-connectAt>(online?40:18)) {Failed();return;}
         if(!IsSpawned) { MenuView(); NightAudio.UpdateMix("foyer",foyer.transform.position,S.phase==Shift.Waiting && IsSpawned); return; }
         if(concierge && concierge.activeSelf){concierge.SetActive(false);flame.enabled=false;}
         VoiceTick();ShowCast(S.phase==Shift.Waiting);

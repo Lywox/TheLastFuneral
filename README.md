@@ -1,5 +1,9 @@
 # THE LAST FUNERAL
 
+## Internet rooms · 0.18.0 (source)
+
+Use the same build on all four PCs. The host selects **Internet → Create lobby → Invite friends → Copy room code**. Send the code privately. Guests use **Internet → Join a lobby**. Choose distinct roles and press **Ready**. Keep the host connected. Use **LAN** for offline solo or IPv4 play. Online builds require a linked Unity Cloud project with Authentication and Relay.
+
 *The family wants a quiet service. The deceased has other plans.*
 
 ## Final Prayer · 0.17.1
