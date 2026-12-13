@@ -79,15 +79,22 @@ public static class ParishBuild
     [MenuItem("Funeral/Build Windows")]
     public static void Build() => Run(false);
     public static void Check() => Run(true);
-    static void Run(bool qa) {
+    [MenuItem("Funeral/Build Linux x86_64")]
+    public static void BuildLinux() => Run(false, BuildTarget.StandaloneLinux64);
+    static void Run(bool qa, BuildTarget target=BuildTarget.StandaloneWindows64) {
+        if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
+            throw new Exception($"Install build support for {target} in Unity Hub.");
+        string output=target==BuildTarget.StandaloneLinux64
+            ? "Builds/Linux/TheLastFuneral.x86_64"
+            : "Builds/"+(qa?"QA":"Windows")+"/TheLastFuneral.exe";
         if(!System.IO.File.Exists(ScenePath)) Prepare();
         var scene=EditorSceneManager.OpenScene(ScenePath);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         RuleTest();
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes=new[]{ScenePath}, target=BuildTarget.StandaloneWindows64,
-            locationPathName="Builds/"+(qa?"QA":"Windows")+"/TheLastFuneral.exe",
+            scenes=new[]{ScenePath}, target=target, subtarget=(int)StandaloneBuildSubtarget.Player,
+            locationPathName=output,
             extraScriptingDefines=qa?new[]{"PARISH_QA"}:Array.Empty<string>(),
             options=BuildOptions.CompressWithLz4 });
         Debug.Log($"PARISH BUILD {result.summary.result} {result.summary.totalSize} bytes");
