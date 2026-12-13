@@ -2,11 +2,19 @@
 
 ## İnternet otaqları · [0.19.0 Windows](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.19.0-snare)
 
+[Ubuntu x86-64 üçün 0.19.0](https://github.com/Lywox/TheLastFuneral/releases/download/v0.19.0-snare/TheLastFuneral-Snare-Ubuntu-x86_64.tar.gz) arxivini endir. Faylın olduğu qovluqda terminal açıb bunları yaz.
+
+```bash
+tar -xzf TheLastFuneral-Snare-Ubuntu-x86_64.tar.gz
+cd TheLastFuneral
+./TheLastFuneral.x86_64
+```
+
 Hamı eyni versiyadan istifadə etsin. Otağı yaradan **Internet → Create lobby → Invite friends → Copy room code** seçir və kodu dostlarına şəxsi mesajla göndərir. Digərləri **Internet → Join a lobby** seçib kodu daxil edir. Hər kəs fərqli rol seçib **Ready** basır. Host çıxanda otaq bağlanır. Tək oynamaq və ya yerli şəbəkədə IP ilə qoşulmaq üçün **LAN** seç.
 
 ## Tracker necə tutmalıdır?
 
-Hamı 0.19.0 versiyasını ayrıca qovluğa çıxarıb TheLastFuneral.exe faylını açsın. Əvvəlki versiyalarla eyni otağa girmək olmur.
+Windows-da 0.19.0 arxivini ayrıca qovluğa çıxarıb TheLastFuneral.exe faylını aç. Əvvəlki versiyalarla eyni otağa girmək olmur.
 
 1. Xatirə əşyasını götürəndən sonra birinci mərtəbəyə en. Hər ünvanda bir skelet var.
 2. Otaqların arasındakı keçidə bax. Yaşıl xətt torun açılacağı yeri göstərir. **Q** bas. Qızılı tor açılandan sonra içindən keçə bilərsən. Yerini dəyişmək üçün yaşıl xətt qayıdanda yenə **Q** bas.
