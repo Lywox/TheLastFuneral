@@ -8,8 +8,24 @@ public static class Undertaking
     private static readonly Dictionary<string, Mesh> Models = new();
     private static Material[] finishes;
 
+    public static void Pose(GameObject actor,string action,float time)
+    {
+        if(actor && actor.TryGetComponent<RiverhillRig>(out var rig))rig.Sample(action,time);
+    }
+
+    public static Transform Grip(GameObject actor) =>
+        actor.TryGetComponent<RiverhillRig>(out var rig)?rig.RightHand:actor.transform;
+
+    public static void Reach(GameObject actor,bool right,Vector3 target)
+    {
+        if(actor && actor.TryGetComponent<RiverhillRig>(out var rig))rig.Reach(right,target);
+    }
+
     public static GameObject Make(string key)
     {
+        if(key=="Mourner")key="Guest0";
+        if(key!="Casket" && key!="Plot" && key!="Filled")
+            return RiverhillRig.Create(key);
         if (!Models.TryGetValue(key, out var mesh) || !mesh)
             Models[key] = mesh = Load(key);
 
@@ -53,9 +69,9 @@ public static class Undertaking
         return mesh;
     }
 
-    private static Material[] MakeFinishes(byte[] colors)
+    internal static Material[] MakeFinishes(byte[] colors)
     {
-        var palette = new Texture2D(32, 1, TextureFormat.RGB24, false)
+        var palette = new Texture2D(colors.Length/3, 1, TextureFormat.RGB24, false)
         {
             name = "Midnight procession",
             filterMode = FilterMode.Point,
