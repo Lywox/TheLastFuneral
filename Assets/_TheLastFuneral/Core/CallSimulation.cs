@@ -6,16 +6,18 @@ public partial class Funeral {
         if(dt<.033f)return;
         callSim=Time.time;dt=Mathf.Min(dt,.105f);
         var c=Run;
+        AssignDuty(JobFor(c));
+        TickJoke(ref c,dt);
         c.clock+=dt;c.span+=dt;
         c.hold=Mathf.Max(0,c.hold-dt);c.guard=Mathf.Max(0,c.guard-dt);c.penalty=Mathf.Max(0,c.penalty-dt);
-        if(c.step==Duty.Catch)RestlessClient(ref c,dt);
+        if(c.step==Duty.Play)TickPrayer(ref c,dt);
+        else if(c.step==Duty.Catch)RestlessClient(ref c,dt);
         else if(c.Haul)WheelCot(ref c,dt);
         else if(c.Earthwork)TickShovel(ref c,dt);
         slip.Value=c;
     }
 
     void TickShovel(ref CallSheet c,float dt){
-        EnsurePorter();
         if(c.digger<0)return;
         int seat=c.digger;
         var worker=Seat(seat);
@@ -27,11 +29,11 @@ public partial class Funeral {
             return;
         }
         float previous=c.stroke;
-        c.stroke+=dt/StrokeSeconds;
+        c.stroke+=dt*(c.HasKit(3)?1.32f:1)*(c.incident==5?.78f:1)/StrokeSeconds;
         if(previous<.25f && c.stroke>=.25f)CallCueRpc("dig",seat);
         if(c.stroke<1)return;
         c.stroke=0;
-        c.work++;
+        c.work++;c.shovels++;
         if(c.work<SpadeLoads)return;
 
         bool ready=c.step==Duty.Dig;
@@ -58,7 +60,26 @@ public partial class Funeral {
             float d=Distance(pos,c.patient);
             if(d<dist && Clear(pos,c.patient)){closest=pos;closest.y=0;dist=d;}
         }
-        if(c.hold>0 || c.lure<=0 && dist<2.85f){
+        int nature=c.offer.nature;
+        if(c.offer.contract==0 || c.incident==8)speed*=1.21f;
+        if(c.lure<=0 && c.hold<=0){
+            if(Feign(c))return;
+            if(nature==0 && dist<5.6f)speed*=1.45f;
+            if(nature==3 && dist<9)target=2*origin-closest;
+            if(nature==5)speed*=dist<3?1.4f:.34f;
+            if(nature==6 && dist<5.5f)target=closest;
+            if(nature==7)speed*=.77f;
+            if(nature==9)speed*=1.28f;
+            if(nature is 1 or 6 && c.harried==0 && dist<1.3f && c.guard<=0 && c.span>3){
+                int targetSeat=OwnerOf(3);
+                var worker=Seat(targetSeat);
+                if(worker && Within(worker.transform.position,c.patient,1.32f)){
+                    c.harried=1;c.guard=nature==1?2.41f:1.69f;c.span=0;
+                    CallCueRpc(nature==6?"tumble":"paper",targetSeat);
+                }
+            }
+        }
+        if(c.hold>0 || c.lure<=0 && dist<(nature==0?5.6f:nature is 3 or 6?0:2.85f)){
             // Break away to the far end of the gallery between casts.
             float end=(closest.z>origin.z?-1:1);
             target=origin+new Vector3(Mathf.Sign(origin.x-closest.x)*1.35f,0,end*4.8f)*(c.spill>0?.34f:1);
@@ -76,34 +97,24 @@ public partial class Funeral {
         if(Clear(c.patient,next))c.patient=next;
     }
     void WheelCot(ref CallSheet c,float dt){
-        if(c.mate>=0 && !Seat(c.mate))c.mate=-1;
-        if(!Seat(c.lead)){c.lead=c.mate;c.mate=-1;}
+        if(c.lead>=0 && (!Seat(c.lead) || Role(c.lead)!=Porter))c.lead=-1;
         if(c.lead<0){c.lean=Mathf.Max(0,c.lean-20*dt);return;}
-        var a=Seat(c.lead);var p=a.transform.position;p.y=0;
-        if(Distance(p,c.cot)>4.45f || !Clear(p,c.cot)){
-            c.lead=c.mate;c.mate=-1;return;
-        }
-        if(c.mate>=0 && !Within(Seat(c.mate).transform.position,c.cot,3.47f))c.mate=-1;
+        var p=Seat(c.lead).transform.position;p.y=0;
+        if(Distance(p,c.cot)>4.45f || !Clear(p,c.cot)){c.lead=-1;return;}
         Vector3 dir=p-c.cot;
-        bool pair=c.mate>=0;
-        var aim=p;
-        if(pair){
-            Vector3 b=Seat(c.mate).transform.position;b.y=0;
-            if(Distance(p,b)>4.65f){c.mate=-1;return;}
-            dir=p-b;aim=(p+b)*.5f;
-        }
+        var aim=Vector3.MoveTowards(p,c.cot,1.49f);
         var axis=dir.sqrMagnitude>.08f?dir.normalized:c.axis;
-        if(!pair)aim=Vector3.MoveTowards(p,c.cot,1.49f);
         var old=c.axis;
         c.axis=Vector3.RotateTowards(c.axis,axis,dt*3.9f,0).normalized;
-        var move=Vector3.MoveTowards(c.cot,aim,dt*(pair?7.8f:6.8f));
+        var move=Vector3.MoveTowards(c.cot,aim,dt*6.8f);
         var side=Vector3.Cross(c.axis,Vector3.up)*.38f;
         if(Clear(c.cot,move) && Clear(move,move+side) && Clear(move,move-side))c.cot=move;
         float tilt=Vector3.Angle(old,c.axis)*.24f+(Distance(c.cot,p)>2.1f?dt*28:0);
-        float mass=c.offer.rule==5 || c.offer.rule==1?1.45f:1;
-        if(c.hold<=0)c.lean=Mathf.Clamp(c.lean+tilt*mass*(pair?.45f:Role(c.lead)==2?.63f:1)-dt*(c.kit==0?18:11),0,100);
+        float mass=c.incident==3 || c.offer.contract is 2 or 8 || c.offer.rule==5 || c.offer.rule==1?1.45f:1;
+        if(c.hold<=0)c.lean=Mathf.Clamp(c.lean+tilt*mass*(c.HasKit(1)?.61f:1)*.63f-dt*(c.kit==0?18:11),0,100);
         if(c.lean>=100){
-            c.lead=c.mate=-1;c.lean=25;ErrorFee(ref c,13);
+            CallCueRpc("tumble",c.lead);c.breakdown=2;
+            c.lead=-1;c.lean=25;ErrorFee(ref c,13);
         }
     }
 }

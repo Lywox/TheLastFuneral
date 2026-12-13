@@ -9,8 +9,33 @@ public partial class Funeral {
         if(Mouse.current==null)InputSystem.AddDevice<Mouse>();
         yield return null;yield return Proof("HouseMenu");Connect(true);
         yield return ExpectPact(()=>Local && Slot(Local)==0,"solo connection");
-        yield return new WaitForSeconds(1.2f);yield return Proof("HouseLobby");CheckDrive();Begin();
+        yield return new WaitForSeconds(1.2f);yield return Proof("HouseLobby");CheckDrive();CheckCompany();Begin();
         yield return CallsTest(0,1);
+    }
+    void CheckCompany(){
+        var seen=new System.Collections.Generic.HashSet<int>();
+        for(int n=1;n<=30;n++){
+            var a=Dispatch.Deal(183,n,0,-1,-1,-1);
+            var b=Dispatch.Deal(183,n,1,-1,-1,-1);
+            if(a.contract==b.contract || a.nature==b.nature)throw new Exception("Repeated offer");
+            seen.Add(a.contract);
+        }
+        if(seen.Count!=15)throw new Exception("Incomplete set");
+        var books=new CallSheet{cash=500,standing=0};
+        if(Purchase(ref books,0) || !Purchase(ref books,3) || Purchase(ref books,3) || books.cash!=390)
+            throw new Exception("Upgrade check");
+        for(int k=0;k<15;k++){
+            for(int h=0;h<Dispatch.Homes.Length;h++){
+                var test=new CallSheet{step=Duty.Find,offer=new Dispatch.Offer{home=h,contract=k},yaw=90};
+                test.point=test.Parking;
+                for(;OnCase(test);test.errand++){
+                    var p=CaseStop(test);
+                    if(JobFor(test)<0 || JobFor(test)>3 || !Within(p,p+Vector3.back*.24f,1.7f))
+                        throw new Exception("Inaccessible objective "+k+" house "+h+" step "+test.errand+" "+p);
+                }
+            }
+        }
+        Debug.Log("QA CONTRACT MATRIX PASS 15 x 24 and upgrade checks");
     }
     IEnumerator Proof(string frame){
         if(Application.isBatchMode || Run.serial>1)yield break;
@@ -47,14 +72,14 @@ public partial class Funeral {
             foreach(var leg in new[]{Duty.Out,Duty.Back}){
                 c.step=leg;
                 if(leg==Duty.Back && !HearseDrive.Straighten(ref c))throw new Exception("Turnaround "+h);
-                for(int j=0;j<1050 && (!c.InBay || c.speed>.1f);j++){
+                for(int j=0;j<4300 && (!c.InBay || c.speed>.1f);j++){
                     Pilot(c,out int gas,out int steer,out bool brakeNow);
                     for(int n=0;n<3;n++)HearseDrive.Integrate(ref c,gas,steer,brakeNow,.02f);
                 }
                 if(!c.InBay || c.speed>.1f)throw new Exception($"Route {h} {leg} stalled at {c.Car} yaw {c.yaw}");
             }
         }
-        Debug.Log("QA ALL 32 LEGS PASS");
+        Debug.Log("QA ALL 48 LEGS PASS");
     }
     IEnumerator RoadTrial(int seat,int crew,Duty section){
         yield return ExpectPact(()=>Run.step==section,"boarding "+section,105);
@@ -62,6 +87,7 @@ public partial class Funeral {
         yield return Tap(Key.E,.36f);
         yield return ExpectPact(()=>Run.Riding(seat),"board "+seat);
         yield return ExpectPact(()=>Run.riders==(1<<crew)-1,"all passengers");
+        if(Role(Run.driver)!=1)throw new Exception("Passenger promoted");
         if(seat==0)Debug.Log("QA ALL ABOARD "+Run.riders);
         yield return new WaitForSeconds(.56f);
         if(section==Duty.Back && Run.driver==seat){
@@ -69,7 +95,7 @@ public partial class Funeral {
             Keys(Key.R);yield return ExpectPact(()=>Run.realign!=old,"turn around",5);Keys();
             yield return new WaitForSeconds(.18f);
         }
-        float deadline=Time.time+75,nextInfo=0;
+        float deadline=Time.time+248,nextInfo=0;
         bool shot=false,corner=false;
         while(Run.step==section && Time.time<deadline){
             if(Run.driver==seat){
@@ -83,7 +109,7 @@ public partial class Funeral {
                     nextInfo=Time.time+1;
                 }
             }
-            if(Run.timeLeft>0 && (seat==2 || crew==1))RequestCall(OrderKey.Special);
+            if(Run.timeLeft>0 && Run.driver==seat)RequestCall(OrderKey.Special);
             if(seat==0 && Run.clock>4 && !shot && Run.serial==1){
                 NightShot(section==Duty.Out?"Outbound":"Load");shot=true;
             }
@@ -101,12 +127,7 @@ public partial class Funeral {
     IEnumerator PushTrial(Duty job){
         yield return Visit(Run.cot+Vector3.back*.71f);
         yield return Tap(Key.F,.29f);
-        yield return ExpectPact(()=>Run.lead==0,"take handle "+job);
-        if(job==Duty.Lift && CrewCount()>1){
-            yield return ExpectPact(()=>Run.mate==1,"second grip");
-            yield return ExpectPact(()=>Run.mate<0,"release grip");
-            Debug.Log("QA TWO HANDLES PASS");
-        }
+        yield return ExpectPact(()=>Run.lead==Slot(Local),"take handle "+job);
         var target=DropSpot(Run);
         if(job==Duty.Lift){
             var a=Run.offer;
@@ -121,7 +142,7 @@ public partial class Funeral {
         }else yield return Walk(target,.74f,true);
         // Setting a stretcher down in the loading area is legal. Test delivery with the
         // grip released as well as delivery by a carrier. Never skip the server checks.
-        if(Run.serial==6 && job==Duty.Lift && Run.lead==0)yield return Tap(Key.F,.3f);
+        if(Run.serial==6 && job==Duty.Lift && Run.lead==Slot(Local))yield return Tap(Key.F,.3f);
         if(!Within(Run.cot,target,3.55f) || !Within(Local.transform.position,Run.cot,3.4f))
             throw new Exception($"Failed to haul {job} at {Run.cot} to {target}, lead {Run.lead}");
         if(Run.lead<0)Debug.Log("QA DELIVER FROM REST "+job);
@@ -135,11 +156,66 @@ public partial class Funeral {
         yield return new WaitForSeconds(1.2f);
         for(int call=1;call<=(solo && Array.IndexOf(Environment.GetCommandLineArgs(),"-callsQuick")<0?6:1);call++){
             if(seat==0){
+                if(call==1){
+                    yield return Tap(Key.U,.27f);yield return Proof("Books");
+                    if(!ledger)throw new Exception("Company books");
+                    yield return Tap(Key.U,.23f);
+                    yield return Tap(Key.H,.34f);
+                    if(!touring || DeskOpen)throw new Exception("Office");
+                    yield return Proof("Office");yield return Tap(Key.H,.31f);
+                    if(touring || !DeskOpen)throw new Exception("Leave office");
+                }
                 yield return Proof("Dispatch");
                 yield return Tap(call%2==1?Key.Digit1:Key.Digit2,.33f);
             }
             yield return RoadTrial(seat,crew,Duty.Out);
-            if(seat==0){
+            if(crew==4 && call==1){
+                if(seat==0 || seat==2){
+                    yield return Visit(Run.offer.House+Vector3.back*(seat==0?1.2f:2.2f));
+                    if(seat==0)yield return Tap(Key.C,.42f);
+                    else{
+                        yield return ExpectPact(()=>Act(0)==3,"volunteer",5);
+                        yield return Tap(Key.F,.32f);
+                    }
+                    yield return ExpectPact(()=>Run.friend==1 && Run.hiddenPassenger==0,"carry guest",5);
+                    if(seat==0){
+                        yield return new WaitForSeconds(.67f);
+                        yield return Tap(Key.F,.25f);
+                    }
+                    yield return ExpectPact(()=>Run.friend==0,"release guest",3);
+                    Debug.Log("QA VOLUNTEER PASS seat="+seat);
+                }else if(seat==1){
+                    yield return Visit(Run.Car+Run.Facing*2.35f);
+                    yield return Tap(Key.R,.45f);
+                    if((Run.extra&2)==0)throw new Exception("Driver early service");
+                    Debug.Log("QA BONUS PASS");
+                }else yield return new WaitForSeconds(4.75f);
+            }
+            if(solo && call==1){
+                yield return Visit(Run.Tail);
+                yield return Tap(Key.C,.43f);yield return Tap(Key.F,.42f);
+                if(Run.friend!=seat+1 || Run.hiddenPassenger!=1)throw new Exception("Coffin joke");
+                yield return Proof("CheckIn");
+                yield return Tap(Key.F,.26f);
+                if(Run.friend>0)throw new Exception("Cannot leave joke");
+                Debug.Log("QA EARLY CHECK IN PASS");
+            }
+            if(OnCase(Run) && JobFor(Run)==Role(seat)){
+                int contract=Run.offer.contract;
+                for(int k=0;k<stopsPerCase[contract];k++){
+                    var at=CaseStop(Run);
+                    yield return Visit(at+Vector3.back*.19f);
+                    if(contract==12)yield return Visit(CaseStop(Run)+Vector3.right*(Mathf.PingPong(Run.clock*3.9f,14)<7?1:-1));
+                    if(TimedCase(Run))yield return ExpectPact(()=>Mathf.Abs(Run.Needle-.5f)<.08f,"case centre");
+                    if(k==0)yield return Proof("CaseWork");
+                    if(TimedCase(Run))yield return ExpectPact(()=>Mathf.Abs(Run.Needle-.5f)<.08f,"case ready");
+                    yield return Tap(contract==5?Key.Q:Key.E,.33f);
+                    if(Run.errand!=k+1)throw new Exception("Case step "+contract+" / "+k);
+                }
+                Debug.Log("QA CONTRACT PASS "+cases[contract]);
+            }
+            yield return ExpectPact(()=>!OnCase(Run),"case work",50);
+            if(solo || Role(seat)==3){
                 if(Run.step!=Duty.Find)throw new Exception("No arrival");
                 yield return Visit(Run.offer.House+Vector3.back*2.47f);
                 yield return Proof("Inside");
@@ -175,7 +251,7 @@ public partial class Funeral {
                 yield return Visit(Run.offer.House+Vector3.back*2.44f);
                 yield return Proof("Lure");
                 if(call==1 && !Application.isBatchMode){Keys(Key.Tab);yield return Proof("Ledger");Keys();}
-                if(call==1){
+                if(call==1 && solo){
                     // Cast within arm's reach before offering the lure.
                     var motor=Local.GetComponent<CharacterController>();
                     motor.enabled=false;Local.transform.position=Run.patient+Vector3.up*1.1f;motor.enabled=true;
@@ -185,59 +261,95 @@ public partial class Funeral {
                     if(Run.damage!=damage+6 || Run.work!=0 || Run.guard<=0)throw new Exception("Early cast accepted");
                     Debug.Log("QA EARLY CAST PENALTY PASS");
                 }
+                do{
                 int needed=NetCount(Run);
                 for(int i=0;i<needed && Run.step==Duty.Catch;i++){
-                    yield return ExpectPact(()=>Run.guard<=0 && Run.hold<=0,"recharge");
-                    yield return Visit(Run.offer.House+Vector3.back*.12f);
-                    yield return Tap(Key.Q,.17f);
+                    for(int retry=0;retry<4 && Run.lure<=0;retry++){
+                        yield return ExpectPact(()=>Run.guard<=0 && Run.hold<=0,"recharge");
+                        yield return Visit(Run.offer.nature==7?Run.patient:Run.offer.House+Vector3.back*.12f);
+                        if(Run.guard>0)continue;
+                        yield return Tap(Key.Q,.17f);
+                    }
+                    if(Run.lure<=0)throw new Exception("Lure blocked "+Run.guard+" range "+Distance(Local.transform.position,Run.patient));
                     if(CanCatch(Run))throw new Exception("No windup");
                     yield return ExpectPact(()=>CanCatch(Run),"catch window");
-                    yield return Visit(Run.patient+Vector3.back*.43f);
+                    yield return Visit(Run.patient+Vector3.back*.29f);
                     yield return Tap(Key.E,.25f);
                     if(i+1<needed && (Run.step!=Duty.Catch || Run.work!=i+1 || Run.guard<=0 || CanCatch(Run)))
                         throw new Exception("Cast count or cooldown "+Run.work);
                 }
                 Debug.Log("QA NET PASSES "+needed);
+                }while(Run.step==Duty.Catch && Run.second==1);
                 if(Run.step!=Duty.Lift)throw new Exception("No catch");
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Lift,"tracker finished",95);
+            if(Role(seat)!=Porter){
+                yield return Visit(Run.cot+Vector3.back*.71f);
+                RequestCall(OrderKey.Grip);
+                yield return new WaitForSeconds(.41f);
+                if(Run.Carrying(seat))throw new Exception("Non-porter grip");
+                Debug.Log("QA GRIP DENIED seat="+seat);
+            }else{
+                if(!solo)yield return new WaitForSeconds(1.7f);
                 yield return Visit(Run.cot+Vector3.back*2.94f);
                 yield return Proof("Bed");
                 yield return PushTrial(Duty.Lift);
+            }
+            yield return ExpectPact(()=>Run.step==Duty.Strap,"load",72);
+            if(Role(seat)==1){
+                if(Run.breakdown==1){
+                    yield return Visit(Run.Car+Run.Facing*2.47f);
+                    for(int r=0;r<3;r++)yield return Tap(Key.E,.54f);
+                    if(Run.breakdown!=0)throw new Exception("Engine repair");
+                }
+                yield return Visit(Run.Tail+Vector3.back*.56f);
                 yield return Proof("Strap");
                 while(Run.step==Duty.Strap){
                     yield return ExpectPact(()=>Run.Green && Mathf.Abs(Run.Needle-.5f)<.1f,"needle");
                     yield return Tap(Key.E,.54f);
                 }
             }
-            if(seat==1){
-                yield return ExpectPact(()=>Run.step==Duty.Lift && Run.lead==0,"porter",62);
-                yield return Visit(Run.cot+Vector3.forward*.86f);
-                yield return Tap(Key.F,.62f);yield return Tap(Key.F,.29f);
-                yield return Visit(Run.Car+Vector3.right*2);
-            }
             yield return RoadTrial(seat,crew,Duty.Back);
-            if(seat==0){
-                yield return PushTrial(Duty.Chapel);
-                yield return Visit(stage+Vector3.back*.67f);
-                yield return Proof("Organ");
-                RequestCall((OrderKey)((int)OrderKey.One+(Run.offer.Note(0)+1)%3));
-                yield return new WaitForSeconds(.85f);
-                if(Run.damage<8 || Run.beat!=0)throw new Exception("Missed key did not register");
-                Debug.Log("QA WRONG NOTE PASS");
+            if(Role(seat)==Porter)yield return PushTrial(Duty.Chapel);
+            yield return ExpectPact(()=>Run.step==Duty.Play,"service",55);
+            if(Run.cot!=bier || Distance(bier,serviceDesk)<2.6f)throw new Exception("West bay");
+            yield return Visit(PrayerAt(Run)+Vector3.left*.63f);
+            if(Role(seat)!=0){
+                Keys(Key.E);yield return new WaitForSeconds(.84f);Keys();
+                if(Run.work>0 || Run.beat>0)throw new Exception("Non-priest lit candle");
+                Debug.Log("QA PRAYER DENIED seat="+seat);
+                yield return Visit(stage+Vector3.back*2.4f);
             }else{
-                yield return ExpectPact(()=>Run.step==Duty.Play,"service",50);
-                yield return Visit(stage+Vector3.right*seat*.46f);
+                if(!solo)yield return new WaitForSeconds(1.8f);
+                float start=Time.time;
+                for(int j=0;j<8;j++){
+                    if(Run.beat!=j)throw new Exception("Unexpected verse "+Run.beat);
+                    var place=PrayerAt(Run);
+                    yield return Visit(place+(place==serviceDesk?Vector3.back:Vector3.left)*.95f);
+                    if(j==2){
+                        yield return Proof("Prayer");
+                        int before=Run.damage;
+                        RequestCall((OrderKey)((int)OrderKey.One+(Answer(Run)+1)%3));
+                        yield return new WaitForSeconds(.53f);
+                        if(Run.damage!=before+5 || Run.beat!=j)throw new Exception("Prayer correction");
+                        yield return new WaitForSeconds(1.93f);
+                    }
+                    if(PrayerHold(Run)){
+                        Keys(Key.E);
+                        if(j==3)yield return Proof("Verse");
+                    }else if(j==6)yield return Tap(Key.Q,.22f);
+                    else yield return Tap((Key)((int)Key.Digit1+Answer(Run)),.22f);
+                    yield return ExpectPact(()=>Run.beat!=j || Run.step!=Duty.Play,"prayer "+j,22);Keys();
+                }
+                if(Time.time-start<25)throw new Exception("Prayer too short");
+                Debug.Log("QA VIGIL PASS seconds="+(Time.time-start));
             }
-            float limit=Time.time+25;
-            while(Run.step==Duty.Play && Time.time<limit){
-                if(seat==Run.beat%crew && Run.OnBeat)yield return Tap((Key)((int)Key.Digit1+Run.offer.Note(Run.beat)),.28f);
-                else yield return null;
-            }
-            yield return ExpectPact(()=>Run.step==Duty.Dig,"dig before delivery",55);
+            yield return ExpectPact(()=>Run.step==Duty.Dig,"dig before delivery",100);
             bool porter=Role(seat)==Porter;
             if(solo && !porter)throw new Exception("Solo porter missing");
             if(seat==0){
                 yield return Tap(Key.F,.25f);
-                if(Run.lead>=0 || Run.cot!=stage)throw new Exception("Early coffin pickup");
+                if(Run.lead>=0 || Run.cot!=bier)throw new Exception("Early coffin pickup");
             }
             if(!porter){
                 yield return Visit(WorkSpot(Run));
@@ -250,9 +362,9 @@ public partial class Funeral {
             }else{
                 if(!solo)yield return new WaitForSeconds(2.5f);
                 yield return Visit(WorkSpot(Run));
-                yield return Tap(Key.Digit1,.34f);
-                Keys(Key.E);yield return new WaitForSeconds(1.24f);Keys();
-                if(Run.digger>=0 || Run.work>0 || Gear(seat)==Shovel)throw new Exception("Dug without shovel");
+                GearRpc(0);
+                yield return new WaitForSeconds(.31f);
+                if(Gear(seat)!=Shovel)throw new Exception("Foreign tool");
                 Debug.Log("QA DIG FIRST AND TOOL GATE PASS");
                 yield return Tap(Key.Digit3,.34f);
                 if(Gear(seat)!=Shovel)throw new Exception("Cannot equip shovel");
@@ -268,8 +380,8 @@ public partial class Funeral {
                 NightShot("Digging");
             }
             yield return ExpectPact(()=>Run.step==Duty.Grave,"ready for coffin",30);Keys();
-            if(Run.cot!=stage)throw new Exception("Coffin left chapel");
-            if(seat==0){
+            if(Run.cot!=bier)throw new Exception("Coffin left chapel");
+            if(porter){
                 yield return Proof("EmptyPlot");
                 yield return PushTrial(Duty.Grave);
                 yield return ExpectPact(()=>Run.step==Duty.Lower,"coffin over plot");
@@ -280,9 +392,10 @@ public partial class Funeral {
             if(porter){
                 yield return Visit(WorkSpot(Run));
                 yield return Proof("Lowered");
-                yield return Tap(Key.Digit2,.34f);
-                Keys(Key.E);yield return new WaitForSeconds(1.18f);Keys();
-                if(Run.digger>=0 || Run.work>0)throw new Exception("Filled without shovel");
+                GearRpc(1);
+                yield return new WaitForSeconds(.31f);
+                if(Gear(seat)!=Shovel)throw new Exception("Foreign tool");
+                Debug.Log("QA DIG FIRST AND TOOL GATE PASS");
                 yield return Tap(Key.Digit3,.31f);
                 Keys(Key.E);
                 yield return ExpectPact(()=>Run.work>=3 && Run.stroke>.72f,"fill motion");
@@ -295,7 +408,7 @@ public partial class Funeral {
                 int money=Run.cash;
                 RequestCall(OrderKey.Work);
                 yield return new WaitForSeconds(.87f);
-                if(Run.completed!=call || Run.cash!=money)throw new Exception("Repeat payment");
+                if(Run.shovels!=16 || Run.verses!=8 || Run.casts<2 || Run.odometer<30 || Run.completed!=call || Run.clues!=Mathf.Min(call,8) || Run.cash!=money)throw new Exception("Repeat payment");
                 yield return Tap(Key.E,.42f);
             }
             yield return ExpectPact(()=>Run.step==Duty.Phone && Run.serial==call+1,"next call");

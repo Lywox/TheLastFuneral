@@ -1,7 +1,7 @@
 using UnityEngine;
 public partial class Funeral {
-    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,organ,restless,mirror,uniformCap,showPiece;
-    readonly GameObject[] treasures=new GameObject[8],ties=new GameObject[2],ropes=new GameObject[2],lamps=new GameObject[3];
+    GameObject keepsakeLetter,callRoot,coach,stretcher,pall,restless,mirror,uniformCap,showPiece;
+    readonly GameObject[] treasures=new GameObject[8],ties=new GameObject[2],ropes=new GameObject[2],lamps=new GameObject[2];
     Vector3 ridePos,rideDir=Vector3.right;
     int observedTurn=-1;
     float wheelTravel,steerAngle;
@@ -37,8 +37,7 @@ public partial class Funeral {
     }
     int printedId=-1,shownKind=-1;
     Duty seenStep;
-    float seenAt,lastPipe=-1;
-    int played;
+    float seenAt;
     void BuildProps(){
         callRoot=Group("Riverhill dispatch",null);
         var root=callRoot.transform;
@@ -61,8 +60,7 @@ public partial class Funeral {
         Aura(keepsakeLetter,Jade,2.14f).transform.localPosition=Vector3.up*.39f;
         stretcher=NightModels.Spawn("Gurney",root);
         pall=NightModels.Spawn("Pall",root);
-        organ=NightModels.Spawn("Organ",root);organ.transform.position=serviceDesk;
-        for(int i=0;i<3;i++)lamps[i]=Piece(organ.transform,new Vector3(.62f*(i-1),1.32f,-.5f),new Vector3(.25f,.25f,.085f),JobColour(Jade),PrimitiveType.Sphere);
+        BuildVigil(root);BuildCounty(root);
         for(int i=0;i<2;i++){
             ties[i]=Piece(coach.transform,new Vector3(-1.33f+(i==0?.62f:-.62f),1.45f,0),new Vector3(.1f,.06f,1.24f),JobColour(Brass,true));
             ropes[i]=Piece(root,Vector3.zero,Vector3.one,JobColour(Brass,true));
@@ -120,16 +118,20 @@ public partial class Funeral {
         if(!OnDuty)return;
         var c=Run;float t=Time.time,dt=Time.deltaTime;
         int mine=Slot(Local);
-        if(!paused && !typing && (atDesk!=c.Desk || c.Desk && !Cursor.visible)){
-            picker=0;pointer=false;atDesk=c.Desk;
+        if(c.step!=Duty.Phone){
+            if(touring)SetTour(false);
+            ledger=false;
+        }
+        if(!paused && !typing && (atDesk!=DeskOpen || DeskOpen && !Cursor.visible)){
+            picker=0;pointer=false;atDesk=DeskOpen;
             Cursor.visible=atDesk;Cursor.lockState=atDesk?CursorLockMode.None:CursorLockMode.Locked;
         }
         bool changed=printedId!=c.serial || seenStep!=c.step;
         if(changed){
-            printedId=c.serial;seenStep=c.step;seenAt=t;played=-1;
+            printedId=c.serial;seenStep=c.step;seenAt=t;
             if(c.step==Duty.Phone)NightAudio.Play("bell");
             if(c.step==Duty.Strap || c.step==Duty.Dig || c.step==Duty.Play || c.step==Duty.Chapel){
-                NightAudio.Play(c.step==Duty.Play?"organ":"lock");
+                NightAudio.Play(c.step==Duty.Play?"paper":"lock");
             }
             if(c.step==Duty.Catch && c.spill>0)Say("Loose cargo! Catch them here and reload.");
             if(c.step==Duty.Receipt){
@@ -148,7 +150,7 @@ public partial class Funeral {
         steerAngle=Mathf.Lerp(steerAngle,c.helm,blend);
         ridePos=Vector3.Lerp(ridePos,c.Car,blend);
         rideDir=Vector3.Slerp(rideDir,c.Facing,blend);
-        PutInSeat(c,mine);FencePlot(c,mine);NightAudio.Engine(c.Riding(mine),c.speed);
+        MoveGuest(c,mine);PutInSeat(c,mine);FencePlot(c,mine);NightAudio.Engine(c.Riding(mine),c.speed);
         if(Application.isBatchMode)return;
         if(!callRoot)BuildProps();
         callRoot.SetActive(true);
@@ -161,14 +163,14 @@ public partial class Funeral {
             loadingStart=restless.transform.position;
             loadingPose=restless.transform.rotation;
         }
-        NightModels.Roll(coach,wheelTravel,s==Duty.Lift?2.8f:s==Duty.Strap?Mathf.SmoothStep(2.8f,0,(transfer-.6f)*2.5f):s==Duty.Back?c.noise*.012f:0,steerAngle);
+        NightModels.Roll(coach,wheelTravel,s==Duty.Lift || c.hiddenPassenger==1?2.8f:s==Duty.Strap?Mathf.SmoothStep(2.8f,0,(transfer-.6f)*2.5f):s==Duty.Back?c.noise*.012f:0,steerAngle);
         bayMark.SetActive(c.Trip);bayMark.transform.position=c.Parking;
         for(int j=0;j<2;j++){
             stopLamp[j].SetActive(c.tailLights==1);
             reverseLamp[j].SetActive(c.tailLights==2);
         }
         for(int i=0;i<2;i++)ties[i].SetActive(s==Duty.Back || s==Duty.Strap && c.beat>i);
-        keepsakeLetter.SetActive(CanCollect(c));
+        keepsakeLetter.SetActive(CanCollect(c) && !OnCase(c));
         keepsakeLetter.transform.SetPositionAndRotation(LetterAt(c)+Vector3.up*(1.16f+.056f*Mathf.Sin(t*3)),Quaternion.Euler(-15,150+45*Mathf.Sin(t*1.54f),0));
         if(shownKind!=a.kind){
             if(showPiece)showPiece.SetActive(false);
@@ -183,7 +185,7 @@ public partial class Funeral {
             float u=Mathf.SmoothStep(0,1,transfer*1.12f);
             restless.transform.SetPositionAndRotation(Vector3.Lerp(loadingStart,end,u)+Vector3.up*(Mathf.Sin(u*Mathf.PI)*.51f),Quaternion.Slerp(loadingPose,turn,u));
         }
-        mirror.SetActive(hunt && a.kind==6);
+        mirror.SetActive(hunt && (a.kind==6 || a.nature==8 || c.second==0 && a.contract==3));
         uniformCap.SetActive(a.kind==0);
         if(hunt){
             var target=c.patient;
@@ -192,7 +194,8 @@ public partial class Funeral {
             if(CanCatch(c))rotation=Quaternion.LookRotation(c.axis.sqrMagnitude>.2f?c.axis:Vector3.back);
             restless.transform.position=Vector3.Lerp(restless.transform.position,target,blend);
             restless.transform.rotation=Quaternion.Slerp(restless.transform.rotation,rotation,blend);
-            Undertaking.Pose(restless,CanCatch(c)?(a.kind==2?"wave":"alert"):a.kind==7?"dance":"run",t);
+            if(a.nature==9)restless.transform.position+=Vector3.up*(.22f+.18f*Mathf.Sin(t*2));
+            Undertaking.Pose(restless,Feign(c)?"slip":a.nature==4 && !CanCatch(c)?"dance":CanCatch(c)?(a.kind==2?"wave":"alert"):a.kind==7?"dance":"run",t);
             if(mirror.activeSelf){
                 mirror.transform.position=2*(c.spill>0?c.Car:a.House)-c.patient;
                 Undertaking.Pose(mirror,"dance",t);
@@ -212,15 +215,11 @@ public partial class Funeral {
                 Undertaking.Pose(restless,"idle",t);
             }
         }
-        showPiece.SetActive(s==Duty.Find || hunt || s==Duty.Play || laid);
+        showPiece.SetActive(s==Duty.Find && !OnCase(c) || hunt || laid);
         if(showPiece.activeSelf){
             var tr=showPiece.transform;
             tr.localScale=Vector3.one;tr.rotation=Quaternion.Euler(0,158+Mathf.Sin(t)*33,0);
             if(s==Duty.Find)tr.position=Souvenir(c)+Vector3.up*(1.19f+.08f*Mathf.Sin(t*3));
-            else if(s==Duty.Play){
-                tr.position=serviceDesk+new Vector3(a.Wish==Dispatch.Finale.Pulse?(c.Needle-.5f)*2:0,1.99f,-.62f);
-                if(a.Wish==Dispatch.Finale.Pose)tr.rotation=Quaternion.Euler(0,180,0);
-            }
             else if(a.kind==6){
                 var head=restless.transform.Find("Pelvis/Spine/Head");
                 tr.SetPositionAndRotation(head.TransformPoint(0,.31f,0),head.rotation);tr.localScale=Vector3.one*.79f;
@@ -246,15 +245,6 @@ public partial class Funeral {
             }
         }
         DrawBurialGround(c,changed);
-        int cue=-1;
-        if(s==Duty.Play){
-            int cycle=Mathf.FloorToInt(c.clock/.67f)%(a.Beats+3);
-            if(cycle<a.Beats && c.clock%.67f<.46f)cue=a.Note(cycle);
-            if(a.Wish!=Dispatch.Finale.Pose && cue>=0 && played!=cycle && t-lastPipe>.35f && c.span>1.5f){
-                NightAudio.Pipe(cue);lastPipe=t;
-            }
-            played=cycle;
-        }
-        for(int i=0;i<3;i++)lamps[i].SetActive(i==cue);
+        ShowVigil(c,t);CountyScene(c,t);
     }
 }

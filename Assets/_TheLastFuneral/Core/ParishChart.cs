@@ -87,7 +87,16 @@ sealed class ParishChart {
                     Road(61*s,d*52,97*s,d*52,1.45f);
                 }
             }
-            foreach(var v in Dispatch.Homes)Road(v.x,v.z,v.x,Mathf.Sign(v.z)*(Mathf.Abs(v.z)>40?52:10.5f),.65f);
+            for(int k=0;k<Dispatch.Homes.Length;k++){
+                var v=Dispatch.Homes[k];
+                Road(v.x,v.z,v.x,new Dispatch.Offer{home=k}.Lane,.65f);
+            }
+            for(int side=-1;side<=1;side+=2){
+                Road(145*side,-350,145*side,350);
+                Road(-449,180*side,449,180*side);
+                Road(-449,350*side,449,350*side);
+                Road(97*side,52,227*side,52);Road(97*side,-52,227*side,-52);
+            }
         }
         var olive=Shade(0x89925f);
         var rand=new System.Random(97);
@@ -160,7 +169,7 @@ sealed class ParishChart {
         cemeteryPlot=plot;
         address=a.home;
         centre=county?Vector2.zero:new Vector2(a.House.x,a.House.z)*.5f;
-        scale=county?1.85f:210/(centre.magnitude+7);
+        scale=county?(a.home>=16 && plot<0?.39f:1.85f):210/(centre.magnitude+7);
         if(!county && plot>=0){
             centre=new Vector2(0,40);
             scale=5.65f;

@@ -66,7 +66,7 @@ homes=ast.literal_eval(source.split('plots_county=',1)[1].split('names_county=',
 runtime=(assets.parent/'Core/Dispatch.cs').read_text(encoding='utf8')
 lots=runtime.split('Homes={',1)[1].split('};',1)[0]
 assert homes==[(int(x),int(z)) for x,z in re.findall(r'new\((-?\d+),0,(-?\d+)\)',lots)]
-assert len(homes)==len(set(homes))==16
+assert len(homes)==len(set(homes))==24
 labels=re.findall(r'"(\w+)"',runtime.split('Street={',1)[1].split('};',1)[0])
 assert [name.upper() for name in labels]==source.split('names_county="',1)[1].split('"',1)[0].split()
 for i,(x,z) in enumerate(homes):
@@ -104,8 +104,23 @@ for side in (-1,1):
             assert not obstacles(side*j/4,d*52,1.38)
     for j in range(-42,96):
         assert not obstacles(side*22,j/4,1.12)
+# Check both the active aisle and the parked west bay, including ends of the pall.
+for x,z,r in [(.67,18.57,.37),(1.88,15.41,.27),(1.91,18.12,.27)]:
+    assert not obstacles(x,z,r),("prayer station",x,z)
+for j in range(11):
+    z=15.55+j*.236
+    assert not obstacles(-1.58,z,.51),("bier",z,obstacles(-1.58,z,.51))
 for j in range(68):
     assert not obstacles(0,j/4,.72)
+for sx in (-1,1):
+    for sz in (-1,1):
+        for x in range(92,220):
+            assert not obstacles(sx*x,sz*52,1.51),("highway",sx*x,sz*52)
+        for z in range(52,351):
+            assert not obstacles(sx*145,sz*z,1.51),("trunk road",sx*145,sz*z)
+        for z in (180,350):
+            for x in range(0,438):
+                assert not obstacles(sx*x,sz*z,1.51),("district",sx*x,sz*z)
 for item in [assets,*assets.rglob('*')]:
     if item.suffix!='.meta': assert Path(str(item)+'.meta').exists()
-print("OK:",n//3,"triangles,",len(trunks),"obstacles,",len(lights),"lamps, 9 plots, 9 district stops, 16 house calls, 8 staircases, lane clearances, Unity sidecars")
+print("OK:",n//3,"triangles,",len(trunks),"obstacles,",len(lights),"lamps, 9 plots, 9 district stops, 24 house calls, 12 staircases, lane clearances, Unity sidecars")

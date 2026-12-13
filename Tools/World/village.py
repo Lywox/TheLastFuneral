@@ -463,7 +463,7 @@ for side in (-1,1):
     for x in (-1,1):
         for i in range(68):
             dx,dz=(u(108.9,125),u(0,84)) if i%2 else (u(1,108),u(76.5,93))
-            pine(x*dx,side*dz,u(6.52,16.4))
+            pine(x*dx,side*(62 if dx>103 and abs(dz-52)<7 else dz),u(6.52,16.4))
         for _ in range(27):
             a,b=pick([(u(9,17),u(28,35)),(u(38,55),u(33,46)),(u(67,101),u(40,46)),(u(8,25),u(59,74))])
             if side<0 and 32<b<46 and a<50 or abs(a-12)<2 or abs(a-22)<2.5 or abs(a-61)<3:continue
@@ -471,13 +471,13 @@ for side in (-1,1):
         finish("Woods "+str(x)+" "+str(side))
     for k in range(2):
         for j in range(38):
-            a=-130+j*7
-            x,z=(a,side*u(89,96)) if not k else (side*u(124,129),a)
+            a=-518+j*28
+            x,z=(a,side*u(511,527)) if not k else (side*u(512,530),a)
             cone(pick(["575c6d","586576","485664"]),x,-1,z,9.8,u(5.8,16),2.2,7)
             h=u(23.73,54)
             cone("495875",x*1.22,-2,z*1.22,u(13,29),h,.65,6)
             cone("a9bbc8",x*1.22,h*.79-2,z*1.22,3.92,h*.21,.69,6)
-        blockers.append((0 if not k else 115*side,4.4,83*side if not k else 0,234 if not k else 2,11,2 if not k else 168))
+        blockers.append((0 if not k else 501*side,4.4,501*side if not k else 0,1004 if not k else 2,11,2 if not k else 1004))
     finish("Highlands "+str(side))
 for j in range(6):
     for _ in range(2150):
@@ -532,3 +532,73 @@ for x,z in [(-14,61),(-7,61),(0,61),(7,61),(14,61),(-10.5,69),(-3.5,69),(3.5,69)
         cone(glow,x+k*.61,.56,z+1.64,.068,.16,.013)
     lantern(x+1.24,z+1.95)
 finish("North Rest burial ground")
+
+
+# The long parish roads. Keep a wide verge for a stalled hearse.
+def highway(x,z,w,d):
+    block("79716a",(x,.009,z),(w,.031,d))
+    for side in (-1,1):
+        if w>d:block("999080",(x,.031,z+side*(d/2-.14)),(w,.012,.115))
+        else:block("999080",(x+side*(w/2-.14),.03,z),(.115,.012,d))
+    for j in range(int(max(w,d)/8)):
+        a=(j+.5)*8-max(w,d)/2
+        block("c0b291",(x+(a if w>d else 0),.032,z+(a if d>w else 0)),(2 if w>d else .125,.025,.125 if w>d else 2))
+for s in (-1,1):
+    block("46604b",(s*310,-.22,0),(380,.43,1000))
+    block("46604b",(0,-.22,s*(296 if s>0 else 295)),(240,.43,408 if s>0 else 410))
+    highway(s*145,0,7.8,708)
+    for z in (-350,-180,180,350):
+        highway(s*295,z,308,7.25)
+    for z in (-52,52):
+        highway(s*162,z,130,7.25)
+    highway(0,s*350,284,7.19)
+    highway(0,s*180,284,7.19)
+    finish("District roads "+str(s))
+for i,(x,z) in enumerate(plots_county[16:]):
+    side=1 if z>0 else -1
+    paving(x,z-side*9.34,3.75,6.32)
+    for dx in [-9,9]:lantern(x+dx,z-side*7.6)
+    for j in (-1,1):
+        cx=x+24*j
+        if i==0:
+            solid("d7ddd3",(cx,5.5,z),(20,11,12))
+            for level in range(3):
+                for k in range(7):painted_window(cx+2.6*(k-3),1.8+3.3*level,z-6.12,-1)
+            block("943734",(cx,12.7,z),(1,4,.6));block("943734",(cx,12.7,z),(4,1,.6))
+        elif i==1:
+            cone("b9a28b",cx,0,z,4.8,12,4.8,12)
+            cone("483247",cx,12,z,5.2,9,.1,12)
+            blockers.append((cx,6,z,8.9,12,8.9))
+        elif i==2:
+            block("416579",(cx,.05,z+12),(27,.16,31))
+            for k in (-1,1):
+                block("73412f",(cx+k*6,.43,z+10),(2,.64,6))
+                pole(wood,(cx+k*6,.64,z+10),(cx+k*6,6,z+10),.09,.08,8)
+                block("e2d1a1",(cx+k*6+1.24,4,z+10),(2.42,3,.14))
+        elif i==3:
+            for k in range(30):pine(cx+u(-12,12),z-u(-5,25),u(8,23))
+        elif i in (4,5):
+            for k in range(3):
+                h=u(15,42)
+                solid("62545a" if i==5 else "78767b",(cx+j*14*k,h/2,z),(12,h,11))
+                if i==5:cone("9a5746",cx+j*14*k,h,z,2.1,15,1.4)
+                else:
+                    for m in range(1,int(h/3.1)):block("d1ac76!",(cx+j*14*k,m*3.1,z-5.55),(9,.9,.14))
+        elif i==6:
+            for k in range(12):
+                q=cx+(k%4)*2.25
+                solid("85827f",(q,.65,z-(k//4)*4),(.86,1.3,.45))
+                cross(q,1.26,z-(k//4)*4,.71,wood)
+        else:
+            workplace(cx,z,"INN","ba8a65",russet,False)
+            cone("59667a",cx,-2,z+58,42,79,3,7)
+            cone("d6dcdf",cx,62,z+58,10,16,2,7)
+    finish("Outpost "+str(i))
+for s in (-1,1):
+    for d in (-1,1):
+        for k in range(440):
+            x,z=u(10,496),u(8,495)
+            if x<128 and z<100 or abs(x-145)<8 or min(abs(z-a) for a in (52,180,350))<9:continue
+            if any(abs(x*s-a)<49 and abs(z*d-b)<24 for a,b in plots_county):continue
+            pine(s*x,d*z,u(6,19))
+        finish("Backcountry "+str(s)+" "+str(d))

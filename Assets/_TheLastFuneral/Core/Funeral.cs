@@ -34,7 +34,7 @@ public partial class Funeral : NetworkBehaviour
     bool connecting,leaving,paused,muted;
     string address="127.0.0.1", note="";
     float noteUntil,connectAt;
-    public static bool BlockInput => Instance && (Instance.InCoach || Instance.DeskOpen || Instance.pointer || Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
+    public static bool BlockInput => Instance && (Instance.InCoach || Instance.CarriedGuest || Instance.DeskOpen || Instance.pointer || Instance.paused || Instance.mapOpen || Instance.typing || Instance.Intro || Instance.S.phase!=Shift.Active);
     public float SpeedFactor {
         get {
             if(!Local) return .52f;
@@ -84,7 +84,7 @@ public partial class Funeral : NetworkBehaviour
         if(!host && (!System.Net.IPAddress.TryParse(address.Trim(),out var ip) || ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)) {
             Say("Enter an IPv4 address."); return;
         }
-        net.NetworkConfig.ProtocolVersion=15; // Match clients to the same scene, timing and cue set.
+        net.NetworkConfig.ProtocolVersion=16; // Match clients to the same scene, timing and cue set.
         var transport=net.GetComponent<UnityTransport>();
         ushort port=7777;
 #if PARISH_QA
@@ -140,12 +140,12 @@ public partial class Funeral : NetworkBehaviour
         paused=typing=mapOpen=policies=confirmLeave=wardrobe=invite=false;
         ClearActs();ResetRelay();
         if(now.phase==Shift.Active){
-            ClearMotion();ClearJobs();endCamera=false;
+            ClearMotion();ClearJobs();endCamera=touring=ledger=false;
         }
         Cursor.visible=now.phase!=Shift.Active;
         Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
         if(now.phase==Shift.Active) noteUntil=0;
-        if(now.phase==Shift.Waiting){CloseExcavation();NightAudio.Engine(false,0);if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
+        if(now.phase==Shift.Waiting){ResetLight();CloseExcavation();NightAudio.Engine(false,0);if(graveEdge)graveEdge.enabled=false;if(callRoot)callRoot.SetActive(false);wasRiding=atDesk=false;registered=false; if(dolly)dolly.enabled=false; RenderSettings.fogDensity=originalFog;fogTarget=0;Shader.SetGlobalFloat("_ParishMist",0);}
     }
     void Begin() {
         if(!IsServer || S.phase==Shift.Active) return;
@@ -160,7 +160,6 @@ public partial class Funeral : NetworkBehaviour
         state.Value=new Shift{phase=Shift.Active,round=S.round+1,level=Shift.YardMode};
         if(GameManager.Instance.CurrentState.Value==GameState.Lobby) GameManager.Instance.StartGameRpc();
         else ResetCrewRpc();
-        EnsurePorter();
     }
     [Rpc(SendTo.Everyone,InvokePermission=RpcInvokePermission.Server)]
     void ResetCrewRpc() {
@@ -266,7 +265,7 @@ public partial class Funeral : NetworkBehaviour
         if(Intro)return;
         if(S.phase==Shift.Active){
             var p=Local.transform.position;
-            if(p.y< -7 || Mathf.Abs(p.x)>115 || Mathf.Abs(p.z)>83){
+            if(p.y< -7 || Mathf.Abs(p.x)>502 || Mathf.Abs(p.z)>502){
                 var motor=Local.GetComponent<CharacterController>();
                 motor.enabled=false; Local.transform.position=Spawn(Slot(Local)); motor.enabled=true;
                 Say("Back at the loading bay.");

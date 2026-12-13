@@ -9,7 +9,7 @@ public sealed class Churchyard : MonoBehaviour
     Texture2D pools;
     Material masonry, twilight;
     const int HeroLamps = 22;
-    const int PoolWidth = 512;
+    const int PoolWidth = 2048;
     // Signed elevation of the walkable surface, in world metres.
     public static float FloorHeight(Vector3 point) {
         if(Mathf.Abs(point.x)>35){
@@ -100,6 +100,10 @@ public sealed class Churchyard : MonoBehaviour
         masonry.SetFloat("_LampCount",Mathf.Min(count,HeroLamps));
         masonry.SetVectorArray("_Lamps",lights);
 
+        foreach(int sign in new[]{-1,1}){
+            Solid("Outer pasture",new Vector3(307*sign,-.5f,0),new Vector3(386,1,1000));
+            Solid("Outer bank",new Vector3(0,-.5f,291*sign),new Vector3(228,1,418));
+        }
         Solid("Parish ground",new Vector3(0,-.5f,-5.25f),new Vector3(228,1,64.5f));
         Solid("South bank",new Vector3(0,-.5f,-62.25f),new Vector3(228,1,39.5f));
         foreach(int x in new[]{-30,0,30})

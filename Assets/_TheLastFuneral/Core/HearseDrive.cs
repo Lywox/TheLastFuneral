@@ -29,7 +29,7 @@ public static class HearseDrive {
     }
     public static bool Open(Vector3 point,float yaw){
         // Do not take the hearse over the footbridges or into the crypt.
-        if(Mathf.Abs(point.x)>111 || Mathf.Abs(point.z)>79 || (Mathf.Abs(point.x)<52.8f && Mathf.Abs(point.z+40)<5.5f) || (Mathf.Abs(point.x)<6.75f && point.z>24.2f && point.z<49.9f))return false;
+        if(Mathf.Abs(point.x)>497 || Mathf.Abs(point.z)>497 || (Mathf.Abs(point.x)<52.8f && Mathf.Abs(point.z+40)<5.5f) || (Mathf.Abs(point.x)<6.75f && point.z>24.2f && point.z<49.9f))return false;
         int n=Physics.OverlapBoxNonAlloc(point+Vector3.up*1.19f,new Vector3(.993f,.92f,2.51f),
             nearby,Quaternion.Euler(0,yaw,0),~0,QueryTriggerInteraction.Ignore);
         for(int i=0;i<n;i++)if(nearby[i].GetComponentInParent<Churchyard>())return false;
@@ -58,7 +58,7 @@ public static class HearseDrive {
         float abs=Mathf.Abs(c.speed);
         bool opposing=pedal*c.speed<0;
         float rate=brake?13.5f:opposing?9.4f:pedal==0?2.55f:pedal<0?3.3f:loaded?3.85f:4.5f;
-        float goal=brake || opposing?0:pedal<0?-3.65f:pedal>0?(loaded?8.3f:9.15f):0;
+        float goal=brake || opposing?0:pedal<0?-3.65f:pedal>0?(loaded?8.3f:9.15f)*(c.offer.home>=16?1.62f:1)*(c.HasKit(0)?1.16f:1):0;
         float v=Mathf.MoveTowards(c.speed,goal,rate*dt);
         c.tailLights=brake || opposing?1:v<-.02f?2:0;
         float limit=Mathf.Lerp(47f,24f,Mathf.InverseLerp(4.6f,9.2f,abs));
@@ -73,7 +73,7 @@ public static class HearseDrive {
             c.speed=0;c.tailLights=1;
             return Mathf.Max(abs,Mathf.Abs(v));
         }
-        c.yaw=next;c.point=p;c.speed=v;c.travel+=advance;c.runDistance+=Mathf.Abs(advance);
+        c.yaw=next;c.point=p;c.speed=v;c.travel+=advance;c.odometer+=Mathf.Abs(advance);c.runDistance+=Mathf.Abs(advance);
         return 0;
     }
 }
@@ -85,12 +85,13 @@ public partial class Funeral {
     void FixedUpdate(){
         if(!IsSpawned || !IsServer || !OnDuty || !Run.Trip)return;
         var c=Run;
+        AssignDuty(JobFor(c));
         float dt=Time.fixedDeltaTime;
         c.clock+=dt;c.span+=dt;c.impact=Mathf.Max(0,c.impact-dt);
         for(int i=0;i<4;i++)if(c.Riding(i) && !Seat(i))c.riders&=~(1<<i);
-        if(!c.Riding(c.driver)){
+        if(!c.Riding(c.driver) || Role(c.driver)!=1){
             c.driver=-1;gasUntil=0;
-            for(int i=0;i<4;i++)if(c.Riding(i)){c.driver=i;break;}
+            for(int i=0;i<4;i++)if(c.Riding(i) && Role(i)==1){c.driver=i;break;}
         }
         if(c.driver>=0 || c.speed!=0)RideToClient(ref c,dt);
         slip.Value=c;
@@ -122,10 +123,10 @@ public partial class Funeral {
                 if(live && brake && speed<2.3f){
                     c.roadHits++;c.timeLeft=0;CallCueRpc("lock",c.driver);
                 }else if(c.timeLeft<=0){
-                    c.roadHits++;c.noise+=c.offer.rule==2?52:42;ErrorFee(ref c,11);
+                    c.roadHits++;c.noise+=(c.BadLatch?52:42)*(c.HasKit(2)?.5f:1);ErrorFee(ref c,11);
                 }
-            }else if(c.roadHits<1+c.offer.risk+(c.offer.rule==2?1:0) &&
-                c.runDistance>=(c.roadHits+1)*c.offer.Miles/(2+c.offer.risk+(c.offer.rule==2?1:0)) && speed>1){
+            }else if(c.roadHits<1+c.offer.risk+(c.BadLatch?1:0) &&
+                c.runDistance>=(c.roadHits+1)*c.offer.Miles/(2+c.offer.risk+(c.BadLatch?1:0)) && speed>1){
                 c.timeLeft=1.64f+(c.kit==1?.46f:0);CallCueRpc("rattle",c.driver);
             }
             if(c.HardTurn)c.noise+=dt*(skilled?12:21)*(c.kit==0?.68f:1);

@@ -128,12 +128,12 @@ public partial class Funeral
         Panel(x,42,470,636);
         Text(x+23,60,350,44,"Company guide",30,Chalk,false,true);
         if(Button(x+353,61,95,"Close")){guide=false;if(paused)Pause(false);}
-        string[] headings={"Your company","The hearse","House call","Carry together","Church and grave","Nearby voice"};
+        string[] headings={"Your company","The hearse","House call","Porter and Driver","Church and grave","Nearby voice"};
         string[] hints={"Everyone readies up. The host packs with Q and chooses a call with 1 or 2.",
-            "E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
-            "E takes the keepsake. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
-            "F takes or drops a handle. Q steadies it. E delivers. Time both straps on green.",
-            "Porter digs with 3 and E. Bring the coffin, alternate Q and E. Porter holds E to cover it.",
+            "Only the Driver drives. E boards. W / S drive and reverse. A / D steer. Space brakes. Stop in the ring. Hold R at rest to turn.",
+            "Tracker takes the keepsake with E. Q lures. Aim and click at the pause. Repeat for 2–4 casts.",
+            "Porter uses F to carry, Q to steady and E to deliver. Driver fastens both straps on green.",
+            "Priest lights candles and reads. Porter holds E to dig, delivers, alternates Q/E and holds E to fill.",
             "Enable voice in the lobby. Hold P to speak. Trusted LAN only."};
         for(int j=0;j<6;j++){
             Text(x+23,118+j*82,426,30,(j+1)+"   "+headings[j],18,Brass);

@@ -12,7 +12,7 @@ public partial class Funeral {
         bool backwards=Vector3.Dot(c.Facing,(lead-c.Car).normalized)<-.46f;
         string name=c.step==Duty.Out?a.Address:"Chapel square";
         action=pilot?"W   Drive      S   Reverse      A / D   Steer      Space   Brake":"Riding with "+(c.driver>=0?Worker(c.driver):"the crew");
-        help=pilot?"C   Rear view     •     Stop in the gold ring":c.step==Duty.Back?"Q   Guard the lid when it rattles":"Wait for the driver to park";
+        help=pilot?"C   Rear view     •     Stop in the gold ring":c.step==Duty.Back?"Driver guards the lid":"Wait for the driver to park";
         if(pilot && speed<.25f)help="Hold R   Align to road      •      E   Get out";
         if(pilot && backwards && !c.InBay)action=speed<.25f?"Hold R to turn around, or reverse with S":"Turn back towards "+name;
         if(pilot && c.impact>0){action="Road blocked     •     Reverse clear";tint=Poppy;}
@@ -22,8 +22,8 @@ public partial class Funeral {
             gauge="LID";ratio=c.noise*.01f;
             if(pilot && c.HardTurn)action="Space    Ease off through the turn";
             if(c.timeLeft>0){
-                action=Dispatch.Trouble[a.kind]+"!     Q   Secure the lid";
-                help=pilot?"Or hold Space to brake":"Catch it before it opens";tint=Poppy;
+                action=Dispatch.Trouble[a.kind]+(pilot?"!     Q   Secure the lid":"!     Warn the driver");
+                help=pilot?"Or hold Space to brake":"Driver only";tint=Poppy;
             }
         }
         if(pilot && remaining<7 && c.timeLeft<=0){
@@ -68,6 +68,7 @@ public partial class Funeral {
             Type(x-260,680,520,24,"Release M to return",15,Brass,true);
             // Offset labels on the outer pairs of houses, leaving the river clear.
             for(int id=0;id<Dispatch.Homes.Length;id++){
+                if((a.home>=16 && burialPlot<0)!=(id>=16))continue;
                 var h=Dispatch.Homes[id];
                 var pos=Pin(h);
                 float nudge=Mathf.Abs(h.x)==99?Mathf.Sign(h.x)*9:Mathf.Abs(h.x)==77?-Mathf.Sign(h.x)*4:0;
@@ -77,7 +78,7 @@ public partial class Funeral {
             Type(x-274,y-14,30,28,"W",16,Brass,true);
             Type(x+244,y-14,30,28,"E",16,Brass,true);
             var cemetery=Pin(new Vector3(0,0,84));
-            Type(cemetery.x-53,cemetery.y-12,106,22,"North Rest",15,Sepia,true);
+            if(a.home<16 || burialPlot>=0)Type(cemetery.x-53,cemetery.y-12,106,22,"North Rest",15,Sepia,true);
             var chapel=Pin(new Vector3(0,0,18));
             Type(chapel.x-41,chapel.y-31,82,20,"Chapel",14,Soot,true);
         }
@@ -113,7 +114,7 @@ public partial class Funeral {
         if(riding){
             Cut(x-108,below-7,216,56,Ink,false);
             Type(x-108,below-5,216,27,dest+"   ·   "+Mathf.CeilToInt(Distance(p,goal))+" m",16,Pulp,true);
-        }else if(CanCollect(c))Type(x-113,below,226,26,"R    Family letter   +$30",15,Pulp,true);
+        }else if(Role(mine)==3 && CanCollect(c))Type(x-113,below,226,26,"R    Family letter   +$30",15,Pulp,true);
     }
     static readonly Color redPin=new(.58f,.13f,.05f);
 }

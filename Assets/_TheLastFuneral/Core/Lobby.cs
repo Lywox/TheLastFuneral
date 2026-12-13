@@ -33,16 +33,22 @@ public partial class Funeral
         roles.Value=(roles.Value & ~((3<<a)|(3<<b))) | (Role(second)<<a) | (Role(first)<<b);
     }
 
-    // Seats form a permutation. When the Porter seat is empty, the host covers it.
-    void EnsurePorter(){
-        int owner=OwnerOf(Porter);
+    static int DutyOwner(Duty step)=>step switch{
+        Duty.Find or Duty.Catch=>3,
+        Duty.Play=>0,
+        Duty.Out or Duty.Back or Duty.Strap=>1,
+        _=>Porter
+    };
+    // Unoccupied posts rotate through the host. Never swap two present workers.
+    void AssignDuty(int job){
+        int owner=OwnerOf(job);
         if(owner<0 || Seat(owner) || !Seat(0))return;
         SwapRoles(0,owner);
         borrowed.Value &= ~(7 | (7<<(owner*3)));
-        Say("You are the Porter. Press 3 for the shovel.");
+        Say("Vacant post   /   You are now the "+jobs[job]);
     }
 
-    bool MayEquip(int seat,int gear)=>!S.Yard || gear!=Shovel || Role(seat)==Porter;
+    bool MayEquip(int seat,int gear)=>!S.Yard || gear==Role(seat);
 
     int LobbySeat(RpcParams rpc){
         if(S.phase!=Shift.Waiting || !net.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId,out var client))return -1;

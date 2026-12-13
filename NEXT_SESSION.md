@@ -1,3 +1,7 @@
+## Company · 0.16.0
+
+Use `codex/house-calls`, protocol 16, `-companyBuild`, `ParishBuild.Check` and `ParishBuild.Build`. CompanyQA is the QA player. Start with Docs/COMPANY_PROMPT.md, Docs/OYNA.md and Docs/TEST_RESULTS.md. JobFor selects the current role on the server. Vigil.cs owns the eight stages. The central handoff and the parked bier use separate coordinates. Tools/World/estates.py and Dispatch.cs share 24 addresses. Verify any Blender regeneration with Tools/World/verify.py.
+
 ## North Rest · 0.15.0
 
 Use `codex/house-calls`, protocol 15 and `-burialBuild` for ParishBuild.Check or ParishBuild.Build. The chapel service leads to Dig, Grave, Lower and Fill in that order. The host verifies the unique Porter, equipped shovel and work position on each load. The chart and carrying trial use Routes.CemeteryWalk. Keep the plot positions in sync with Tools/World/village.py and verify.py. [Controls](Docs/OYNA.md) · [Tests](Docs/TEST_RESULTS.md)

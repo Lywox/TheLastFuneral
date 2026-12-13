@@ -14,7 +14,7 @@ public partial class Funeral
     int lookAt=-1,inspect=-1,oldReady=-1;
     float enterAt;
     bool starting;
-    static readonly string[] duties={"Pumps the bellows longer","Protects cargo on turns","Shovel & stretcher duty","Reaches further with the net"};
+    static readonly string[] duties={"Leads the prayers and vigil","Drives, repairs and straps in","Shovel & stretcher duty","Finds and catches the client"};
     static readonly string[] badge={"book","candle","spade","net"};
     Light PortraitLamp(Transform root,Vector3 pos,Color shade,float power,float radius){
         var lamp=new GameObject("House light").AddComponent<Light>();

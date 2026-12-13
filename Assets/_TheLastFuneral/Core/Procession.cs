@@ -120,7 +120,7 @@ public partial class Funeral
         bool lost=S.phase==Shift.Exposed || S.phase==Shift.Expired;
         for(int j=0;j<2;j++) if(candleLight[j])
             candleLight[j].intensity=(S.platform>0 && (S.lit&(1<<j))!=0?6:.55f)+.15f*Mathf.Sin(9*t+j);
-        float weather=S.eventKind==13 && S.storm>1?1:0;
+        float weather=OnDuty?Mist(Run):S.eventKind==13 && S.storm>1?1:0;
         if(weather!=fogTarget){
             fogTarget=weather;
             RenderSettings.fogDensity=Mathf.Lerp(originalFog,.065f,weather);
@@ -156,11 +156,12 @@ public partial class Funeral
             bool cast=Time.time<swingUntil;
             string action=digging?"dig":cast?"net":occupied?"carry":Time.time<gestureEnd[mineSlot]?gesture[mineSlot]:
                 Local.GetComponent<CharacterController>().velocity.sqrMagnitude>.5f?"walk":"idle";
-            Undertaking.Pose(arms,action,t);
+            bool reading=OnDuty && Run.step==Duty.Play && roleKey==0 && Run.work>0;
+            Undertaking.Pose(arms,reading?"book":action,t);
             for(int j=0;j<4;j++)handTools[j].SetActive((!occupied || stroke || cast) && j==localRole);
             handTools[2].transform.localScale=Vector3.one*.38f;
             handTools[2].transform.localPosition=new Vector3(.033f,-.026f,0);
-            float swing=cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
+            float swing=reading?-13+4*Mathf.Sin(t*2):cast?48*Mathf.Sin((swingUntil-Time.time)*6.54f):digging?Mathf.Sin(t*10)*24:Mathf.Sin(t*3)*2;
             handTools[localRole].transform.localRotation=Quaternion.Euler((localRole==0?-54:12)+swing,-12,-18);
             if(stroke)WorkStroke(arms,handTools[2],mineSlot,true);
             else if(S.Carry(mineSlot)>=0 && !cast){
@@ -282,7 +283,7 @@ public partial class Funeral
             var tr=actor.transform;
             int held=Held(obj.OwnerClientId);
             bool seated=Run.Riding(seat);
-            bool carrying=seated || Run.Carrying(seat) || held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
+            bool carrying=seated || Run.friend>0 && Run.hiddenPassenger==0 && role==Porter || Run.Carrying(seat) || held>=0 || S.Carry(seat)>=0 || S.Heist && S.Flame(seat)>=0;
             float step=Distance(obj.transform.position,lastPosition[seat]);
             if(step>.003f){
                 walkingUntil[seat]=Time.time+.11f;
@@ -293,6 +294,7 @@ public partial class Funeral
             int act=Act(seat);
             string action=seated?"sit":S.phase==Shift.Won?"victory":lost?"panic":act!=0?stageActs[act]:Time.time<gestureEnd[seat]?gesture[seat]:
                 carrying?"carry":airborne?"jump":moving?(stepSpeed[seat]>5f?"run":"walk"):"idle";
+            if(OnDuty && Run.step==Duty.Play && role==0 && Run.work>0 && !moving)action=Run.beat<2?"wave":"book";
             Undertaking.Pose(actor,action,act==0?t+seat*.16f:Mathf.Max(0,(float)(net.ServerTime.Time-beat[seat])));
             LooseLimbs(seat,tr,obj.transform,airborne,moving,t+seat*.16f,act,carrying);
             bool shovelling=OnDuty && Run.Earthwork && Run.digger==seat;
@@ -331,6 +333,16 @@ public partial class Funeral
                 tr.rotation=Quaternion.LookRotation(Run.lead==seat?-rack.forward:rack.forward);
                 Undertaking.Reach(actor,true,handle+tr.right*.366f);
                 Undertaking.Reach(actor,false,handle-tr.right*.366f);
+            }
+            if(OnDuty && Run.friend==seat+1){
+                staffTools[seat].SetActive(false);
+                var carrier=Seat(OwnerOf(Porter));
+                if(Run.hiddenPassenger==1){
+                    tr.SetPositionAndRotation(Run.Car-Run.Facing*2.13f+Vector3.up*1.21f,Quaternion.LookRotation(Run.Facing)*Quaternion.Euler(90,0,0));
+                }else if(carrier){
+                    var mount=carrier.transform;
+                    tr.SetPositionAndRotation(mount.TransformPoint(-.79f,.25f,.47f),mount.rotation*Quaternion.Euler(0,90,0)*Quaternion.Euler(90,0,0));
+                }
             }
             lastPosition[seat]=obj.transform.position;
         }

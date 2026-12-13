@@ -1,40 +1,35 @@
-# The Last Funeral · Ev sifarişləri
+# The Last Funeral · Dörd nəfərlik şirkət
 
-[Windows paketini aç](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.15.0-burial), ZIP arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını işə sal. **Create lobby → Start solo** tək oyun üçündür. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur, rolunu seçir və hamı **Ready** basır. Hamıda eyni 0.15.0 versiyası olmalıdır. Oyun interfeysi ingiliscədir.
+[Windows üçün 0.16.0](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.16.0-company) arxivini ayrıca qovluğa çıxart və TheLastFuneral.exe faylını aç. Tək oyun üçün **Create lobby → Start solo** seç. Eyni yerli şəbəkədə dostlar hostun IPv4 ünvanına qoşulur. Hər kəs rol seçib **Ready** basır. Hamıda eyni versiya olmalıdır. Oyun menyusu ingiliscədir.
 
-## Xəritə və evlər
+## Şirkəti necə ayaqda saxlamalı
 
-**M** düyməsini basılı saxla. Şimal yuxarıdadır. Qırmızı xətt marşrutu, qızılı nişan hədəfi, firuzəyi ox isə baxış istiqamətini göstərir. Xəritədə yaşıl damlı evlər birmərtəbəli, qırmızı damlılar ikimərtəbəlidir. 16 evdən 8-də əşyanı tapmaq üçün yuxarı qalxmalısan. Pilləkən evin şərq tərəfindədir. Yuxarıda dəhlizdən keçib qərb tərəfdəki otağı axtar. Məktub həmişə aşağı mərtəbədədir.
+Şirkət 240 dollar borcla başlayır. Hər üçüncü dəfndə 490 dollar icarə çıxılır. Host iki sifarişdən birini **1** və **2** ilə seçir, **Q** maşın üçün pulsuz avadanlığı dəyişir. Sifariş vərəqəsində ailənin istəyini, müştərinin davranışını və əlavə işi oxu. Şirkətin hesabı, avadanlıq, rəylərdən qazanılan səviyyə və məktublar hostun kompüterində qalır. Yarımçıq sifariş saxlanmır.
 
-**Q** ilə əşyanı göstər, mərhumun ani hərəkətini izlə və dayanan kimi ona tərəf dönüb toru at. Atışı tez etsən, mərhum qaçacaq və ödənişdən pul çıxılacaq. Hər atışdan sonra yenidən Q istifadə et. Komandada biri əşyanı göstərib digəri tor atanda növbəti cəhdə daha tez hazır olursunuz.
+- **H** ilə ofisə get və ya geri dön. Piştaxtada **E** şirkət dəftərini açır.
+- **U** ilə sifariş ekranından dəftəri birbaşa aç. Avadanlığı host alır. Məktubları oxumaq üçün aşağıdakı yazıya kliklə.
+- Hər dörd rəy xalı bir səviyyə qazandırır. 3, 8, 12 və 15-ci səviyyələrdə yeni ünvanlar, 5-ci səviyyədə maşın gücləndirməsi, 20-də bahalı sifariş əlavəsi, 30-da prestij bonusu açılır.
+- **Tab** sifarişin gedişini göstərir. **M** xəritəni böyüdür. Yaşıl dam bir mərtəbə, qırmızı dam iki mərtəbədir. Qırmızı xətt marşrut, qızılı nişan hədəfdir. **Y** emosiya, **I** rol alətləri, **V** nişan, **T** kamera üçündür.
 
-## Sürüş
+## Rol qaydası
 
-- Maşını ilk minən oyunçu sürür. Sürücü rolundakı oyunçu dayananda minərsə sükanı götürür. Oturacaqda F ilə sükanı geri ala bilər.
-- **C** düyməsini saxlayanda arxanı görürsən. **S** basılı qalanda maşın əvvəlcə dayanır, sonra geri gedir. **Space** maşını dayandırır.
-- Maşın dayananda **E** düşmək üçündür. **R** düyməsini təxminən bir saniyə saxlayanda maşın yaxın yolun istiqamətinə dönür. Uzaqdasansa və ya yol bağlıdırsa, maşın olduğu yerdə əks tərəfə dönməyə çalışır.
-- Xəritədəki xətt tövsiyə olunan yoldur. Dairədən sürətlə keçmək kifayət etmir. İçində dayananda komanda avtomatik düşür və sifariş davam edir.
+Sol üstdə **YOU** sənin hazırkı rolunu, **ON CALL** əsas işi görəcək rolu göstərir. Başqasının alətini götürə bilməzsən. Dörd nəfərdən az oynayanda boş vəzifə lazım olan anda avtomatik hosta keçir. Dolu yer sahibində qalır. Əsas işi görməyənlər özlərinə aid əlavə işi xəritədə tapıb **R** ilə 15 dollar qazana bilirlər.
 
-## Bu gecə nə qazanmalıyıq?
+| Rol | İş |
+| --- | --- |
+| Driver | Hamı **E** ilə minir. Yalnız sürücü **W/S**, **A/D**, **Space** ilə sürür, **C** ilə arxaya baxır. Dayanıb **R** saxlayanda maşın yola istiqamətlənir. Qızılı dairədə dayan. Mühərrik nasazdırsa qabaqda üç dəfə **E**, yükü bağlamaq üçün arxada yaşıl zonada iki dəfə **E** bas. Dönüşdə tabut silkələnəndə **Q** bas və ya əyləclə. |
+| Tracker | Ünvanın xüsusi işi bitəndə **E** ilə xatirə əşyasını götür. İkimərtəbəli evdə şərq pilləkənindən qalxıb qərb otağına keç. Birinci mərtəbədə məktubu **R** ilə götür. **Q** ilə müştərini cəlb et. Dayananda üzünü ona çevirib yaxından sol kliklə tor at. Hər atışdan sonra yenidən cəlb et. |
+| Porter | Xərəyi **F** ilə götür və burax. **Q** tarazlığı düzəldir, çıxmış təkəri yerinə salır. Maşının arxasında və kilsədə **E** ilə təhvil ver. Ayindən sonra North Rest qəbiristanlığına get. Yalnız Porter qaza, tabutu daşıya, endirə və torpaqla örtə bilər. |
+| Priest | Kilsədə ayini tək aparır. Sifarişdən asılı olaraq evdə nikah andı, qapıların möhürlənməsi və son arzu da ona düşür. |
 
-Üç dəfnin gəlirindən 490 dollar icarə çıxılır. Gecəni müsbət balansla bağlamağa çalış. Zərərsiz işə 35 dollar, uğurlu müdaxiləyə 5 dollar əlavə gəlir verilir. Borcla da davam etmək olur. Hər ödənişdən sonra host E basanda yeni iki təklif gəlir. Sessiyadan çıxanda aktiv sifariş və balans sıfırlanır.
+## Dostlarla zarafat
 
-| Mərhələ | İdarə |
-|---|---|
-| Zənglər | Host Q və ya kliklə yumşaq təkər, kəmər üçün əlavə vaxt və ya uzunmüddətli yayındırma seçir. 1 və 2 ailələrin təklifləridir. Riskli iş daha çox ödəyir. |
-| Yol | Maşına yaxınlaşıb E bas. W irəli, S əyləc və geri, A və D sükan, Space əyləcdir. Ox düymələri də işləyir. Sağ yuxarıdakı xəritədə üçbucaq maşının qabağını göstərir. Qızılı dairənin içində dayan. |
-| Ev | İşarələnmiş əşyanı E ilə götür. Mərhuma yaxınlaş, Q ilə əşyanı göstər. Tutma anı gələndə ona baxıb sol klik və ya E bas. Sifarişə görə 2–4 uğurlu atış lazımdır. İstəsən, evdən çıxmazdan əvvəl ailə məktubunu R ilə götür və əlavə 30 dollar qazan. |
-| Xərək | F ilə tut və burax. Tək oynayanda arxa ucu təkər daşıyır. İkinci oyunçu F ilə digər ucu götürə bilər. Q yellənməni azaldır. Yükü maşının arxasına apar, E ilə yerləşdir. Göstərici yaşıl hissədə olanda E ilə iki kəməri bağla. |
-| Qayıdış | Döngədən əvvəl yavaşı. Dayanmış maşını marşruta tərəf çevirmək üçün R saxla. Qapaq silkələnəndə Q bas və ya Space ilə sürəti azalt. Mərhum qaçsa, yol kənarında yenidən tut və yüklə. |
-| Kilsə | Tabutu F ilə orqana apar, E ilə yerləşdir. Peşədən asılı olaraq 1, 2, 3 ilə melodiyanı çal, yaşıl sahədə ritmi tut, gizlənən rəqəmləri yadda saxla və ya foto üçün poza ver. Növbələşin və ya Q ilə körüyü işlədin. Q düyməsi gizli notları da açır. Səhv etsən, yalnız cari musiqi hissəsinə qayıdırsan. |
-| Qazıntı | Mərasimdən sonra tabut kilsədə qalır. Porter xəritədəki cığırla North Rest qəbiristanlığına gedir, qızılı dairədə dayanır, 3 ilə kürəyi seçir və E saxlayıb səkkiz kürək torpaq çıxarır. |
-| Tabut | Qazıntı bitəndə kilsədə F ilə xərəyi götürün. Tabutu açıq məzarın yanına gətirin, E ilə yerləşdirin. Q və E düymələrini növbə ilə basıb tabutun hər iki ucunu taraz endirin. |
-| Torpaq | Porter eyni dairədə dayanıb kürəklə E saxlayır. Kənardakı torpaq yığını hər hərəkətdə azalır. Səkkizinci kürəkdən sonra ödəniş edilir. Host E ilə növbəti sifarişə keçir. |
+Evdə axtarış və tutma zamanı **C** ilə özünü ölü kimi göstər. Boş maşının arxasında dərhal **F** basanda altı saniyəlik tabuta girirsən. Başqa yerdə eyni emosiyanı göstərsən, yaxınlıqdakı Porter **F** ilə səni yeddi saniyəlik daşıya bilər. Hər iki halda **F** ilə vaxtından əvvəl çıxmaq olur.
 
-Kürək yalnız **Porter** roluna verilir. Tək oynayanda və ya növbə başlayanda Porter yeri boşdursa, host həmin rolu götürür. Porter oyundan çıxsa, qazıntı və ya torpaqla örtmə zamanı host onu əvəz edir. Lobbiyə qayıdanda əvvəlki rollar bərpa olunur.
+## Kilsədə səkkiz mərhələ
 
-**Tab** sifarişin addımlarını, **Esc** bələdçini açır. **T** kamera, **V** nişan, **Y** jest, **I** alətlər, **Alt** sürətli seçim, **Enter** yazışma üçündür. Səsli danışığı lobbidə aktiv et və etibar etdiyin LAN şəbəkəsində **P** saxla. Host **Esc → Return crew to lobby** ilə növbəni bitirə bilər.
+Porter tabutu mərkəzi keçiddən gətirib **E** basır. Tabut qərbdə dayanır. Priest şərqdə işarələnmiş birinci və ikinci şama yaxınlaşıb hər biri üçün **E** saxlayır. Kitaba keç, arzunu oxu və **1**, **2** və ya **3** ilə uyğun duanı seç. **E** saxlayaraq oxu. Ailənin arzusu üçün də eyni qaydada cavab ver. Səhv cavabın cəriməsi 5 dollardır, əvvəlki mərhələlər qalır. Birinci şama qayıdıb **Q** ilə zəngi çal. Kitabın yanında **E** saxlayıb xeyir-duanı bitir.
 
-Hər oyunçu ödənişin dörddə biri qədər geyim krediti alır. Geyim krediti kompüterdə saxlanır.
+## Dəfn
 
-Sürücü döngələrdə yükü, daşıyıcı xərəyi daha sabit saxlayır. İzçi uzaqdan tuta bilir. Mərasimçi körüyü daha uzun işlək saxlayır. Tək oynayanda bütün mərhələləri bir rolla keçmək olur.
+Porter xəritə ilə kilsənin şimalına gedir. Qızılı halqada dayanıb **E** saxla. Səkkiz kürək torpaq yığılandan sonra kilsədən tabutu **F** ilə götür. Məzarın kənarında **E** bas. **Q** və **E** ilə iki ucu növbə ilə beş pillə endir. Həmin halqada **E** saxla və əvvəl yığılan torpağı geri qaytar. Qəbzdə host **E** ilə növbəti sifarişi açır.

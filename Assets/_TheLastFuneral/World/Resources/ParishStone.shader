@@ -71,7 +71,7 @@ Shader "Funeral/ParishStone" {
                     halo += lamp.w*fade*fade/(.4+7*d2);
                 }
                 }
-                float lampField=SAMPLE_TEXTURE2D(_Pools,sampler_Pools,p.xz/256+.5).r;
+                float lampField=SAMPLE_TEXTURE2D(_Pools,sampler_Pools,p.xz/1024+.5).r;
                 amber+=1.75*lampField*saturate(1.1-abs(p.y-2.1)*.095);
                 float flicker = .97+.03*sin(_Time.y*4.8+p.x*.9+sin(_Time.y*9.6));
                 light += float3(1,.41,.082)*amber*flicker;

@@ -2,27 +2,21 @@
 
 *The family wants a quiet service. The deceased has other plans.*
 
-## North Rest · 0.15.0
+## The company · 0.16.0
 
-Run Riverhill’s night shift alone or with up to three friends. Pick a family, retrieve their restless relative, transport the coffin to church, perform the farewell and bury the client. Each case has one keepsake and a different tune. Rent is $490 every third funeral. Continue into another night with the same session balance, even in debt.
+[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.16.0-company) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Design prompt](Docs/COMPANY_PROMPT.md) · [Verification](Docs/TEST_RESULTS.md)
 
-[Windows playtest](https://github.com/Lywox/TheLastFuneral/releases/tag/v0.15.0-burial) · [Azərbaycanca təlimat](Docs/OYNA.md) · [Implementation prompts](Docs/Handoff/09_HOUSE_CALLS.md) · [Test record](Docs/TEST_RESULTS.md)
+**Create lobby → Start solo**, or have everyone choose a role and ready up on a trusted LAN with protocol 16, UDP 7777. Voice is opt-in. Hold P to talk. Hold Tab for case notes and M for the map.
 
-Open **Create lobby** → **Start solo** or wait for everyone to choose **Ready**. Everyone needs protocol 15 on a trusted LAN, UDP 7777. Nearby voice is opt-in. Hold P to talk. Hold Tab for the active case and Esc for the guide.
+The Driver takes the wheel, maintains the coach and locks the lid. The Tracker finds the keepsake and catches the client. The Porter handles every transfer and the grave. The Priest leads the service. Each post has one holder. When the next job is vacant, the host takes that role. The server checks the sender before accepting work.
 
-For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. The generated Unity resources are included. For the release output use `-batchmode -nographics -quit -burialBuild -executeMethod ParishBuild.Build` with the project path. For QA use `ParishBuild.Check`.
+The Porter sets the coffin down in the west bay. The Priest lights two candles, matches two wishes to readings at a lectern, sounds the bell and delivers a blessing. Only then can the Porter dig the grave, fetch the coffin, lower it level and return the soil. Other workers can do optional jobs with R.
 
-**North Rest cemetery.** After the service, the Porter takes the footpath beside the crypt. Press 3 for the shovel, stand on the brass ring and hold E for eight loads. The rest of the crew can take the coffin from the chapel with F once the pit is ready. Use E to place it, then alternate Q and E to lower it. The Porter returns the soil with E. The host becomes Porter for the shift if that seat is empty.
+New firms start with a $240 debt and owe $490 after every third burial. Press H at dispatch to visit the office or U to open the books. The host can spend the balance on eight upgrades. Completed services and purchases persist locally. The map has 24 addresses, including 12 upstairs studies. Contracts reuse authored locations and rules. Fifteen variants and ten client behaviours recur across unlimited shifts.
 
-Earlier playtest frames · [Excavating](Docs/Screenshots/BurialDigging.jpg) · [Open grave](Docs/Screenshots/BurialEmptyPlot.jpg) · [Coffin on the ropes](Docs/Screenshots/BurialLower.jpg) · [Lowered coffin](Docs/Screenshots/BurialLowered.jpg) · [Returning soil](Docs/Screenshots/BurialReturningSoil.jpg)
+For source, check out `codex/house-calls` and open `Assets/_TheLastFuneral/Parish.unity` in Unity 6000.3.5f2. Blender 4.5 scripts and editable sources live in `Tools/World` and `Tools/Gameplay`. Use `-batchmode -nographics -quit -companyBuild -executeMethod ParishBuild.Build` with the project path for the Windows build. For scripted testing use `ParishBuild.Check`.
 
-**Explore Riverhill.** Hold M to read the county chart. The red line follows the suggested driving route. Eight red house symbols mark homes with a second storey. Look for a staircase along the east wall, cross the landing and search the study. Family letters are optional and always downstairs.
-
-**Catch a client.** Show the keepsake with Q, follow their dodge and aim when they pause. Click or press E to cast. Each catch needs two to four good casts. Luring and casting with different crew members shortens the wait.
-
-**Driving** — Board with E. W and S accelerate and reverse. A and D steer. Space brakes, C looks back and holding R while stopped aligns the car with the route when clear. Follow the map and stop inside the golden circle. Q secures the lid when it rattles.
-
-The generator reuses authored parts. Sixteen homes, eight occupations, six conditions and nine plots combine with equipment, route events, risk and tune variations. You cannot run out of assigned nights. Individual elements and full cases can recur.
+[Dispatch](Docs/Screenshots/CompanyDispatch.jpg) · [Office](Docs/Screenshots/CompanyOffice.jpg) · [Company books](Docs/Screenshots/CompanyBooks.jpg) · [Vigil](Docs/Screenshots/CompanyPrayer.jpg) · [Receipt](Docs/Screenshots/CompanyReceipt.jpg)
 
 ![Drive through Riverhill](Docs/Screenshots/CountyBend.jpg)
 

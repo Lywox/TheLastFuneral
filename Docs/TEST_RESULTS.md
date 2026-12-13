@@ -1,3 +1,17 @@
+## The Company · 0.16.0
+
+Unity 6000.3.5f2 built both Windows players with `-companyBuild`. Protocol 16. Blender 4.5.17 regenerated Midnight. The standalone Python audit validated 698,405 triangles, 1,114 obstacles, 275 light positions, 24 addresses, 12 staircases, the arterial roads, the west bay and both candle stands.
+
+- The route test used steering, braking, reverse and collision checks for all 48 legs. The contract matrix checked the target locations and role ranges of 15 variants across 24 addresses. It also checked that locked upgrades and duplicate purchases are rejected. This matrix is a geometry and rules test. It does not simulate 360 complete burials.
+- A rendered solo order exercised the office, the early check-in joke, both wedding vows, the upstairs search, a bad cast, the two readings including a wrong answer, all eight vigil stages and the full dig, haul, lower, fill and receipt sequence.
+- Four loopback players completed Collector. The host, Driver and Tracker were denied the stretcher and shovel. The Driver, Porter and Tracker were denied the prayer. Only the Priest progressed the vigil. The test also exercised the Driver's optional work and both voluntary carry and early release.
+- A separate accelerated run finished six consecutive orders with no reset, including Last Wedding, Heavy Oak, Possessed House, Wrong Body, Collector and Runaway. This run preceded the voluntary carry addition. Eight measured scripted services lasted 34.7–37.6 game seconds including travel at the altar and one wrong choice.
+- Scripted input includes assisted positioning at individual workstations. The host and clients ran on one PC. The QA player skips writes to the host's career save. A real save across launches, two hours of human retention, separate network hardware and a full run of every variant have not been verified. The shipping build includes a final visual correction to book page scale and contextual incident labels after the referenced QA frames.
+
+[Dispatch](Screenshots/CompanyDispatch.jpg) · [Books](Screenshots/CompanyBooks.jpg) · [Office](Screenshots/CompanyOffice.jpg) · [Chapel](Screenshots/CompanyService.jpg) · [Response](Screenshots/CompanyPrayer.jpg) · [Receipt](Screenshots/CompanyReceipt.jpg)
+
+SHA-256 for TheLastFuneral-Company-Win64.zip `0facfd52923d9dd1575f2501f07513ee4a84b9c1e4f40c76ec3d5d4a400ab720`.
+
 ## North Rest · 0.15.0
 
 Windows 64-bit builds with Unity 6000.3.5f2 and `-burialBuild`. Both ParishBuild.Check and ParishBuild.Build passed. Rebuilt Midnight in Blender 4.5.17. The final render pass also completed the solo call with the closed soil mesh. The Python audit checks the nine work positions, the spoil heaps and the walking routes from the chapel to both cemetery gates.

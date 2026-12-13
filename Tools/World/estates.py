@@ -1,7 +1,8 @@
 # Authored in metres. Called by village.py inside Blender, coordinates are Unity X/Y/Z.
 plots_county=[(-46,-23),(-46,23),(-77,23),(-99,-23),(46,-23),(46,23),(77,23),(99,-23),
-              (-77,-23),(-99,23),(-92,65),(-92,-65),(77,-23),(99,23),(92,65),(92,-65)]
-names_county="WILLOW HAZEL PIPER LARCH MAPLE IRIS ROSE FOX ALDER REED BARROW LINDEN BRIAR JUNIPER ASH CEDAR".split()
+              (-77,-23),(-99,23),(-92,65),(-92,-65),(77,-23),(99,23),(92,65),(92,-65),
+              (-181, 65),(197, -65),(224, 193),(-234, -193),(-307, 193),(323, -193),(-398, -363),(416, 363)]
+names_county="WILLOW HAZEL PIPER LARCH MAPLE IRIS ROSE FOX ALDER REED BARROW LINDEN BRIAR JUNIPER ASH CEDAR MERCY HILLCREST RIVERSIDE BLACKWOOD MARKET FOUNDRY CAIRN SUMMIT".split()
 def manor(index,x,z):
     name=names_county[index]
     floors=2 if index%2 else 1

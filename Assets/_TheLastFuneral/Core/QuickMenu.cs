@@ -21,7 +21,7 @@ public partial class Funeral
     }
     void SelectTool(int tool){
         if(!MayEquip(Slot(Local),tool)){
-            Say("Only the Porter carries the shovel");
+            Say(jobs[tool]+" equipment only");
             return;
         }
         GearRpc(tool);
@@ -58,7 +58,7 @@ public partial class Funeral
         }
         if(pointer)return true;
         float wheel=Mouse.current?.scroll.ReadValue().y??0;
-        if(wheel!=0 && !HandsFull){
+        if(wheel!=0 && !HandsFull && !S.Yard){
             int seat=Slot(Local);
             int delta=wheel>0?3:1;
             int next=(Gear(seat)+delta)%4;
@@ -93,7 +93,7 @@ public partial class Funeral
             Type(x+13,y+10,55,20,"0"+(i+1),14,text);
             if(active)Glyph("check",x+150,y+20,17,Soot);
             Glyph(emote?faces[i]:badge[i],cx,y+44,40+5*f,text);
-            Type(x+5,y+75,164,30,locked?"PORTER ONLY":(emote?moves[i]:gearNames[i]).ToUpperInvariant(),18,text,true);
+            Type(x+5,y+75,164,30,locked?jobs[i].ToUpperInvariant()+" ONLY":(emote?moves[i]:gearNames[i]).ToUpperInvariant(),18,text,true);
             if(Press(r)){Choose(i);return;}
         }
         Glyph(emote?"smile":"coat",mid,310,24,Brass);
@@ -118,7 +118,7 @@ public partial class Funeral
             Cut(r.x,y,96,45,selected?Jade:over?Pulp:Fade(Ink,.96f),false);
             if(numbers)Type(r.x+6,y+1,16,18,(i+1).ToString(),12,col);
             Glyph(badge[i],r.x+22,y+24,20,col);
-            Type(r.x+37,y+1,60,43,MayEquip(slot,i)?gearNames[i]:"Porter",14,col);
+            Type(r.x+37,y+1,60,43,MayEquip(slot,i)?gearNames[i]:jobs[i],14,col);
             if(pointer && picker==0 && Press(r) && !HandsFull)SelectTool(i);
         }
         var em=new Rect(width-315,635,134,37);

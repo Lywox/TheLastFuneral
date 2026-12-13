@@ -5,7 +5,7 @@ public partial class Funeral {
     static readonly Color PaperIvory=new(.955f,.882f,.727f),Sepia=new(.275f,.203f,.137f),Wax=new(.48f,.122f,.106f),Print=new(.118f,.101f,.098f);
     static readonly string[] caseMark={"fare","ball","lens","music","watch","latch","hat","fiddle"};
     static readonly string[] pressure={"Quiet","Uneasy","Restless","Wild"};
-    static readonly string[] directionLine={"Level streets","Brake before each turn","Guard the lid early","Two extra notes","Extra escape attempts","Keep turns wide"};
+    static readonly string[] directionLine={"Level streets","Brake before each turn","Guard the lid early","Longer readings","Extra escape attempts","Keep turns wide"};
     void Stationery(float x,float y,float w,float h,float glow=0){
         if(Event.current.type!=EventType.Repaint)return;
         for(int n=5;n>0;n--)RectFill(x-n*2,y+7-n*1.35f,w+n*4,h+n*3,Fade(Color.black,.132f));
@@ -34,7 +34,9 @@ public partial class Funeral {
         Type(m-475,41,328,30,"RIVERHILL   &   CO.",16,Pulp);
         Text(m-235,29,470,56,"Choose a house call",38,Chalk,true,true);
         Type(m+244,41,252,30,"Night "+((c.serial-1)/3+1)+"      •      Call "+((c.serial-1)%3+1)+" of 3",17,Pulp,true);
-        Text(m-395,88,790,29,IsServer?"A family will pay on burial. Cover $490 rent by the end of the night.":"The host will choose a family and pack one piece of equipment.",17,Chalk,true);
+        Rect books=new(m-399,86,798,44);
+        Text(books.x,books.y,798,42,"Level "+c.Level+"     /     Rent $490 every third call       •       H    Visit office       •       U    Company books",17,Chalk,true);
+        if(Press(books,"paper")){ledger=true;pageRead=c.clues-1;return;}
         for(int i=0;i<2;i++){
             float x=m+(i==0?-474:14);
             var a=c.Choice(i);
@@ -53,8 +55,8 @@ public partial class Funeral {
             Text(x+34,y+161,395,29,"“"+line.Substring(0,split),18,Print);
             Text(x+34,y+188,395,29,line.Substring(split+1)+"”",18,Print);
             RectFill(x+34,y+232,392,1,Fade(Sepia,.36f));
-            Type(x+34,y+242,279,26,Dispatch.Condition[a.rule],17,Wax);
-            Text(x+34,y+265,289,26,directionLine[a.rule],15,Sepia);
+            Type(x+34,y+242,279,26,cases[a.contract]+"   /   "+natures[a.nature],16,Wax);
+            Text(x+34,y+265,289,26,brief[a.contract],15,Sepia);
             Type(x+298,y+243,132,25,pressure[a.risk-1].ToUpperInvariant(),14,Sepia,true);
             for(int k=0;k<4;k++)Glyph("diamond",x+334+k*20,y+278,12,k<a.risk?Wax:Fade(Sepia,.3f));
             if(IsServer){
@@ -100,7 +102,9 @@ public partial class Funeral {
         }
         Text(x+36,447,452,41,"Company balance    $"+c.cash,24,Print,true,true);
         Text(x+25,491,474,30,close?(c.profit>=0?"Rent paid. Profit $"+c.profit:"Short by $"+(-c.profit)+". Carry it into tomorrow."):(c.night>=490?"Rent covered":"$"+(490-c.night)+" left to cover rent."),17,Wax,true);
-        Type(x+35,530,454,30,c.completed+" laid to rest      •      "+c.perfect+" perfect services",16,Sepia,true);
+        Type(x+31,519,462,25,Rating(c)+" / 5   "+Review(c),16,Sepia,true);
+        Type(x+35,541,454,21,"Level "+c.Level+"    •    "+c.completed+" served    •    Archive "+c.clues+"/8",15,Wax,true);
+        Type(x+22,560,480,19,Mathf.RoundToInt(c.odometer)+" m driven    /    "+c.casts+" nets    /    "+c.verses+" rites    /    "+c.shovels+" scoops",14,Sepia,true);
         if(IsServer){
             var r=new Rect(x+40,585,444,50);
             RectFill(r.x,r.y,r.width,r.height,Color.Lerp(Print,Wax,Focused(r)));
@@ -113,10 +117,10 @@ public partial class Funeral {
         float x=width*.5f-288;
         RectFill(0,top,width,screenH,Fade(Ink,.47f));
         Stationery(x,83,576,554);
-        Type(x+37,109,500,30,ShiftLine(c),15,Sepia,true);
+        Type(x+37,109,500,30,cases[a.contract]+"   /   "+Dispatch.Condition[a.rule]+"   /   "+natures[a.nature],15,Sepia,true);
         Text(x+20,147,536,49,Dispatch.Client[a.kind],35,Print,true,true);
         LineBreak(x+43,212,490,Sepia);
-        string[] steps={"Drive to "+a.Address,"Use the "+Dispatch.Object[a.kind].ToLowerInvariant()+" and catch the client","Wheel to the hatch and fasten two straps","Guard the lid on the ride to church",WishTitle[(int)a.Wish]+" inside the chapel","Dig plot "+(a.plot+1)+", bring the coffin, lower and cover"};
+        string[] steps={"Drive to "+a.Address,"Tracker   /   Use the "+Dispatch.Object[a.kind].ToLowerInvariant()+" and catch the client","Porter loads the hearse. Driver straps in.","Guard the lid on the ride to church","Priest   /   Light the candles and read the vigil","Dig plot "+(a.plot+1)+", bring the coffin, lower and cover"};
         int index=s==Duty.Out?0:s<=Duty.Catch?1:s<=Duty.Strap?2:s==Duty.Back?3:s<=Duty.Play?4:5;
         for(int j=0;j<6;j++){
             float y=231+42*j;
